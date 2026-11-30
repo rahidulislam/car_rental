@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     'booking',
     # third party app
     'crispy_forms',
+    'crispy_bootstrap4',
 ]
 
 AUTH_USER_MODEL = 'accounts.User'
@@ -113,8 +114,6 @@ TIME_ZONE = 'UTC'
 
 USE_I18N = True
 
-USE_L10N = True
-
 USE_TZ = True
 
 # Static files (CSS, JavaScript, Images)
@@ -127,4 +126,8 @@ STATICFILES_DIRS = [
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
+CRISPY_ALLOWED_TEMPLATE_PACKS = 'bootstrap4'
 CRISPY_TEMPLATE_PACK = 'bootstrap4'
+
+# Keep integer primary keys so the upgrade adds no schema migrations.
+DEFAULT_AUTO_FIELD = 'django.db.models.AutoField'

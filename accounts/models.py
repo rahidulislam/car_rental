@@ -1,8 +1,9 @@
 from django.db import models
 from django.contrib.auth.models import BaseUserManager, AbstractBaseUser, PermissionsMixin
-from django.utils.translation import ugettext_lazy
+from django.utils.translation import gettext_lazy
 from django.db.models.signals import post_save
 from django.dispatch import receiver
+from django.urls import reverse
 
 
 class MyUserManager(BaseUserManager):
@@ -34,14 +35,14 @@ class User(AbstractBaseUser, PermissionsMixin):
     username = models.CharField(max_length=100, unique=True, null=False)
     phone = models.CharField(max_length=15, null=False)
     is_staff = models.BooleanField(
-        ugettext_lazy('Staff Status'),
+        gettext_lazy('Staff Status'),
         default=False,
-        help_text=ugettext_lazy('Designates whether the user can log in this site')
+        help_text=gettext_lazy('Designates whether the user can log in this site')
     )
     is_active = models.BooleanField(
-        ugettext_lazy('Active'),
+        gettext_lazy('Active'),
         default=True,
-        help_text=ugettext_lazy(
+        help_text=gettext_lazy(
             'Designate whether this user should be treated as 		active. unselect this instead of deleting accounts')
     )
     USERNAME_FIELD = 'email'
