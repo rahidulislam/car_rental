@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Renten — Booking confirmed</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F7F9}
+a{color:#0E1116;text-decoration:none}a:hover{color:#C2410C}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #0E1116; background: #F6F7F9; min-height: 1100px">
+<header style="background: #FFFFFF; border-bottom: 1px solid #E3E7EC">
+<div style="max-width: 1240px; margin: 0 auto; padding: 16px 32px; display: flex; align-items: center; justify-content: space-between; gap: 24px">
+<a href="Main.dc.html" style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 24px">Renten<span style="color: #FF6A3D">.</span></a>
+<a href="Dashboard.dc.html" style="font-size: 14px; font-weight: 500; padding: 12px 0">My bookings</a>
+</div>
+</header>
+
+<main style="max-width: 760px; margin: 0 auto; padding: 64px 32px 80px; display: flex; flex-direction: column; gap: 24px">
+<div style="text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px">
+<div style="width: 72px; height: 72px; border-radius: 99px; background: #DCFCE7; display: flex; align-items: center; justify-content: center"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.5" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></div>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 40px; letter-spacing: -1px">You’re booked!</h1>
+<p style="margin: 0; color: #5B6470; font-size: 17px; line-height: 1.6">Booking <strong style="color: #0E1116">#RT-[ID]</strong> is confirmed. A receipt has been sent by SMS and email.</p>
+</div>
+
+<section style="background: #FFFFFF; border: 1px solid #E3E7EC; border-radius: 18px; padding: 28px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; gap: 16px; align-items: center; flex-wrap: wrap"><div style="width: 120px; height: 80px; border-radius: 12px; background: #EDF0F3"></div><div style="flex-grow: 1"><div style="font-size: 20px; font-weight: 700">Toyota Noah</div><div style="color: #5B6470; font-size: 14px">Self-drive · Child seat</div></div><span style="background: #DCFCE7; color: #166534; font-size: 13px; font-weight: 700; padding: 6px 12px; border-radius: 99px">Confirmed</span></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; border-top: 1px solid #E3E7EC; padding-top: 20px; font-size: 15px">
+<div><div style="font-size: 12px; font-weight: 600; color: #5B6470; margin-bottom: 4px">PICKUP</div>Fri, 12 Dec · 10:00<br>Dhaka — Gulshan</div>
+<div><div style="font-size: 12px; font-weight: 600; color: #5B6470; margin-bottom: 4px">RETURN</div>Mon, 15 Dec · 10:00<br>Dhaka — Gulshan</div>
+<div><div style="font-size: 12px; font-weight: 600; color: #5B6470; margin-bottom: 4px">PAID</div>৳[TOTAL] via bKash</div>
+<div><div style="font-size: 12px; font-weight: 600; color: #5B6470; margin-bottom: 4px">DEPOSIT</div>৳[DEPOSIT], refunded on return</div>
+</div>
+</section>
+
+<section style="background: #FFF4EF; border: 1px solid #FFD3C2; border-radius: 18px; padding: 24px">
+<h2 style="margin: 0 0 12px; font-size: 18px">Before pickup</h2>
+<ol style="margin: 0; padding-left: 20px; line-height: 1.8; color: #3A424C">
+<li>Upload your driving licence and NID in My bookings</li>
+<li>Bring the originals to the counter</li>
+<li>Arrive 10 minutes early for the car check</li>
+</ol>
+</section>
+
+<div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center">
+<a href="Dashboard.dc.html" style="background: #0E1116; color: #FFFFFF; padding: 14px 22px; border-radius: 12px; font-weight: 600">Go to My bookings</a>
+<a href="#" style="background: #FFFFFF; border: 1px solid #E3E7EC; padding: 14px 22px; border-radius: 12px; font-weight: 600">Download receipt (PDF)</a>
+<a href="#" style="background: #FFFFFF; border: 1px solid #E3E7EC; padding: 14px 22px; border-radius: 12px; font-weight: 600">Add to calendar</a>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

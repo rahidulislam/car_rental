@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Renten — Home</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F7F9}
+a{color:#0E1116;text-decoration:none}a:hover{color:#C2410C}
+input,select{font:inherit}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #0E1116; background: #F6F7F9">
+
+<header style="background: #FFFFFF; border-bottom: 1px solid #E3E7EC">
+<div style="max-width: 1240px; margin: 0 auto; padding: 16px 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 24px">
+<a href="Main.dc.html" style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 24px; letter-spacing: -0.5px">Renten<span style="color: #FF6A3D">.</span></a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 28px; flex-grow: 1; font-size: 15px; font-weight: 500">
+<a href="Cars.dc.html">Cars</a><a href="#how">How it works</a><a href="#">Locations</a><a href="#">Blog</a><a href="#">About</a>
+</nav>
+<div style="display: flex; align-items: center; gap: 12px; font-size: 14px">
+<button style="border: 1px solid #E3E7EC; background: #FFFFFF; border-radius: 8px; padding: 10px 12px; font: inherit; cursor: pointer">EN · বাং</button>
+<a href="Login.dc.html" style="padding: 12px 16px; font-weight: 500">Sign in</a>
+<a href="Cars.dc.html" style="background: #0E1116; color: #FFFFFF; padding: 12px 18px; border-radius: 10px; font-weight: 600">Book a car</a>
+</div>
+</div>
+</header>
+
+<section style="background: #0E1116; color: #FFFFFF">
+<div style="max-width: 1240px; margin: 0 auto; padding: 80px 32px 64px; display: flex; flex-wrap: wrap; gap: 48px; align-items: center">
+<div style="flex: 1 1 460px; min-width: 0">
+<p style="margin: 0 0 16px; font-size: 14px; font-weight: 600; color: #FF8A65; letter-spacing: 1px; text-transform: uppercase">Self-drive &amp; chauffeur rentals</p>
+<h1 style="margin: 0 0 20px; font-family: 'Space Grotesk', sans-serif; font-size: 60px; line-height: 1.05; letter-spacing: -1.5px">The right car,<br>ready when you are.</h1>
+<p style="margin: 0; font-size: 18px; line-height: 1.6; color: #C5CBD3; max-width: 480px">Pick your dates, see what’s actually available, and confirm in under two minutes. Pay with bKash, Nagad or card.</p>
+</div>
+<div style="flex: 1 1 420px; min-width: 0; height: 320px; border-radius: 20px; background: #1C2129; display: flex; align-items: center; justify-content: center; color: #8B95A1; font-size: 14px; flex-direction: column; gap: 12px">
+<svg width="220" height="88" viewBox="0 0 160 64" fill="none" stroke="#5B6470" stroke-width="2" aria-hidden="true"><path d="M8 46h144M20 46c0-14 8-18 22-20l18-12h40l22 12c14 2 20 6 20 20"/><circle cx="44" cy="46" r="9"/><circle cx="116" cy="46" r="9"/></svg>
+Hero car photo
+</div>
+</div>
+<div style="max-width: 1240px; margin: 0 auto; padding: 0 32px 72px">
+<form style="background: #FFFFFF; color: #0E1116; border-radius: 16px; padding: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; align-items: end; box-shadow: 0 20px 40px rgba(0,0,0,0.25)">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #5B6470">Pickup location
+<select style="height: 48px; border: 1px solid #E3E7EC; border-radius: 10px; padding: 0 12px; background: #F6F7F9; color: #0E1116"><option>Dhaka — Gulshan</option><option>Dhaka — Airport</option><option>Chattogram</option><option>Sylhet</option></select></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #5B6470">Return location
+<select style="height: 48px; border: 1px solid #E3E7EC; border-radius: 10px; padding: 0 12px; background: #F6F7F9; color: #0E1116"><option>Same as pickup</option><option>Dhaka — Airport</option></select></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #5B6470">Pickup
+<input type="datetime-local" style="height: 48px; border: 1px solid #E3E7EC; border-radius: 10px; padding: 0 12px; background: #F6F7F9; box-sizing: border-box"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #5B6470">Return
+<input type="datetime-local" style="height: 48px; border: 1px solid #E3E7EC; border-radius: 10px; padding: 0 12px; background: #F6F7F9; box-sizing: border-box"></label>
+<a href="Cars.dc.html" style="height: 48px; border-radius: 10px; background: #FF6A3D; color: #0E1116; font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 16px">Find available cars</a>
+</form>
+</div>
+</section>
+
+<section id="how" style="max-width: 1240px; margin: 0 auto; padding: 88px 32px">
+<h2 style="margin: 0 0 40px; font-family: 'Space Grotesk', sans-serif; font-size: 36px; letter-spacing: -0.8px">Three steps to the road</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px">
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="3">
+<div style="background: #FFFFFF; border: 1px solid #E3E7EC; border-radius: 16px; padding: 28px">
+<div style="width: 44px; height: 44px; border-radius: 12px; background: #FFE8DF; color: #9A3412; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px; margin-bottom: 20px">{{s.n}}</div>
+<h3 style="margin: 0 0 8px; font-size: 20px">{{s.title}}</h3>
+<p style="margin: 0; color: #5B6470; line-height: 1.6">{{s.body}}</p>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section style="max-width: 1240px; margin: 0 auto; padding: 0 32px 88px">
+<div style="display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 28px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 36px; letter-spacing: -0.8px">Popular in the fleet</h2>
+<div role="tablist" aria-label="Car type" style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="4">
+<button role="tab" onClick="{{t.pick}}" style="{{t.style}}">{{t.label}}</button>
+</sc-for>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px">
+<sc-for list="{{cars}}" as="c" hint-placeholder-count="3">
+<a href="CarDetail.dc.html" style="background: #FFFFFF; border: 1px solid #E3E7EC; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column">
+<div style="height: 180px; background: #EDF0F3; display: flex; align-items: center; justify-content: center"><svg width="160" height="64" viewBox="0 0 160 64" fill="none" stroke="#9AA3AE" stroke-width="2" aria-hidden="true"><path d="M8 46h144M20 46c0-14 8-18 22-20l18-12h40l22 12c14 2 20 6 20 20"/><circle cx="44" cy="46" r="9"/><circle cx="116" cy="46" r="9"/></svg></div>
+<div style="padding: 20px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; gap: 8px"><h3 style="margin: 0; font-size: 18px">{{c.name}}</h3><span style="font-size: 12px; font-weight: 600; background: #F0F2F5; color: #3A424C; padding: 4px 10px; border-radius: 99px">{{c.type}}</span></div>
+<p style="margin: 0; font-size: 14px; color: #5B6470">{{c.specs}}</p>
+<div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #EEF1F4; padding-top: 14px"><span style="font-weight: 700">৳[PRICE] <span style="font-weight: 400; color: #5B6470; font-size: 14px">/ day</span></span><span style="font-size: 14px; font-weight: 600; color: #C2410C">View →</span></div>
+</div>
+</a>
+</sc-for>
+</div>
+</section>
+
+<section style="background: #FFFFFF; border-top: 1px solid #E3E7EC; border-bottom: 1px solid #E3E7EC">
+<div style="max-width: 1240px; margin: 0 auto; padding: 88px 32px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 32px">
+<sc-for list="{{why}}" as="w" hint-placeholder-count="4">
+<div><h3 style="margin: 0 0 8px; font-size: 18px">{{w.title}}</h3><p style="margin: 0; color: #5B6470; line-height: 1.6">{{w.body}}</p></div>
+</sc-for>
+</div>
+</section>
+
+<section style="max-width: 1240px; margin: 0 auto; padding: 88px 32px">
+<h2 style="margin: 0 0 28px; font-family: 'Space Grotesk', sans-serif; font-size: 36px; letter-spacing: -0.8px">From the blog</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px">
+<sc-for list="{{posts}}" as="p" hint-placeholder-count="3">
+<a href="#" style="display: flex; flex-direction: column; gap: 12px">
+<div style="height: 170px; border-radius: 14px; background: #E6E9ED"></div>
+<span style="font-size: 13px; color: #5B6470">{{p.tag}}</span>
+<h3 style="margin: 0; font-size: 19px; line-height: 1.35">{{p.title}}</h3>
+</a>
+</sc-for>
+</div>
+</section>
+
+<section style="max-width: 1240px; margin: 0 auto; padding: 0 32px 88px">
+<div style="background: #FF6A3D; border-radius: 20px; padding: 48px; display: flex; flex-wrap: wrap; gap: 24px; align-items: center; justify-content: space-between">
+<div><h2 style="margin: 0 0 8px; font-family: 'Space Grotesk', sans-serif; font-size: 32px; color: #0E1116">Need a driver too?</h2><p style="margin: 0; color: #2A1206; font-size: 17px">Book a car with a verified chauffeur for weddings, airport runs or day trips.</p></div>
+<a href="Cars.dc.html" style="background: #0E1116; color: #FFFFFF; padding: 16px 24px; border-radius: 12px; font-weight: 600">Browse chauffeur cars</a>
+</div>
+</section>
+
+<footer style="background: #0E1116; color: #C5CBD3; font-size: 14px">
+<div style="max-width: 1240px; margin: 0 auto; padding: 56px 32px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 32px">
+<div><div style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 22px; color: #FFFFFF; margin-bottom: 12px">Renten<span style="color: #FF6A3D">.</span></div><p style="margin: 0; line-height: 1.6">[OFFICE ADDRESS]<br>[OFFICE HOURS]</p></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><strong style="color: #FFFFFF">Rent</strong><a href="Cars.dc.html" style="color: #C5CBD3">All cars</a><a href="#" style="color: #C5CBD3">Locations</a><a href="#" style="color: #C5CBD3">Chauffeur service</a></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><strong style="color: #FFFFFF">Company</strong><a href="#" style="color: #C5CBD3">About</a><a href="#" style="color: #C5CBD3">Blog</a><a href="#" style="color: #C5CBD3">FAQ</a></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><strong style="color: #FFFFFF">Contact</strong><span>[PHONE]</span><span>[EMAIL]</span><span>Facebook · LinkedIn</span></div>
+</div>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":3200}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { tab: 'All' }; }
+  renderVals() {
+    const all = [
+      { name: 'Toyota Axio', type: 'Sedan', specs: '5 seats · Auto · Petrol · AC' },
+      { name: 'Toyota Noah', type: 'Microbus', specs: '8 seats · Auto · Octane · AC' },
+      { name: 'Hyundai Sonata', type: 'Sedan', specs: '5 seats · Auto · Petrol · AC' },
+      { name: 'Mitsubishi Pajero', type: 'SUV', specs: '7 seats · Auto · Diesel · 4WD' },
+      { name: 'Toyota Hiace', type: 'Microbus', specs: '12 seats · Manual · Diesel · AC' },
+      { name: 'Genesis G70', type: 'Premium', specs: '5 seats · Auto · Petrol · AC' }
+    ];
+    const tab = this.state.tab;
+    const tabs = ['All', 'Sedan', 'SUV', 'Microbus', 'Premium'].map((l) => ({
+      label: l,
+      pick: () => this.setState({ tab: l }),
+      style: 'border-radius: 99px; padding: 10px 16px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; ' + (l === tab ? 'background: #0E1116; color: #FFFFFF; border: 1px solid #0E1116' : 'background: #FFFFFF; color: #0E1116; border: 1px solid #E3E7EC')
+    }));
+    const cars = (tab === 'All' ? all : all.filter((c) => c.type === tab)).slice(0, 3);
+    return {
+      tabs, cars,
+      steps: [
+        { n: '1', title: 'Search your dates', body: 'Choose pickup place and time. Only cars free for your whole trip are shown.' },
+        { n: '2', title: 'Pick a car & extras', body: 'Compare seats, fuel and gear. Add a child seat, insurance or a driver.' },
+        { n: '3', title: 'Pay & drive', body: 'Pay securely with bKash, Nagad or card. Your booking is confirmed instantly.' }
+      ],
+      why: [
+        { title: 'Real-time availability', body: 'No double bookings — what you see is what’s free.' },
+        { title: 'Clear pricing', body: 'Daily rate, extras and deposit shown before you pay.' },
+        { title: 'Local payments', body: 'bKash, Nagad, Visa and Mastercard via SSLCommerz.' },
+        { title: 'Support that answers', body: 'Call or WhatsApp us any time during your trip.' }
+      ],
+      posts: [
+        { tag: 'Travel tips', title: 'Planning a Dhaka to Cox’s Bazar road trip' },
+        { tag: 'Guides', title: 'Self-drive or chauffeur: which suits your trip?' },
+        { tag: 'News', title: 'New pickup point at Dhaka airport' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
