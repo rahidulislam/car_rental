@@ -17,8 +17,10 @@ env:
 
 jobs:
   lint:
-    name: Lint (Ruff, Black)
+    name: Lint, types and module boundaries
     runs-on: ubuntu-latest
+    env:
+      DJANGO_SETTINGS_MODULE: renten.config.settings.test
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -31,10 +33,31 @@ jobs:
         run: ruff check --output-format=github .
       - name: Black
         run: black --check --diff .
+      - name: Mypy (strict, renten/)
+        run: mypy
+      - name: Import contracts
+        run: lint-imports
 
   django:
     name: Django checks and tests
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: renten
+          POSTGRES_USER: renten
+          POSTGRES_PASSWORD: renten
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U renten -d renten"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DJANGO_SETTINGS_MODULE: renten.config.settings.test
+      DATABASE_URL: postgres://renten:renten@localhost:5432/renten
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -44,8 +67,17 @@ jobs:
           cache-dependency-path: requirements*.txt
       - run: pip install -r requirements-dev.txt
       - name: System checks
-        run: python manage.py check --fail-level WARNING
+        run: python -W error::DeprecationWarning manage.py check --fail-level WARNING
+      - name: Production deploy checks
+        env:
+          DJANGO_SETTINGS_MODULE: renten.config.settings.prod
+          DJANGO_ALLOWED_HOSTS: renten.example
+        run: |
+          DJANGO_SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(50))')" \
+            python manage.py check --deploy --fail-level WARNING
       - name: Missing migrations
         run: python manage.py makemigrations --check --dry-run
-      - name: Tests
-        run: python manage.py test --verbosity 2
+      - name: Migrations apply to an empty database
+        run: python manage.py migrate --noinput
+      - name: Tests (pytest)
+        run: pytest -v
