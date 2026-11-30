@@ -1,4 +1,7 @@
-# Local development services. Start with: docker compose up -d
+# Local development services. Start with: docker compose up -d db
+# A fixed project name, so every checkout and worktree shares one database.
+name: renten
+
 services:
   db:
     image: postgres:17-alpine
