@@ -14,7 +14,9 @@ class ExtraBenifit(models.Model):
 
 
 class QuickBookingCar(models.Model):
-    car = models.ForeignKey(Car, on_delete=models.CASCADE, related_name='quick_booking_car')
+    car = models.ForeignKey(
+        Car, on_delete=models.CASCADE, related_name="quick_booking_car"
+    )
     pickup_location = models.CharField(max_length=100, blank=True, null=True)
     pickup_date = models.DateField()
     pickup_time = models.TimeField()
@@ -26,20 +28,28 @@ class QuickBookingCar(models.Model):
         return str(self.pickup_date)
 
     def get_absolute_url(self):
-        return reverse('quickbooking_details', kwargs={'pk': self.pk})
+        return reverse("quickbooking_details", kwargs={"pk": self.pk})
 
 
 class BookingCar(models.Model):
     PAYMENT_METHOD_CHOICES = (
-        ('paypal', 'PayPal'),
-        ('payoneer', 'Payoneer'),
-        ('visacard', 'Visa Card'),
+        ("paypal", "PayPal"),
+        ("payoneer", "Payoneer"),
+        ("visacard", "Visa Card"),
     )
-    customer = models.ForeignKey(User, on_delete=models.CASCADE, related_name='customer_profile')
-    payment_method = models.CharField(max_length=15, choices=PAYMENT_METHOD_CHOICES, default='paypal', blank=True, null=True)
+    customer = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name="customer_profile"
+    )
+    payment_method = models.CharField(
+        max_length=15,
+        choices=PAYMENT_METHOD_CHOICES,
+        default="paypal",
+        blank=True,
+        null=True,
+    )
     additional_info = models.TextField(blank=True, null=True)
-    car = models.ForeignKey(Car, on_delete=models.CASCADE, related_name='booking_car')
-    extra_benifits = models.ManyToManyField(ExtraBenifit, related_name='extra_benifit')
+    car = models.ForeignKey(Car, on_delete=models.CASCADE, related_name="booking_car")
+    extra_benifits = models.ManyToManyField(ExtraBenifit, related_name="extra_benifit")
     pickup_location = models.CharField(max_length=100, blank=True, null=True)
     pickup_date = models.DateField()
     pickup_time = models.TimeField()
@@ -54,4 +64,4 @@ class BookingCar(models.Model):
         return self.customer.email
 
     def get_absolute_url(self):
-        return reverse('booking_details', kwargs={'pk': self.pk})
+        return reverse("booking_details", kwargs={"pk": self.pk})
