@@ -34,7 +34,7 @@
               <span class="price">Start form ${{ car.price_per_day }} per day</span>
               <p>{{ car.description }}</p>
             </div>
-            <form class="reservation-form" action="{% url 'booking:add_reservation' pk=bookingcar.pk %}" method="post">
+            <form class="reservation-form" action="{% url 'booking:add_reservation' pk=car.pk %}" method="post">
               {% csrf_token %}
               <div class="content-block">
                 <h3 class="title">extra benifit and fee</h3>
