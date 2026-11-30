@@ -1,8 +1,13 @@
+from django.contrib.auth.models import (
+    AbstractBaseUser,
+    BaseUserManager,
+    PermissionsMixin,
+)
 from django.db import models
-from django.contrib.auth.models import BaseUserManager, AbstractBaseUser, PermissionsMixin
-from django.utils.translation import ugettext_lazy
 from django.db.models.signals import post_save
 from django.dispatch import receiver
+from django.urls import reverse
+from django.utils.translation import gettext_lazy
 
 
 class MyUserManager(BaseUserManager):
@@ -16,15 +21,15 @@ class MyUserManager(BaseUserManager):
         return user
 
     def create_superuser(self, email, password, **extra_fields):
-        extra_fields.setdefault('is_staff', True)
-        extra_fields.setdefault('is_superuser', True)
-        extra_fields.setdefault('is_active', True)
+        extra_fields.setdefault("is_staff", True)
+        extra_fields.setdefault("is_superuser", True)
+        extra_fields.setdefault("is_active", True)
 
-        if extra_fields.get('is_staff') is not True:
+        if extra_fields.get("is_staff") is not True:
             raise ValueError("Superuser must have is_staff=True")
 
-        if extra_fields.get('is_superuser') is not True:
-            raise ValueError('Superuser must have is_superuser=True')
+        if extra_fields.get("is_superuser") is not True:
+            raise ValueError("Superuser must have is_superuser=True")
 
         return self._create_user(email, password, **extra_fields)
 
@@ -34,18 +39,20 @@ class User(AbstractBaseUser, PermissionsMixin):
     username = models.CharField(max_length=100, unique=True, null=False)
     phone = models.CharField(max_length=15, null=False)
     is_staff = models.BooleanField(
-        ugettext_lazy('Staff Status'),
+        gettext_lazy("Staff Status"),
         default=False,
-        help_text=ugettext_lazy('Designates whether the user can log in this site')
+        help_text=gettext_lazy("Designates whether the user can log in this site"),
     )
     is_active = models.BooleanField(
-        ugettext_lazy('Active'),
+        gettext_lazy("Active"),
         default=True,
-        help_text=ugettext_lazy(
-            'Designate whether this user should be treated as 		active. unselect this instead of deleting accounts')
+        help_text=gettext_lazy(
+            "Designate whether this user should be treated as 		active. "
+            "unselect this instead of deleting accounts"
+        ),
     )
-    USERNAME_FIELD = 'email'
-    REQUIRED_FIELDS = ['username', 'phone']
+    USERNAME_FIELD = "email"
+    REQUIRED_FIELDS = ["username", "phone"]
     objects = MyUserManager()
 
     def __str__(self):
@@ -60,14 +67,16 @@ class User(AbstractBaseUser, PermissionsMixin):
 
 class UserProfile(models.Model):
     GENDER_CHOICES = (
-        ('male', 'Male'),
-        ('female', 'Female'),
+        ("male", "Male"),
+        ("female", "Female"),
     )
-    user = models.OneToOneField(User, related_name='profile', on_delete=models.CASCADE)
+    user = models.OneToOneField(User, related_name="profile", on_delete=models.CASCADE)
     first_name = models.CharField(max_length=100, blank=True, null=True)
     last_name = models.CharField(max_length=100, blank=True, null=True)
-    profile_image = models.ImageField(upload_to='profile/', blank=True, null=True)
-    gender = models.CharField(max_length=10, choices=GENDER_CHOICES, default='male', null=True)
+    profile_image = models.ImageField(upload_to="profile/", blank=True, null=True)
+    gender = models.CharField(
+        max_length=10, choices=GENDER_CHOICES, default="male", null=True
+    )
     address = models.TextField(blank=True, null=True)
     zipcode = models.CharField(max_length=10, blank=True, null=True)
     city = models.CharField(max_length=50, blank=True, null=True)
@@ -79,8 +88,8 @@ class UserProfile(models.Model):
         verbose_name = "UserProfile"
         verbose_name_plural = "UserProfiles"
 
-    #def __str__(self):
-        #return self.first_name + "'s profile"
+    # def __str__(self):
+    # return self.first_name + "'s profile"
 
     @receiver(post_save, sender=User)
     def create_profile(sender, instance, created, **kwargs):

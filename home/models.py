@@ -19,8 +19,8 @@ class OfficeTimeLocation(models.Model):
 class Banner(models.Model):
     title = models.CharField(max_length=100, blank=True)
     description = models.TextField()
-    background_image = models.ImageField(upload_to='banner')
-    foreground_image = models.ImageField(upload_to='banner')
+    background_image = models.ImageField(upload_to="banner")
+    foreground_image = models.ImageField(upload_to="banner")
 
     def __str__(self):
         return self.title

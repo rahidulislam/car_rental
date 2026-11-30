@@ -1,5 +1,7 @@
 from django.contrib import admin
-from home.models import SocialMedia, OfficeTimeLocation, Banner, Feature, FeatureItem
+
+from home.models import Banner, Feature, FeatureItem, OfficeTimeLocation, SocialMedia
+
 # Register your models here.
 admin.site.register(SocialMedia)
 admin.site.register(OfficeTimeLocation)

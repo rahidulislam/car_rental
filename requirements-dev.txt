@@ -1,0 +1,4 @@
+# Development and CI tooling. Install with: pip install -r requirements-dev.txt
+-r requirements.txt
+black==26.10.1
+ruff==0.17.6
