@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Renten — Checkout</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F7F9}
+a{color:#0E1116;text-decoration:none}a:hover{color:#C2410C}
+input,textarea{font:inherit}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #0E1116; background: #F6F7F9">
+
+<header style="background: #FFFFFF; border-bottom: 1px solid #E3E7EC">
+<div style="max-width: 1240px; margin: 0 auto; padding: 16px 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 24px; justify-content: space-between">
+<a href="Main.dc.html" style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 24px">Renten<span style="color: #FF6A3D">.</span></a>
+<ol aria-label="Checkout steps" style="margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; font-size: 14px; font-weight: 600">
+<li style="display: flex; align-items: center; gap: 8px; color: #5B6470"><span style="width: 26px; height: 26px; border-radius: 99px; background: #DCFCE7; color: #15803D; display: flex; align-items: center; justify-content: center">✓</span>Car</li>
+<li style="color: #C5CBD3">—</li>
+<li style="display: flex; align-items: center; gap: 8px"><span style="width: 26px; height: 26px; border-radius: 99px; background: #0E1116; color: #FFFFFF; display: flex; align-items: center; justify-content: center">2</span>Extras &amp; details</li>
+<li style="color: #C5CBD3">—</li>
+<li style="display: flex; align-items: center; gap: 8px; color: #5B6470"><span style="width: 26px; height: 26px; border-radius: 99px; border: 1px solid #C5CBD3; display: flex; align-items: center; justify-content: center; box-sizing: border-box">3</span>Payment</li>
+</ol>
+<span style="font-size: 14px; color: #9A3412; background: #FFE8DF; padding: 8px 12px; border-radius: 8px; font-weight: 600">Car held for 14:32</span>
+</div>
+</header>
+
+<main style="max-width: 1240px; margin: 0 auto; padding: 32px 32px 80px; display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start">
+<div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+
+<section style="background: #FFFFFF; border: 1px solid #E3E7EC; border-radius: 16px; padding: 28px">
+<h2 style="margin: 0 0 6px; font-size: 20px">Add extras</h2>
+<p style="margin: 0 0 20px; color: #5B6470; font-size: 14px">Priced per day unless marked once.</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px">
+<sc-for list="{{extras}}" as="e" hint-placeholder-count="4">
+<button onClick="{{e.toggle}}" aria-pressed="{{e.on}}" style="{{e.style}}">
+<span style="width: 22px; height: 22px; border-radius: 6px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; {{e.box}}">{{e.mark}}</span>
+<span style="flex-grow: 1; text-align: left"><span style="display: block; font-weight: 600">{{e.name}}</span><span style="font-size: 13px; color: #5B6470">{{e.price}}</span></span>
+</button>
+</sc-for>
+</div>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #E3E7EC; border-radius: 16px; padding: 28px">
+<h2 style="margin: 0 0 20px; font-size: 20px">Driver details</h2>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Full name<input value="Rahim Uddin" style="height: 48px; border: 1px solid #E3E7EC; border-radius: 10px; padding: 0 14px; font-weight: 400"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Mobile number<input value="+880 17" style="height: 48px; border: 1px solid #E3E7EC; border-radius: 10px; padding: 0 14px; font-weight: 400"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Email<input placeholder="you@example.com" style="height: 48px; border: 1px solid #E3E7EC; border-radius: 10px; padding: 0 14px; font-weight: 400"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Driving licence no.<input placeholder="Required for self-drive" style="height: 48px; border: 1px solid #E3E7EC; border-radius: 10px; padding: 0 14px; font-weight: 400"></label>
+<label style="grid-column: span 2; display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Notes for our team <span style="font-weight: 400; color: #5B6470">(optional)</span><textarea rows="3" placeholder="Flight number, exact pickup spot…" style="border: 1px solid #E3E7EC; border-radius: 10px; padding: 12px 14px; font-weight: 400; resize: vertical"></textarea></label>
+</div>
+<label style="display: flex; gap: 10px; align-items: center; margin-top: 16px; font-size: 14px"><input type="checkbox" checked style="width: 18px; height: 18px; accent-color: #0E1116">Upload licence &amp; NID later from My bookings</label>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #E3E7EC; border-radius: 16px; padding: 28px">
+<h2 style="margin: 0 0 20px; font-size: 20px">Payment method</h2>
+<div role="radiogroup" aria-label="Payment method" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px">
+<sc-for list="{{pays}}" as="p" hint-placeholder-count="3">
+<button role="radio" aria-checked="{{p.on}}" onClick="{{p.pick}}" style="{{p.style}}"><span style="font-weight: 700; font-size: 16px">{{p.name}}</span><span style="font-size: 13px; color: #5B6470">{{p.note}}</span></button>
+</sc-for>
+</div>
+<p style="margin: 16px 0 0; font-size: 13px; color: #5B6470">You’ll be sent to the secure {{payName}} page to finish. Payments processed by SSLCommerz.</p>
+</section>
+</div>
+
+<aside aria-label="Order summary" style="flex: 1 1 340px; max-width: 400px; background: #FFFFFF; border: 1px solid #E3E7EC; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 18px; box-sizing: border-box">
+<div style="display: flex; gap: 14px; align-items: center"><div style="width: 88px; height: 60px; border-radius: 10px; background: #EDF0F3"></div><div><div style="font-weight: 700">Toyota Noah</div><div style="font-size: 13px; color: #5B6470">Self-drive · 3 days</div></div></div>
+<div style="font-size: 14px; line-height: 1.6; color: #3A424C; border-top: 1px solid #E3E7EC; padding-top: 16px">Fri, 12 Dec 10:00 → Mon, 15 Dec 10:00<br>Dhaka — Gulshan</div>
+<dl style="margin: 0; display: flex; flex-direction: column; gap: 10px; font-size: 15px; border-top: 1px solid #E3E7EC; padding-top: 16px">
+<div style="display: flex; justify-content: space-between"><dt style="color: #5B6470">Car rental</dt><dd style="margin: 0">৳[SUBTOTAL]</dd></div>
+<div style="display: flex; justify-content: space-between"><dt style="color: #5B6470">Extras ({{extraCount}})</dt><dd style="margin: 0">৳[EXTRAS]</dd></div>
+<div style="display: flex; justify-content: space-between"><dt style="color: #5B6470">Refundable deposit</dt><dd style="margin: 0">৳[DEPOSIT]</dd></div>
+<div style="display: flex; justify-content: space-between; border-top: 1px solid #E3E7EC; padding-top: 12px; font-weight: 700; font-size: 18px"><dt>Pay now</dt><dd style="margin: 0">৳[TOTAL]</dd></div>
+</dl>
+<label style="display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: #3A424C; line-height: 1.5"><input type="checkbox" style="width: 18px; height: 18px; accent-color: #0E1116; margin: 0; flex-shrink: 0">I agree to the rental terms and cancellation policy.</label>
+<a href="Confirmation.dc.html" style="background: #FF6A3D; color: #0E1116; height: 52px; border-radius: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 16px">Pay with {{payName}}</a>
+</aside>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1700}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { on: { 'Child seat': true }, pay: 'bKash' }; }
+  renderVals() {
+    const on = this.state.on, pay = this.state.pay;
+    const list = [
+      { name: 'Child seat', price: '৳[PRICE] / day' },
+      { name: 'Extra driver', price: '৳[PRICE] / day' },
+      { name: 'Full damage cover', price: '৳[PRICE] / day' },
+      { name: 'Airport delivery', price: '৳[PRICE] once' },
+      { name: 'Pocket Wi-Fi', price: '৳[PRICE] / day' },
+      { name: 'Full tank on pickup', price: '৳[PRICE] once' }
+    ];
+    const extras = list.map((e) => {
+      const sel = !!on[e.name];
+      return {
+        ...e, on: sel ? 'true' : 'false', mark: sel ? '✓' : '',
+        toggle: () => this.setState({ on: { ...on, [e.name]: !sel } }),
+        box: sel ? 'background: #0E1116; color: #FFFFFF; border: 1px solid #0E1116' : 'border: 1px solid #C5CBD3',
+        style: 'display: flex; gap: 12px; align-items: center; padding: 16px; border-radius: 12px; font: inherit; color: #0E1116; cursor: pointer; ' + (sel ? 'background: #FFF4EF; border: 1.5px solid #FF6A3D' : 'background: #FFFFFF; border: 1.5px solid #E3E7EC')
+      };
+    });
+    const pays = [
+      { name: 'bKash', note: 'Mobile wallet' },
+      { name: 'Nagad', note: 'Mobile wallet' },
+      { name: 'Card', note: 'Visa · Mastercard · Amex' }
+    ].map((p) => ({
+      ...p, on: p.name === pay ? 'true' : 'false',
+      pick: () => this.setState({ pay: p.name }),
+      style: 'display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 18px; border-radius: 12px; font: inherit; color: #0E1116; cursor: pointer; ' + (p.name === pay ? 'background: #FFF4EF; border: 1.5px solid #FF6A3D' : 'background: #FFFFFF; border: 1.5px solid #E3E7EC')
+    }));
+    return { extras, pays, payName: pay, extraCount: Object.values(on).filter(Boolean).length };
+  }
+}
+</script>
+</body>
+</html>

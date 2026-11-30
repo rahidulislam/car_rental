@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Renten — Sign in</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F7F9}
+a{color:#C2410C;text-decoration:none}a:hover{color:#9A3412}
+input{font:inherit}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #0E1116; display: flex; flex-wrap: wrap; min-height: 900px">
+<div style="flex: 1 1 480px; background: #0E1116; color: #FFFFFF; padding: 48px; display: flex; flex-direction: column; justify-content: space-between; gap: 40px; box-sizing: border-box">
+<a href="Main.dc.html" style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 24px; color: #FFFFFF">Renten<span style="color: #FF6A3D">.</span></a>
+<div>
+<h1 style="margin: 0 0 16px; font-family: 'Space Grotesk', sans-serif; font-size: 44px; line-height: 1.1; letter-spacing: -1px">Your trips,<br>all in one place.</h1>
+<p style="margin: 0; color: #C5CBD3; font-size: 17px; line-height: 1.6; max-width: 420px">Track bookings, upload documents once, and rebook your favourite car in two taps.</p>
+</div>
+<div style="height: 220px; border-radius: 18px; background: #1C2129; display: flex; align-items: center; justify-content: center"><svg width="200" height="80" viewBox="0 0 160 64" fill="none" stroke="#5B6470" stroke-width="2" aria-hidden="true"><path d="M8 46h144M20 46c0-14 8-18 22-20l18-12h40l22 12c14 2 20 6 20 20"/><circle cx="44" cy="46" r="9"/><circle cx="116" cy="46" r="9"/></svg></div>
+</div>
+
+<div style="flex: 1 1 480px; background: #FFFFFF; padding: 48px; display: flex; align-items: center; justify-content: center; box-sizing: border-box">
+<div style="width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 20px">
+<div role="tablist" aria-label="Account" style="display: flex; background: #F0F2F5; border-radius: 12px; padding: 4px">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="2"><button role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="{{t.style}}">{{t.label}}</button></sc-for>
+</div>
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 30px">{{heading}}</h2>
+<sc-if value="{{signup}}" hint-placeholder-val="{{ false }}">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Full name<input style="height: 48px; border: 1px solid #E3E7EC; border-radius: 10px; padding: 0 14px"></label>
+</sc-if>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Mobile number or email<input placeholder="01XXXXXXXXX" style="height: 48px; border: 1px solid #E3E7EC; border-radius: 10px; padding: 0 14px; font-weight: 400"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Password<input type="password" style="height: 48px; border: 1px solid #E3E7EC; border-radius: 10px; padding: 0 14px"></label>
+<sc-if value="{{signin}}" hint-placeholder-val="{{ true }}">
+<a href="#" style="font-size: 14px; font-weight: 600; align-self: flex-end">Forgot password?</a>
+</sc-if>
+<a href="Dashboard.dc.html" style="background: #0E1116; color: #FFFFFF; height: 52px; border-radius: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{cta}}</a>
+<div style="display: flex; align-items: center; gap: 12px; color: #5B6470; font-size: 13px"><span style="flex-grow: 1; height: 1px; background: #E3E7EC"></span>or<span style="flex-grow: 1; height: 1px; background: #E3E7EC"></span></div>
+<button style="height: 52px; border-radius: 12px; border: 1px solid #E3E7EC; background: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">Continue with Google</button>
+<button style="height: 52px; border-radius: 12px; border: 1px solid #E3E7EC; background: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">Get a one-time code by SMS</button>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { tab: 'Sign in' }; }
+  renderVals() {
+    const tab = this.state.tab, up = tab === 'Sign up';
+    return {
+      signup: up, signin: !up,
+      heading: up ? 'Create your account' : 'Welcome back',
+      cta: up ? 'Create account' : 'Sign in',
+      tabs: ['Sign in', 'Sign up'].map((l) => ({
+        label: l, on: l === tab ? 'true' : 'false',
+        pick: () => this.setState({ tab: l }),
+        style: 'flex: 1; height: 44px; border: 0; border-radius: 9px; font: inherit; font-weight: 600; cursor: pointer; ' + (l === tab ? 'background: #FFFFFF; color: #0E1116; box-shadow: 0 1px 3px rgba(0,0,0,0.1)' : 'background: transparent; color: #5B6470')
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>

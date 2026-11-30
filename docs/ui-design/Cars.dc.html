@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Renten — Available cars</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F7F9}
+a{color:#0E1116;text-decoration:none}a:hover{color:#C2410C}
+input,select{font:inherit}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #0E1116; background: #F6F7F9">
+
+<header style="background: #FFFFFF; border-bottom: 1px solid #E3E7EC">
+<div style="max-width: 1240px; margin: 0 auto; padding: 16px 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 24px">
+<a href="Main.dc.html" style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 24px">Renten<span style="color: #FF6A3D">.</span></a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 28px; flex-grow: 1; font-size: 15px; font-weight: 500"><a href="Cars.dc.html" style="color: #C2410C">Cars</a><a href="Main.dc.html#how">How it works</a><a href="#">Locations</a><a href="#">Blog</a></nav>
+<a href="Dashboard.dc.html" style="font-size: 14px; font-weight: 500; padding: 12px 0">My bookings</a>
+</div>
+</header>
+
+<div style="background: #FFFFFF; border-bottom: 1px solid #E3E7EC">
+<div style="max-width: 1240px; margin: 0 auto; padding: 16px 32px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+<div style="display: flex; flex-wrap: wrap; gap: 8px; flex-grow: 1; font-size: 14px">
+<span style="background: #F0F2F5; border-radius: 10px; padding: 12px 14px"><strong>Dhaka — Gulshan</strong></span>
+<span style="background: #F0F2F5; border-radius: 10px; padding: 12px 14px">Pickup <strong>Fri, 12 Dec · 10:00</strong></span>
+<span style="background: #F0F2F5; border-radius: 10px; padding: 12px 14px">Return <strong>Mon, 15 Dec · 10:00</strong></span>
+<span style="background: #FFE8DF; color: #9A3412; border-radius: 10px; padding: 12px 14px; font-weight: 600">3 days</span>
+</div>
+<a href="Main.dc.html" style="border: 1px solid #E3E7EC; border-radius: 10px; padding: 12px 16px; font-size: 14px; font-weight: 600">Change search</a>
+</div>
+</div>
+
+<main style="max-width: 1240px; margin: 0 auto; padding: 32px; display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start">
+
+<aside aria-label="Filters" style="flex: 1 1 260px; max-width: 300px; background: #FFFFFF; border: 1px solid #E3E7EC; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 28px; box-sizing: border-box">
+<div style="display: flex; justify-content: space-between; align-items: center"><h2 style="margin: 0; font-size: 18px">Filters</h2><button style="border: 0; background: none; color: #C2410C; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; padding: 10px 0">Clear all</button></div>
+<fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px"><legend style="font-size: 13px; font-weight: 600; color: #5B6470; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 12px">Car type</legend>
+<label style="display: flex; gap: 10px; align-items: center"><input type="checkbox" checked style="width: 18px; height: 18px; accent-color: #0E1116"> Sedan</label>
+<label style="display: flex; gap: 10px; align-items: center"><input type="checkbox" style="width: 18px; height: 18px; accent-color: #0E1116"> SUV</label>
+<label style="display: flex; gap: 10px; align-items: center"><input type="checkbox" checked style="width: 18px; height: 18px; accent-color: #0E1116"> Microbus</label>
+<label style="display: flex; gap: 10px; align-items: center"><input type="checkbox" style="width: 18px; height: 18px; accent-color: #0E1116"> Premium</label>
+</fieldset>
+<fieldset style="border: 0; margin: 0; padding: 0"><legend style="font-size: 13px; font-weight: 600; color: #5B6470; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 12px">Gearbox</legend>
+<div style="display: flex; gap: 8px"><button style="flex: 1; height: 44px; border-radius: 10px; border: 1px solid #0E1116; background: #0E1116; color: #FFFFFF; font: inherit; font-weight: 600">Auto</button><button style="flex: 1; height: 44px; border-radius: 10px; border: 1px solid #E3E7EC; background: #FFFFFF; font: inherit; font-weight: 600">Manual</button></div>
+</fieldset>
+<label style="display: flex; flex-direction: column; gap: 10px; font-size: 13px; font-weight: 600; color: #5B6470; text-transform: uppercase; letter-spacing: 0.6px">Seats
+<select style="height: 44px; border: 1px solid #E3E7EC; border-radius: 10px; padding: 0 12px; background: #F6F7F9; color: #0E1116; text-transform: none; letter-spacing: 0"><option>Any</option><option>4+</option><option>7+</option><option>10+</option></select></label>
+<label style="display: flex; flex-direction: column; gap: 10px; font-size: 13px; font-weight: 600; color: #5B6470; text-transform: uppercase; letter-spacing: 0.6px">Max price per day
+<input type="range" style="accent-color: #FF6A3D"><span style="text-transform: none; letter-spacing: 0; color: #0E1116; font-weight: 500">Up to ৳[MAX]</span></label>
+<fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px"><legend style="font-size: 13px; font-weight: 600; color: #5B6470; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 12px">Service</legend>
+<label style="display: flex; gap: 10px; align-items: center"><input type="radio" name="svc" checked style="width: 18px; height: 18px; accent-color: #0E1116"> Self-drive</label>
+<label style="display: flex; gap: 10px; align-items: center"><input type="radio" name="svc" style="width: 18px; height: 18px; accent-color: #0E1116"> With driver</label>
+</fieldset>
+</aside>
+
+<section style="flex: 999 1 560px; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px">
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 30px; letter-spacing: -0.6px">8 cars available</h1>
+<label style="display: flex; align-items: center; gap: 10px; font-size: 14px; color: #5B6470">Sort by
+<select style="height: 44px; border: 1px solid #E3E7EC; border-radius: 10px; padding: 0 12px; background: #FFFFFF; color: #0E1116"><option>Price: low to high</option><option>Price: high to low</option><option>Most seats</option></select></label>
+</div>
+<div style="display: flex; flex-direction: column; gap: 16px">
+<sc-for list="{{cars}}" as="c" hint-placeholder-count="5">
+<article style="background: #FFFFFF; border: 1px solid #E3E7EC; border-radius: 16px; padding: 16px; display: flex; flex-wrap: wrap; gap: 24px; align-items: center">
+<div style="flex: 0 0 240px; height: 150px; border-radius: 12px; background: #EDF0F3; display: flex; align-items: center; justify-content: center"><svg width="150" height="60" viewBox="0 0 160 64" fill="none" stroke="#9AA3AE" stroke-width="2" aria-hidden="true"><path d="M8 46h144M20 46c0-14 8-18 22-20l18-12h40l22 12c14 2 20 6 20 20"/><circle cx="44" cy="46" r="9"/><circle cx="116" cy="46" r="9"/></svg></div>
+<div style="flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap"><h2 style="margin: 0; font-size: 20px">{{c.name}}</h2><span style="font-size: 12px; font-weight: 600; background: #F0F2F5; color: #3A424C; padding: 4px 10px; border-radius: 99px">{{c.type}}</span></div>
+<p style="margin: 0; color: #5B6470; font-size: 14px">{{c.specs}}</p>
+<p style="margin: 0; font-size: 13px; color: #15803D; font-weight: 600">● Free for your dates · Free cancellation up to 24 h</p>
+</div>
+<div style="flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; text-align: right">
+<div><div style="font-size: 22px; font-weight: 700">৳[PRICE]<span style="font-size: 14px; font-weight: 400; color: #5B6470"> / day</span></div><div style="font-size: 13px; color: #5B6470">৳[TOTAL] for 3 days</div></div>
+<a href="CarDetail.dc.html" style="background: #0E1116; color: #FFFFFF; padding: 12px 20px; border-radius: 10px; font-weight: 600; font-size: 14px">Select</a>
+</div>
+</article>
+</sc-for>
+</div>
+<nav aria-label="Pages" style="display: flex; gap: 8px; justify-content: center; margin-top: 32px">
+<a href="#" style="width: 44px; height: 44px; border-radius: 10px; background: #0E1116; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 600">1</a>
+<a href="#" style="width: 44px; height: 44px; border-radius: 10px; background: #FFFFFF; border: 1px solid #E3E7EC; display: flex; align-items: center; justify-content: center; font-weight: 600; box-sizing: border-box">2</a>
+<a href="#" style="height: 44px; padding: 0 16px; border-radius: 10px; background: #FFFFFF; border: 1px solid #E3E7EC; display: flex; align-items: center; font-weight: 600; box-sizing: border-box">Next →</a>
+</nav>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      cars: [
+        { name: 'Toyota Axio', type: 'Sedan', specs: '5 seats · Auto · Petrol · AC · 2 bags' },
+        { name: 'Toyota Premio', type: 'Sedan', specs: '5 seats · Auto · Petrol · AC · 3 bags' },
+        { name: 'Hyundai Sonata', type: 'Sedan', specs: '5 seats · Auto · Petrol · AC · 3 bags' },
+        { name: 'Toyota Noah', type: 'Microbus', specs: '8 seats · Auto · Octane · AC · 4 bags' },
+        { name: 'Toyota Hiace', type: 'Microbus', specs: '12 seats · Manual · Diesel · AC · 6 bags' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

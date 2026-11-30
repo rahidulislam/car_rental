@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Renten — Toyota Noah</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F7F9}
+a{color:#0E1116;text-decoration:none}a:hover{color:#C2410C}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #0E1116; background: #F6F7F9">
+
+<header style="background: #FFFFFF; border-bottom: 1px solid #E3E7EC">
+<div style="max-width: 1240px; margin: 0 auto; padding: 16px 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 24px">
+<a href="Main.dc.html" style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 24px">Renten<span style="color: #FF6A3D">.</span></a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 28px; flex-grow: 1; font-size: 15px; font-weight: 500"><a href="Cars.dc.html" style="color: #C2410C">Cars</a><a href="Main.dc.html#how">How it works</a><a href="#">Locations</a><a href="#">Blog</a></nav>
+<a href="Dashboard.dc.html" style="font-size: 14px; font-weight: 500; padding: 12px 0">My bookings</a>
+</div>
+</header>
+
+<main style="max-width: 1240px; margin: 0 auto; padding: 24px 32px 80px">
+<nav aria-label="Breadcrumb" style="font-size: 14px; color: #5B6470; margin-bottom: 20px"><a href="Cars.dc.html" style="color: #5B6470">← Back to results</a></nav>
+
+<div style="display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start">
+<div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+<div style="grid-column: span 4; height: 400px; border-radius: 18px; background: #EDF0F3; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 10px; color: #5B6470; font-size: 14px"><svg width="260" height="104" viewBox="0 0 160 64" fill="none" stroke="#9AA3AE" stroke-width="2" aria-hidden="true"><path d="M8 46h144M20 46c0-14 8-18 22-20l18-12h40l22 12c14 2 20 6 20 20"/><circle cx="44" cy="46" r="9"/><circle cx="116" cy="46" r="9"/></svg>Main photo</div>
+<div style="height: 90px; border-radius: 12px; background: #E3E7EC; outline: 2px solid #0E1116; outline-offset: 2px"></div>
+<div style="height: 90px; border-radius: 12px; background: #E6E9ED"></div>
+<div style="height: 90px; border-radius: 12px; background: #E6E9ED"></div>
+<div style="height: 90px; border-radius: 12px; background: #E6E9ED; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; color: #3A424C">+5 photos</div>
+</div>
+
+<div>
+<div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 8px"><h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 40px; letter-spacing: -1px">Toyota Noah</h1><span style="font-size: 13px; font-weight: 600; background: #F0F2F5; color: #3A424C; padding: 6px 12px; border-radius: 99px">Microbus</span></div>
+<p style="margin: 0; color: #5B6470; font-size: 16px">or similar · [MODEL YEAR] · Available for your dates</p>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px">
+<sc-for list="{{specs}}" as="s" hint-placeholder-count="6">
+<div style="background: #FFFFFF; border: 1px solid #E3E7EC; border-radius: 14px; padding: 16px"><div style="font-size: 13px; color: #5B6470; margin-bottom: 4px">{{s.k}}</div><div style="font-weight: 600">{{s.v}}</div></div>
+</sc-for>
+</div>
+
+<section style="background: #FFFFFF; border: 1px solid #E3E7EC; border-radius: 16px; padding: 28px">
+<h2 style="margin: 0 0 12px; font-size: 20px">About this car</h2>
+<p style="margin: 0; color: #3A424C; line-height: 1.7">[CAR DESCRIPTION — written by staff in the admin. Good for family trips and airport transfers with luggage.]</p>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #E3E7EC; border-radius: 16px; padding: 28px">
+<h2 style="margin: 0 0 16px; font-size: 20px">What’s included</h2>
+<ul style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px">
+<sc-for list="{{included}}" as="i" hint-placeholder-count="4"><li style="display: flex; gap: 10px; align-items: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.5" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>{{i}}</li></sc-for>
+</ul>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #E3E7EC; border-radius: 16px; padding: 28px">
+<h2 style="margin: 0 0 16px; font-size: 20px">Rental policy</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; font-size: 15px; line-height: 1.6">
+<div><strong>Cancellation</strong><p style="margin: 4px 0 0; color: #5B6470">[CANCELLATION RULE]</p></div>
+<div><strong>Security deposit</strong><p style="margin: 4px 0 0; color: #5B6470">৳[DEPOSIT], refunded on return</p></div>
+<div><strong>Documents</strong><p style="margin: 4px 0 0; color: #5B6470">NID or passport + driving licence (self-drive)</p></div>
+</div>
+</section>
+</div>
+
+<aside aria-label="Booking summary" style="flex: 1 1 340px; max-width: 400px; background: #FFFFFF; border: 1px solid #E3E7EC; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 18px; box-sizing: border-box">
+<div style="font-size: 28px; font-weight: 700">৳[PRICE]<span style="font-size: 15px; font-weight: 400; color: #5B6470"> / day</span></div>
+<div style="border: 1px solid #E3E7EC; border-radius: 12px; overflow: hidden; font-size: 14px">
+<div style="padding: 12px 14px; border-bottom: 1px solid #E3E7EC"><div style="color: #5B6470; font-size: 12px; font-weight: 600">PICKUP</div>Fri, 12 Dec · 10:00 · Gulshan</div>
+<div style="padding: 12px 14px"><div style="color: #5B6470; font-size: 12px; font-weight: 600">RETURN</div>Mon, 15 Dec · 10:00 · Gulshan</div>
+</div>
+<fieldset style="border: 0; margin: 0; padding: 0"><legend style="font-size: 14px; font-weight: 600; margin-bottom: 10px">Service</legend>
+<div style="display: flex; gap: 8px">
+<sc-for list="{{modes}}" as="m" hint-placeholder-count="2"><button onClick="{{m.pick}}" style="{{m.style}}">{{m.label}}</button></sc-for>
+</div></fieldset>
+<dl style="margin: 0; display: flex; flex-direction: column; gap: 10px; font-size: 15px">
+<div style="display: flex; justify-content: space-between"><dt style="color: #5B6470">৳[PRICE] × 3 days</dt><dd style="margin: 0">৳[SUBTOTAL]</dd></div>
+<sc-if value="{{withDriver}}" hint-placeholder-val="{{ false }}"><div style="display: flex; justify-content: space-between"><dt style="color: #5B6470">Driver × 3 days</dt><dd style="margin: 0">৳[DRIVER]</dd></div></sc-if>
+<div style="display: flex; justify-content: space-between"><dt style="color: #5B6470">Refundable deposit</dt><dd style="margin: 0">৳[DEPOSIT]</dd></div>
+<div style="display: flex; justify-content: space-between; border-top: 1px solid #E3E7EC; padding-top: 12px; font-weight: 700; font-size: 17px"><dt>Total</dt><dd style="margin: 0">৳[TOTAL]</dd></div>
+</dl>
+<a href="Booking.dc.html" style="background: #FF6A3D; color: #0E1116; height: 52px; border-radius: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 16px">Continue to booking</a>
+<p style="margin: 0; font-size: 13px; color: #5B6470; text-align: center">You won’t be charged until the next step. Car is held for 15 minutes.</p>
+</aside>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1800}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { mode: 'Self-drive' }; }
+  renderVals() {
+    const mode = this.state.mode;
+    return {
+      withDriver: mode === 'With driver',
+      modes: ['Self-drive', 'With driver'].map((l) => ({
+        label: l,
+        pick: () => this.setState({ mode: l }),
+        style: 'flex: 1; height: 44px; border-radius: 10px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; ' + (l === mode ? 'background: #0E1116; color: #FFFFFF; border: 1px solid #0E1116' : 'background: #FFFFFF; color: #0E1116; border: 1px solid #E3E7EC')
+      })),
+      specs: [
+        { k: 'Seats', v: '8' }, { k: 'Gearbox', v: 'Automatic' }, { k: 'Fuel', v: 'Octane' },
+        { k: 'Luggage', v: '4 bags' }, { k: 'AC', v: 'Dual zone' }, { k: 'Mileage', v: '[KM] km/day' }
+      ],
+      included: ['Comprehensive insurance', 'Roadside assistance', 'Clean, sanitised interior', '24/7 phone & WhatsApp support']
+    };
+  }
+}
+</script>
+</body>
+</html>
