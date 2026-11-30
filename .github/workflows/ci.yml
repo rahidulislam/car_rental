@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [dev, staging, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.14"
+  PIPENV_VERSION: "2026.12.1"
+
+jobs:
+  lint:
+    name: Lint (Ruff, Black)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pipenv
+      - run: pip install "pipenv==${PIPENV_VERSION}"
+      - run: pipenv install --dev --deploy
+      - name: Ruff
+        run: pipenv run ruff check --output-format=github .
+      - name: Black
+        run: pipenv run black --check --diff .
+
+  django:
+    name: Django checks and tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pipenv
+      - run: pip install "pipenv==${PIPENV_VERSION}"
+      - run: pipenv install --dev --deploy
+      - name: System checks
+        run: pipenv run python manage.py check --fail-level WARNING
+      - name: Missing migrations
+        run: pipenv run python manage.py makemigrations --check --dry-run
+      - name: Tests
+        run: pipenv run python manage.py test --verbosity 2
