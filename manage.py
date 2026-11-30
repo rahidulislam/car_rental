@@ -3,10 +3,18 @@
 
 import os
 import sys
+from pathlib import Path
+
+ENV_FILE = Path(__file__).resolve().parent / ".env"
 
 
 def main():
-    os.environ.setdefault("DJANGO_SETTINGS_MODULE", "car_rental_pro.settings")
+    if ENV_FILE.is_file():
+        # Local development only; real environment variables win.
+        import environ
+
+        environ.Env.read_env(ENV_FILE)
+    os.environ.setdefault("DJANGO_SETTINGS_MODULE", "renten.config.settings.dev")
     try:
         from django.core.management import execute_from_command_line
     except ImportError as exc:

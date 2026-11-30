@@ -1,0 +1,26 @@
+"""Production settings. Every secret and host must come from the environment."""
+
+from .base import *  # noqa: F403
+from .base import env
+
+# No defaults: a missing value stops the process at startup (fail closed).
+SECRET_KEY = env.str("DJANGO_SECRET_KEY")
+ALLOWED_HOSTS = env.list("DJANGO_ALLOWED_HOSTS")
+DATABASES = {"default": env.db_url("DATABASE_URL")}
+
+# TLS terminates at the edge proxy (Caddy), which sets X-Forwarded-Proto.
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+SECURE_SSL_REDIRECT = env.bool("DJANGO_SECURE_SSL_REDIRECT", default=True)
+SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_SECURE = True
+
+# Start with one hour; raise to a year once HTTPS is verified on every domain.
+SECURE_HSTS_SECONDS = env.int("DJANGO_SECURE_HSTS_SECONDS", default=3600)
+SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+
+SILENCED_SYSTEM_CHECKS = [
+    # HSTS preload is a long-lived commitment for the whole domain; the owner
+    # decides it once the production domain is final (open question in the
+    # system design).
+    "security.W021",
+]
