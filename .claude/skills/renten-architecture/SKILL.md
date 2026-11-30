@@ -1,0 +1,65 @@
+---
+name: renten-architecture
+description: Use when adding or changing a Django app, model, service, repository, view, form, API endpoint or module import in the Renten car_rental repo, or when deciding where new code belongs.
+---
+
+# Renten code architecture
+
+A modular monolith: one Django codebase, one bounded context per app, four
+layers inside each. Source: `docs/system-design.md` → "Code architecture ও
+SOLID"; decisions in `docs/adr/`.
+
+## Where code goes
+
+| Layer | Files | Does | Never does |
+| --- | --- | --- | --- |
+| Interface | `views.py`, `api/`, `forms.py`, templates | Validate HTTP/htmx input, call one service, render | Business rules, ORM queries |
+| Application | `services.py` | One use case per function or class; owns `transaction.atomic`; writes outbox events; calls `authorize()` and `Entitlements.require()` | HTML, `request` objects |
+| Domain | `domain/` (dataclasses, enums, rules) | Pricing, state transitions, cancellation policy; pure and fast to unit test | Import Django |
+| Infrastructure | `models.py`, `repositories.py`, `adapters/` | ORM, gateways, SMS, storage | Business decisions |
+
+## Package layout (ADR-011)
+
+```text
+renten/
+  config/      settings (base/dev/prod/test from env), urls_public, urls_tenant
+  platform/    future SHARED_APPS: tenants, billing, entitlements
+  rental/      future TENANT_APPS: fleet, pricing, customers, bookings,
+               drivers, payments, notifications, reports, cms, manage
+  shared/      kernel: Money, DateRange, outbox, audit, i18n, permissions
+  api/         DRF v1: serializers + service calls only
+```
+
+Always `renten.platform`; a top-level `platform` package shadows the standard
+library. Legacy apps (`accounts`, `car`, `booking`, `home`, `blog`) stay until
+replaced; deleting one needs the owner's yes.
+
+## Import rules (checked by import-linter in CI)
+
+- `renten.rental.*` must not import `renten.platform.*`, except the public
+  functions of `renten.platform.entitlements`.
+- A context never imports another context's `models`; use its `services` or
+  subscribe to its events.
+- `domain/` has no Django imports.
+- Dependencies point one way: upstream contexts publish events, never call
+  downstream ones.
+
+## Coding rules
+
+- Money is `Money(paisa: int)`. Never float, never `Decimal` taka in new code.
+- Datetimes are timezone-aware; periods are half-open `[start, end)` ranges
+  (`tstzrange` in the database).
+- Every model exposes a UUID public ID; URLs never contain sequential PKs.
+- State is a `status` field with an explicit state machine, not booleans.
+- Services take interfaces in their constructor (`BookingRepository`,
+  `PaymentGateway`, `Notifier`, `Clock`); real implementations are wired in
+  `renten/shared/container.py`.
+- New behaviour is additive: a new class registered in a registry (gateway,
+  SMS sender, pricing rule, Wagtail block), a new field, event or feature
+  flag. Do not change existing public interfaces.
+- Migrations expand → deploy → contract: a column rename or removal spans at
+  least two releases.
+- A consequential decision gets a new `docs/adr/NNN-title.md` (Context ·
+  Decision · Consequences · Status). Old ADRs are never deleted, only marked
+  `Superseded by ADR-0xx`.
+- Types: mypy strict for `domain/` and `services`.
