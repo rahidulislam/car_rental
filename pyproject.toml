@@ -12,4 +12,50 @@ extend-exclude = ["*/migrations/*"]
 select = ["E", "F", "W", "I", "UP", "B"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["accounts", "blog", "booking", "car", "car_rental_pro", "home"]
+known-first-party = ["accounts", "blog", "booking", "car", "home", "renten"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "renten.config.settings.test"
+python_files = ["tests.py", "test_*.py"]
+addopts = "--strict-markers --strict-config"
+filterwarnings = ["error::DeprecationWarning", "error::PendingDeprecationWarning"]
+
+[tool.mypy]
+python_version = "3.14"
+files = ["renten"]
+strict = true
+plugins = ["mypy_django_plugin.main"]
+
+[[tool.mypy.overrides]]
+module = ["environ", "environ.*"]
+ignore_missing_imports = true
+
+# Strict typing covers new code under renten/. The untyped legacy apps are
+# replaced context by context (ADR-011) rather than retro-typed.
+[[tool.mypy.overrides]]
+module = ["accounts.*", "blog.*", "booking.*", "car.*", "home.*"]
+ignore_errors = true
+
+[tool.django-stubs]
+django_settings_module = "renten.config.settings.test"
+
+[tool.importlinter]
+root_packages = ["renten"]
+
+[[tool.importlinter.contracts]]
+name = "Rental contexts do not import the platform (except entitlements, once it exists)"
+type = "forbidden"
+source_modules = ["renten.rental"]
+forbidden_modules = ["renten.platform"]
+
+[[tool.importlinter.contracts]]
+name = "The shared kernel depends on no context"
+type = "forbidden"
+source_modules = ["renten.shared"]
+forbidden_modules = ["renten.rental", "renten.platform", "renten.api"]
+
+[[tool.importlinter.contracts]]
+name = "Contexts never import the API layer"
+type = "forbidden"
+source_modules = ["renten.rental", "renten.platform"]
+forbidden_modules = ["renten.api"]
