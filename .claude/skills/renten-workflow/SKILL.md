@@ -21,18 +21,32 @@ git switch -c claude/<type>-<name> origin/dev   # type: feature | fix | refactor
 
 ## Before every commit
 
+One-time setup:
+
+```bash
+python3.14 -m venv .venv && . .venv/bin/activate
+pip install -r requirements-dev.txt
+cp .env.example .env          # then fill DJANGO_SECRET_KEY
+docker compose up -d db       # PostgreSQL 17 on localhost:5440
+python manage.py migrate
+```
+
 Run what CI runs (`.github/workflows/ci.yml`); all must pass with no warnings:
 
 ```bash
 ruff check .
 black --check .
-python manage.py check --fail-level WARNING
-python manage.py makemigrations --check --dry-run
-python manage.py test        # pytest once the foundation PR lands
+mypy                          # strict, renten/ only
+lint-imports                  # module boundaries in pyproject.toml
+DJANGO_SETTINGS_MODULE=renten.config.settings.test python manage.py check --fail-level WARNING
+DJANGO_SETTINGS_MODULE=renten.config.settings.test python manage.py makemigrations --check --dry-run
+pytest                        # needs the PostgreSQL container running
 ```
 
-Setup: Python 3.14 virtualenv, `pip install -r requirements-dev.txt`.
-Never run `migrate` or `runserver` against the tracked `db.sqlite3` unless asked.
+Settings: `renten.config.settings.dev` (default for `manage.py`, reads
+`.env`), `test` (pytest), `prod` (wsgi/asgi; every value from the
+environment). The app requires PostgreSQL; the tracked `db.sqlite3` is legacy
+and unused.
 
 ## Commits
 
