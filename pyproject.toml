@@ -1,0 +1,15 @@
+[tool.black]
+line-length = 88
+target-version = ["py314"]
+extend-exclude = "/migrations/"
+
+[tool.ruff]
+line-length = 88
+target-version = "py314"
+extend-exclude = ["*/migrations/*"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["accounts", "blog", "booking", "car", "car_rental_pro", "home"]
