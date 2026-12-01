@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import unicodedata
 from enum import StrEnum
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -69,15 +70,20 @@ def check_status_change(current: VehicleStatus, new: VehicleStatus) -> None:
 
 _BENGALI_DIGITS = str.maketrans("০১২৩৪৫৬৭৮৯", "0123456789")
 _SEPARATORS = re.compile(r"[\s\-–—./]+")
+# Zero-width characters Bengali keyboards insert; invisible but not equal.
+_ZERO_WIDTH = dict.fromkeys(map(ord, "\u200b\u200c\u200d\u2060\ufeff"))
 
 
 def registration_key(raw: str) -> str:
     """The form used to detect duplicates: ``"Dhaka Metro-Ga ১২-৩৪৫৬"`` and
     ``"DHAKA METRO GA 12 3456"`` are the same vehicle.
 
-    No plate format is enforced; that is the owner's decision.
+    Unicode form and zero-width characters are normalised too. No plate
+    format is enforced; that is the owner's decision. A plate written once
+    in Latin and once in Bengali script still yields two keys.
     """
-    key = _SEPARATORS.sub(" ", raw.translate(_BENGALI_DIGITS)).strip().upper()
+    text = unicodedata.normalize("NFKC", raw).translate(_ZERO_WIDTH)
+    key = _SEPARATORS.sub(" ", text.translate(_BENGALI_DIGITS)).strip().upper()
     if not key:
         raise InvalidRegistration("registration number is empty")
     return key

@@ -82,3 +82,17 @@ def test_timezone_must_exist() -> None:
     for bad in ("Asia/Dhakka", "", "../etc"):
         with pytest.raises(InvalidVehicleData):
             check_timezone(bad)
+
+
+def test_unicode_spellings_of_a_bengali_plate_are_one_key() -> None:
+    import unicodedata
+
+    plate = "ঢাকা মেট্রো-গ ১২-৩৪৫৬"
+    variants = [
+        unicodedata.normalize("NFC", plate),
+        unicodedata.normalize("NFD", plate),
+        plate.replace("ট্রো", "ট্‌রো"),  # zero-width non-joiner
+        plate.replace("ট্রো", "ট্‍রো"),  # zero-width joiner
+    ]
+
+    assert len({registration_key(v) for v in variants}) == 1
