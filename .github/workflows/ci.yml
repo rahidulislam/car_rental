@@ -72,6 +72,7 @@ jobs:
         env:
           DJANGO_SETTINGS_MODULE: renten.config.settings.prod
           DJANGO_ALLOWED_HOSTS: renten.example
+          KYC_STORAGE_ROOT: /tmp/renten-kyc
         run: |
           DJANGO_SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(50))')" \
             python manage.py check --deploy --fail-level WARNING
