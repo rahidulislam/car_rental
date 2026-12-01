@@ -33,6 +33,9 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    # Shared kernel
+    "renten.shared.outbox.apps.OutboxConfig",
+    "renten.shared.audit.apps.AuditConfig",
     # Legacy apps, replaced context by context (ADR-011).
     "home",
     "accounts",
