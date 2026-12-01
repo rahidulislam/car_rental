@@ -73,20 +73,25 @@ def relay_pending(
 ) -> RelayResult:
     """Deliver due events to their handlers, oldest first.
 
-    Rows are locked with SKIP LOCKED, so several relays can run at once
-    without delivering the same event twice concurrently.
+    Each event is claimed with SKIP LOCKED and settled in its own
+    transaction: several relays can run at once without delivering the same
+    event concurrently, and a relay killed mid-batch loses at most the one
+    event it was delivering (which is then retried).
     """
     now = clock.now()
     counts = {status: 0 for status in OutboxEvent.Status}
-    with transaction.atomic():
-        due = (
-            OutboxEvent.objects.select_for_update(skip_locked=True)
-            .filter(status=OutboxEvent.Status.PENDING, available_at__lte=now)
-            .order_by("id")[:batch_size]
-        )
-        for row in due:
+    for _ in range(batch_size):
+        with transaction.atomic():
+            row = (
+                OutboxEvent.objects.select_for_update(skip_locked=True)
+                .filter(status=OutboxEvent.Status.PENDING, available_at__lte=now)
+                .order_by("id")
+                .first()
+            )
+            if row is None:
+                break
             _deliver(row, registry, now, max_attempts)
-            counts[OutboxEvent.Status(row.status)] += 1
+        counts[OutboxEvent.Status(row.status)] += 1
     return RelayResult(
         published=counts[OutboxEvent.Status.PUBLISHED],
         retrying=counts[OutboxEvent.Status.PENDING],

@@ -249,3 +249,14 @@ def test_retry_delay_doubles_up_to_an_hour() -> None:
         timedelta(hours=1),
         timedelta(hours=1),
     ]
+
+
+@pytest.mark.django_db
+def test_batch_size_limits_one_run() -> None:
+    published(thing("BK-1"), thing("BK-2"), thing("BK-3"))
+    clock = FixedClock(NOW)
+
+    first = relay_pending(clock=clock, registry=HandlerRegistry(), batch_size=2)
+    rest = relay_pending(clock=clock, registry=HandlerRegistry(), batch_size=2)
+
+    assert (first.published, rest.published) == (2, 1)
