@@ -46,23 +46,36 @@ ALTER TABLE bookings_booking ADD CONSTRAINT no_overlap
   of constraint.
 - Test it against real PostgreSQL. SQLite cannot enforce it.
 
-## Bookings versus fleet blocks (open until the booking PR)
+## Built (`renten/rental/bookings`)
 
-The exclusion constraints are per table, so nothing yet stops a booking and
-a `VehicleBlock` overlapping. The booking PR must close both gaps:
-
-- `FleetService.block_vehicle` locks the `Vehicle` row (`SELECT ... FOR
-  UPDATE`). A hold must take the same lock and recheck blocks, and blocking
-  must refuse (or flag) a period that overlaps an active booking.
-- Retiring or putting a vehicle `IN_SERVICE` does not yet check its future
-  bookings.
-- Customers: a hold (and a counter booking) must refuse a blacklisted
-  customer; today only `CustomerService.check_ready_for_pickup()` does
-  (identity, licence for self-drive, blacklist, judged on the pickup date).
-  Pass `needs_licence = (service is SELF_DRIVE)`; bookings store
-  `customers.services.customer_pk()`.
-- Availability starts from `FleetService.unblocked_vehicle_ids(category,
-  period)` and adds the booking `NOT EXISTS` check.
+- `BookingService(clock, pricing=None, fleet=None)`:
+  - `hold` (HELD, 15 min) and `book_at_counter` (CONFIRMED). Both need
+    `bookings.create`. They refuse past pickups and blacklisted customers
+    (`customers.services.check_may_book`), price via `PricingService`, and
+    expire lapsed holds in the window. Then they try each free vehicle under
+    `fleet.services.lock_unblocked_vehicle` in a savepoint, moving on only
+    when the `bookings_no_overlap` constraint fires.
+  - `confirm_hold(booking_id, by=ActorRef)` for payments; a lapsed hold
+    raises `HoldExpired`.
+  - `expire_due_holds()`, run by `manage.py expire_holds` (ADR-012).
+  - `free_vehicle_ids` / `available_count`: lapsed holds count as free.
+- **Buffer:** 2 h after return only (`domain.CLEANING_BUFFER`). Blocks are
+  compared against the buffered period.
+- **Fleet asks bookings** through `FleetBookingCheck`, registered in
+  `BookingsConfig.ready` (ADR-012). A block over a booking, or retiring or
+  servicing a vehicle with upcoming bookings, raises `VehicleHasBookings`.
+- **Events** (IDs and amounts only): `booking.held`, `booking.confirmed`
+  (`total_paisa` includes the deposit; `deposit_paisa` separately) and
+  `booking.expired`, all v1.
+- **Not built yet:**
+  - cancellation (FR-08), pickup/return (FR-07) and amendments;
+  - extra stock across bookings;
+  - pickup/return locations;
+  - idempotency keys;
+  - customer self-service holds (needs customer login).
+- **Owner decisions:** whether a late payment may confirm an expired hold
+  (the state machine says no; the payments skill says yes if the vehicle is
+  free).
 
 ## Hold (FR-05)
 

@@ -104,3 +104,25 @@ name = "Fleet and pricing do not import customers"
 type = "forbidden"
 source_modules = ["renten.rental.fleet", "renten.rental.pricing"]
 forbidden_modules = ["renten.rental.customers"]
+
+[[tool.importlinter.contracts]]
+name = "Bookings reaches other contexts only through their services"
+type = "forbidden"
+source_modules = ["renten.rental.bookings"]
+forbidden_modules = [
+    "renten.rental.customers.models",
+    "renten.rental.fleet.models",
+    "renten.rental.pricing.models",
+]
+allow_indirect_imports = true
+ignore_imports = ["renten.rental.bookings.tests.** -> renten.rental.*.models"]
+
+[[tool.importlinter.contracts]]
+name = "Upstream contexts never import bookings"
+type = "forbidden"
+source_modules = [
+    "renten.rental.customers",
+    "renten.rental.fleet",
+    "renten.rental.pricing",
+]
+forbidden_modules = ["renten.rental.bookings"]
