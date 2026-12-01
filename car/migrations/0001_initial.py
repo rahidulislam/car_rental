@@ -20,7 +20,7 @@ class Migration(migrations.Migration):
                 ('description', models.TextField()),
                 ('car_image', models.ImageField(blank=True, null=True, upload_to='car')),
                 ('car_mileage', models.PositiveIntegerField(blank=True, null=True)),
-                ('price_per_day', models.DecimalField(blank=True, decimal_places=0.0, max_digits=9, null=True)),
+                ('price_per_day', models.DecimalField(blank=True, decimal_places=0, max_digits=9, null=True)),
                 ('gear', models.CharField(choices=[('auto', 'Auto'), ('manula', 'Manual')], default='auto', max_length=10)),
                 ('created_at', models.DateTimeField(auto_now_add=True)),
                 ('updated_at', models.DateTimeField(auto_now=True)),

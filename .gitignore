@@ -5,3 +5,7 @@ __pycache__/
 
 # User-uploaded files
 media/
+
+# Local environment and collected static files
+.env
+staticfiles/

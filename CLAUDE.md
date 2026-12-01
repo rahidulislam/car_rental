@@ -9,8 +9,9 @@ subscription. Renten is built **in this repo**
 ([ADR-011](docs/adr/011-build-renten-in-existing-repo.md)).
 
 Today the code is the original 2020 single-company Django app (`accounts`,
-`car`, `booking`, `home`, `blog`) on Django 6.1 and SQLite. New code goes
-under `renten/` beside it; legacy apps are removed only with the owner's yes.
+`car`, `booking`, `home`, `blog`) on Django 6.1 and PostgreSQL. Project
+configuration lives in `renten/config/`; new code goes under `renten/` beside
+the legacy apps, which are removed only with the owner's yes.
 
 Current phase: **Phase 1, Core rental** (single tenant). See
 [docs/roadmap.md](docs/roadmap.md).
@@ -43,12 +44,15 @@ Current phase: **Phase 1, Core rental** (single tenant). See
 ## Always
 
 - Branch `claude/<type>-<name>` from `origin/dev`; PR into `dev`.
-- Run `ruff check .`, `black --check .`, `python manage.py check --fail-level WARNING`,
-  `python manage.py makemigrations --check --dry-run` and the tests before
-  pushing.
+- Run the CI checks before pushing: `ruff check .`, `black --check .`,
+  `mypy`, `lint-imports`, Django `check` and `makemigrations --check`, and
+  `pytest` (full commands and setup in the `renten-workflow` skill).
+- Local services: `docker compose up -d db` (PostgreSQL 17 on port 5440);
+  settings come from `.env` (copy `.env.example`).
 - Money in integer paisa, timezone-aware half-open periods, UUID public IDs.
 - No business logic in views; authorization and plan limits in services.
-- Never commit secrets; never run `migrate` against the tracked `db.sqlite3`.
+- Never commit secrets or `.env`; never run `migrate` against the tracked
+  `db.sqlite3`.
 
 ## Still open
 
