@@ -45,8 +45,12 @@ replaced; deleting one needs the owner's yes.
   import-linter contract (`allow_indirect_imports`, tests exempted via
   `ignore_imports`).
 - `domain/` has no Django imports.
-- Dependencies point one way: upstream contexts publish events, never call
-  downstream ones.
+- Dependencies point one way: upstream contexts publish events and never
+  import downstream ones. When upstream must ask downstream (fleet asking
+  bookings), it defines a `Protocol` plus `register_…()`; downstream
+  registers in `AppConfig.ready`, and missing registration fails closed
+  (ADR-012). Services take collaborators as optional constructor arguments;
+  there is no `shared/container.py`.
 
 ## Shared kernel (`renten/shared/`)
 
@@ -68,9 +72,8 @@ Use these instead of writing your own:
 
 `money`, `periods`, `clock`, `actors`, `errors`, `permissions`, `testing`
 and every `renten.rental.<context>.domain` must not import Django
-(import-linter). `shared/container.py` is not built yet: it
-would import contexts, which the kernel contract forbids, so wiring needs an
-ADR first.
+(import-linter). Wiring is ADR-012: no `shared/container.py`; a
+composition root, if needed, lives in `renten/config`.
 
 ## Coding rules
 
@@ -79,9 +82,9 @@ ADR first.
   (`tstzrange` in the database).
 - Every model exposes a UUID public ID; URLs never contain sequential PKs.
 - State is a `status` field with an explicit state machine, not booleans.
-- Services take interfaces in their constructor (`BookingRepository`,
-  `PaymentGateway`, `Notifier`, `Clock`); real implementations are wired in
-  `renten/shared/container.py`.
+- Services take collaborators in their constructor (`Clock`, other
+  services, later `PaymentGateway`, `Notifier`), defaulting to the real
+  implementation; tests pass fakes (ADR-012).
 - New behaviour is additive: a new class registered in a registry (gateway,
   SMS sender, pricing rule, Wagtail block), a new field, event or feature
   flag. Do not change existing public interfaces.
