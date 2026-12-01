@@ -21,6 +21,7 @@ from renten.rental.fleet.services import (
     DuplicateSlug,
     FleetService,
     VehicleAlreadyBlocked,
+    category_pk,
 )
 from renten.rental.fleet.tests.conftest import NOW, at
 from renten.shared.audit.models import AuditLog
@@ -381,3 +382,11 @@ def test_cancel_block_needs_fleet_manage(
     with pytest.raises(PermissionDenied):
         fleet.cancel_block(actor_with(BOOKINGS_VIEW), block.public_id)
     assert VehicleBlock.objects.count() == 1
+
+
+def test_category_pk_resolves_a_public_id_for_other_contexts(
+    noah: VehicleCategory,
+) -> None:
+    assert category_pk(noah.public_id) == noah.pk
+    with pytest.raises(NotFound):
+        category_pk(uuid4())

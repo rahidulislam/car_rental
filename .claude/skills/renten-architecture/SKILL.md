@@ -39,7 +39,11 @@ replaced; deleting one needs the owner's yes.
 - `renten.rental.*` must not import `renten.platform.*`, except the public
   functions of `renten.platform.entitlements`.
 - A context never imports another context's `models`; use its `services` or
-  subscribe to its events.
+  subscribe to its events. Foreign keys use the string form
+  (`"fleet.VehicleCategory"`), and IDs are resolved through the other
+  context's services (`fleet.services.category_pk`). Each pair gets an
+  import-linter contract (`allow_indirect_imports`, tests exempted via
+  `ignore_imports`).
 - `domain/` has no Django imports.
 - Dependencies point one way: upstream contexts publish events, never call
   downstream ones.

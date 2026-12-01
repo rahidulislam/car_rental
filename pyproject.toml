@@ -76,3 +76,19 @@ source_modules = [
     "renten.rental.*.domain",
 ]
 forbidden_modules = ["django"]
+
+[[tool.importlinter.contracts]]
+name = "Pricing reaches fleet only through its services"
+type = "forbidden"
+source_modules = ["renten.rental.pricing"]
+forbidden_modules = ["renten.rental.fleet.models"]
+# fleet.services uses its own models; only a direct import is forbidden.
+allow_indirect_imports = true
+# Tests may build fleet rows directly to set up a scenario.
+ignore_imports = ["renten.rental.pricing.tests.** -> renten.rental.fleet.models"]
+
+[[tool.importlinter.contracts]]
+name = "Fleet is upstream of pricing"
+type = "forbidden"
+source_modules = ["renten.rental.fleet"]
+forbidden_modules = ["renten.rental.pricing"]
