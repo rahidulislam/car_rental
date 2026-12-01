@@ -1,4 +1,5 @@
 import itertools
+import json
 from datetime import datetime, timedelta, timezone
 from uuid import uuid4
 
@@ -234,7 +235,7 @@ def test_snapshot_round_trips_to_an_equal_quote() -> None:
         POLICY,
     )
 
-    snapshot = quote.to_snapshot()
+    snapshot = json.loads(json.dumps(quote.to_snapshot()))  # as a JSON column
 
     assert Quote.from_snapshot(snapshot) == quote
     assert snapshot["schema"] == 1
@@ -287,3 +288,57 @@ def test_cancellation_rules_are_validated_and_sorted() -> None:
 def test_invalid_cancellation_rules_are_refused(raw: object) -> None:
     with pytest.raises(InvalidPricingData):
         parse_cancellation_rules(raw)
+
+
+def test_snapshot_keeps_each_extras_catalogue_price_and_unit() -> None:
+    seat = ExtraOffer(uuid4(), "Child seat", Money(300_00), ExtraUnit.PER_DAY, 2)
+    airport = ExtraOffer(uuid4(), "Airport", Money(1_500_00), ExtraUnit.ONCE, 1)
+    quote = PricingEngine().quote(
+        QuoteRequest(
+            uuid4(),
+            period(1),
+            extras=(ExtraLine(seat.extra_id, 2), ExtraLine(airport.extra_id, 1)),
+        ),
+        card(),
+        {e.extra_id: e for e in (seat, airport)},
+        POLICY,
+    )
+
+    extras = {
+        line["ref"]: line
+        for line in quote.to_snapshot()["lines"]
+        if line["kind"] == "EXTRA"
+    }
+
+    # With a one-day rental, per-day and once differ only by the stored unit.
+    seat_line, airport_line = extras[str(seat.extra_id)], extras[str(airport.extra_id)]
+    assert (
+        seat_line["unit_paisa"],
+        seat_line["quantity"],
+        seat_line["charged_days"],
+        seat_line["extra_unit"],
+    ) == (300_00, 2, 1, "PER_DAY")
+    assert (airport_line["unit_paisa"], airport_line["extra_unit"]) == (
+        1_500_00,
+        "ONCE",
+    )
+
+
+def test_per_day_extras_and_driver_are_charged_for_every_day() -> None:
+    seat = ExtraOffer(uuid4(), "Child seat", Money(300_00), ExtraUnit.PER_DAY, 2)
+    quote = PricingEngine().quote(
+        QuoteRequest(
+            uuid4(),
+            period(4),
+            ServiceKind.CHAUFFEUR,
+            (ExtraLine(seat.extra_id, 2),),
+        ),
+        card(chauffeur_daily=Money(1_000_00)),
+        {seat.extra_id: seat},
+        POLICY,
+    )
+
+    by_kind = {line.kind: line for line in quote.lines}
+    assert by_kind[LineKind.EXTRA].charged_days == 4
+    assert by_kind[LineKind.EXTRA].amount == Money(2_400_00)
+    assert by_kind[LineKind.CHAUFFEUR].amount == Money(4_000_00)

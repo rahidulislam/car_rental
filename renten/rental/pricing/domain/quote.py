@@ -14,7 +14,11 @@ from enum import StrEnum
 from typing import Any
 from uuid import UUID
 
-from renten.rental.pricing.domain.terms import CancellationRule, ServiceKind
+from renten.rental.pricing.domain.terms import (
+    CancellationRule,
+    ExtraUnit,
+    ServiceKind,
+)
 from renten.shared.money import Money
 from renten.shared.periods import DateRange
 
@@ -30,15 +34,23 @@ class LineKind(StrEnum):
 
 @dataclass(frozen=True, slots=True)
 class QuoteLine:
+    """``unit_price`` x ``quantity`` x ``charged_days``.
+
+    Extras keep their catalogue price and unit, so an amendment can re-price
+    them for the remaining days from the snapshot alone.
+    """
+
     kind: LineKind
     label: str  # "day", "week", "month", "driver", or the extra's name
     unit_price: Money
     quantity: int
+    charged_days: int = 1
     ref: str | None = None  # the extra's public ID
+    extra_unit: ExtraUnit | None = None
 
     @property
     def amount(self) -> Money:
-        return self.unit_price * self.quantity
+        return self.unit_price * self.quantity * self.charged_days
 
 
 @dataclass(frozen=True, slots=True)
@@ -98,8 +110,10 @@ class Quote:
                     "label": line.label,
                     "unit_paisa": line.unit_price.paisa,
                     "quantity": line.quantity,
+                    "charged_days": line.charged_days,
                     "amount_paisa": line.amount.paisa,
                     "ref": line.ref,
+                    "extra_unit": line.extra_unit and line.extra_unit.value,
                 }
                 for line in self.lines
             ],
@@ -141,7 +155,9 @@ class Quote:
                     label=line["label"],
                     unit_price=Money(line["unit_paisa"]),
                     quantity=line["quantity"],
+                    charged_days=line["charged_days"],
                     ref=line["ref"],
+                    extra_unit=line["extra_unit"] and ExtraUnit(line["extra_unit"]),
                 )
                 for line in data["lines"]
             ),

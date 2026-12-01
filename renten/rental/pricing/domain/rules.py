@@ -119,13 +119,14 @@ class ExtrasRule:
                 raise InvalidExtra(
                     f"{offer.name}: quantity must be 1 to {offer.max_qty}"
                 )
-            per_day = offer.unit is ExtraUnit.PER_DAY
             yield QuoteLine(
                 LineKind.EXTRA,
                 offer.name,
-                offer.price * (ctx.days if per_day else 1),
+                offer.price,
                 line.quantity,
+                charged_days=ctx.days if offer.unit is ExtraUnit.PER_DAY else 1,
                 ref=str(offer.extra_id),
+                extra_unit=offer.unit,
             )
 
 
