@@ -91,6 +91,20 @@ def hold(self, req: HoldRequest) -> Booking:
 4. The result is an immutable `Quote`. Each step is a `PricingRule`
    (Strategy); a new rule is a new class, not an edit.
 
+Built (`renten/rental/pricing`): `PricingService(clock).quote(QuoteRequest)`
+returns a `Quote`; store `quote.to_snapshot()` (schema 1, integer paisa) as
+`price_snapshot` and read it back with `Quote.from_snapshot()`. Rules in
+`pricing/domain/rules.py`; add one to `DEFAULT_RULES` or pass a rule list to
+`PricingEngine`. Current choices, pending the owner:
+
+- Rental days = started 24-hour periods, minimum 1, maximum 365; a pricing
+  month is 30 days.
+- The plan valid at pickup prices the whole rental, even across a season end.
+- The driver price is `RatePlan.chauffeur_daily_paisa` (per day).
+- Not built yet: weekend rates, coupons (FR-16), refund amounts and VAT. All
+  need a rounding rule for dividing money, which `Money` deliberately lacks.
+- `quote.payable` includes the deposit; `quote.revenue` does not.
+
 ## Cancellation and amendments
 
 - Cancellation rules are tenant data, for example
