@@ -6,11 +6,16 @@ transaction. Reads that customers need (availability) take no actor.
 
 from __future__ import annotations
 
+from datetime import datetime
 from decimal import Decimal
-from typing import Any
+from typing import Any, Protocol
 from uuid import UUID
 
-from django.core.exceptions import ObjectDoesNotExist, ValidationError
+from django.core.exceptions import (
+    ImproperlyConfigured,
+    ObjectDoesNotExist,
+    ValidationError,
+)
 from django.db import IntegrityError, models, transaction
 from django.db.models import Exists, OuterRef
 
@@ -42,6 +47,41 @@ class DuplicateSlug(DomainError):
 
 class DuplicateRegistration(DomainError):
     pass
+
+
+class VehicleHasBookings(DomainError):
+    """The change would strand or overlap active bookings."""
+
+
+class BookingCheck(Protocol):
+    """How fleet asks the booking engine about a vehicle's bookings.
+
+    Fleet is upstream and never imports bookings, so the booking context
+    registers an implementation at startup (dependency inversion). With
+    none registered, fleet refuses changes rather than skipping the check.
+    """
+
+    def overlaps(self, vehicle_pk: int, period: DateRange) -> bool:
+        """An active booking (with its cleaning buffer) overlaps ``period``."""
+        ...
+
+    def has_upcoming(self, vehicle_pk: int, after: datetime) -> bool:
+        """An active booking ends after ``after``."""
+        ...
+
+
+_booking_check: BookingCheck | None = None
+
+
+def register_booking_check(check: BookingCheck) -> None:
+    global _booking_check
+    _booking_check = check
+
+
+def _bookings() -> BookingCheck:
+    if _booking_check is None:
+        raise ImproperlyConfigured("no booking check registered with fleet")
+    return _booking_check
 
 
 class VehicleAlreadyBlocked(DomainError):
@@ -210,6 +250,10 @@ class FleetService:
         vehicle = _get(Vehicle.objects.select_for_update(), vehicle_id)
         old_status = VehicleStatus(vehicle.status)
         check_status_change(old_status, new_status)
+        if new_status is not VehicleStatus.ACTIVE and _bookings().has_upcoming(
+            vehicle.pk, self.clock.now()
+        ):
+            raise VehicleHasBookings("move or cancel the vehicle's bookings first")
         vehicle.status = new_status
         vehicle.save(update_fields=["status"])
         self._audit(
@@ -255,6 +299,8 @@ class FleetService:
         vehicle = _get(Vehicle.objects.select_for_update(), vehicle_id)
         if period.end <= self.clock.now():
             raise BlockAlreadyOver("a block must end in the future")
+        if _bookings().overlaps(vehicle.pk, period):
+            raise VehicleHasBookings("the vehicle is booked during this period")
         block = VehicleBlock(
             vehicle=vehicle, period=to_tstzrange(period), reason=reason, note=note
         )
@@ -301,6 +347,23 @@ class FleetService:
             .order_by("id")
             .values_list("public_id", flat=True)
         )
+
+
+def lock_unblocked_vehicle(vehicle_id: UUID, period: DateRange) -> int | None:
+    """Lock the vehicle row (as ``block_vehicle`` does) and return its key if
+    it is still active and unblocked during ``period``; otherwise ``None``.
+    Call inside the transaction that books it."""
+    vehicle = (
+        Vehicle.objects.select_for_update()
+        .filter(public_id=vehicle_id, status=VehicleStatus.ACTIVE)
+        .first()
+    )
+    if vehicle is None:
+        return None
+    blocked = VehicleBlock.objects.filter(
+        vehicle=vehicle, period__overlap=to_tstzrange(period)
+    ).exists()
+    return None if blocked else vehicle.pk
 
 
 def _block_snapshot(block: VehicleBlock, period: DateRange) -> dict[str, Any]:

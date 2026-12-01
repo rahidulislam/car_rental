@@ -60,6 +60,10 @@ class NotBlacklisted(DomainError):
     pass
 
 
+class CustomerBlacklisted(DomainError):
+    pass
+
+
 def _get[M: models.Model](queryset: models.QuerySet[M], public_id: UUID) -> M:
     try:
         return queryset.get(public_id=public_id)
@@ -79,6 +83,15 @@ def _facts(customer: Customer) -> list[DocumentFacts]:
 def customer_pk(customer_id: UUID) -> int:
     """The internal key a booking stores. Raises ``NotFound``."""
     return _get(Customer.objects.all(), customer_id).pk
+
+
+def check_may_book(customer_id: UUID) -> int:
+    """For the booking engine: the customer's key, unless blacklisted.
+    Locks the customer row so a blacklist and a booking serialise."""
+    customer = _get(Customer.objects.select_for_update(), customer_id)
+    if customer.blacklisted_at is not None:
+        raise CustomerBlacklisted("this customer cannot book")
+    return customer.pk
 
 
 class CustomerService:
