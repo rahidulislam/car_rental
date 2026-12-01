@@ -41,6 +41,8 @@ django_settings_module = "renten.config.settings.test"
 
 [tool.importlinter]
 root_packages = ["renten"]
+# Lets contracts name third-party packages such as django.
+include_external_packages = true
 
 [[tool.importlinter.contracts]]
 name = "Rental contexts do not import the platform (except entitlements, once it exists)"
@@ -59,3 +61,16 @@ name = "Contexts never import the API layer"
 type = "forbidden"
 source_modules = ["renten.rental", "renten.platform"]
 forbidden_modules = ["renten.api"]
+
+[[tool.importlinter.contracts]]
+name = "Pure kernel modules do not import Django"
+type = "forbidden"
+source_modules = [
+    "renten.shared.actors",
+    "renten.shared.clock",
+    "renten.shared.errors",
+    "renten.shared.money",
+    "renten.shared.periods",
+    "renten.shared.permissions",
+]
+forbidden_modules = ["django"]
