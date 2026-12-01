@@ -1,0 +1,313 @@
+"""Fleet use cases (FR-01, FR-10).
+
+Every write: authorize first, one transaction, audit entry in the same
+transaction. Reads that customers need (availability) take no actor.
+"""
+
+from __future__ import annotations
+
+from decimal import Decimal
+from typing import Any
+from uuid import UUID
+
+from django.core.exceptions import ObjectDoesNotExist, ValidationError
+from django.db import IntegrityError, models, transaction
+from django.db.models import Exists, OuterRef
+
+from renten.rental.fleet.domain import (
+    BlockReason,
+    Fuel,
+    InvalidVehicleData,
+    Transmission,
+    VehicleKind,
+    VehicleStatus,
+    check_model_year,
+    check_odometer,
+    check_status_change,
+    check_timezone,
+    registration_key,
+)
+from renten.rental.fleet.models import Location, Vehicle, VehicleBlock, VehicleCategory
+from renten.shared.audit.services import record_audit
+from renten.shared.clock import Clock
+from renten.shared.errors import DomainError, NotFound
+from renten.shared.periods import DateRange
+from renten.shared.permissions import FLEET_MANAGE, Actor, authorize
+from renten.shared.ranges import from_tstzrange, to_tstzrange
+
+
+class DuplicateSlug(DomainError):
+    pass
+
+
+class DuplicateRegistration(DomainError):
+    pass
+
+
+class VehicleAlreadyBlocked(DomainError):
+    pass
+
+
+class BlockAlreadyOver(DomainError):
+    pass
+
+
+def _get[M: models.Model](queryset: models.QuerySet[M], public_id: UUID) -> M:
+    try:
+        return queryset.get(public_id=public_id)
+    except ObjectDoesNotExist:
+        raise NotFound(f"{queryset.model.__name__} {public_id}") from None
+
+
+def _validate(instance: models.Model) -> None:
+    try:
+        instance.full_clean(validate_unique=False, validate_constraints=False)
+    except ValidationError as exc:
+        raise InvalidVehicleData(exc.message_dict) from None
+
+
+def _insert(instance: models.Model, conflict: DomainError) -> None:
+    """Save in a savepoint, turning a unique/exclusion violation into
+    ``conflict`` while leaving the caller's transaction usable."""
+    try:
+        with transaction.atomic():
+            instance.save(force_insert=True)
+    except IntegrityError:
+        raise conflict from None
+
+
+class FleetService:
+    def __init__(self, clock: Clock) -> None:
+        self.clock = clock
+
+    def _audit(
+        self,
+        actor: Actor,
+        action: str,
+        target: models.Model,
+        *,
+        before: dict[str, Any] | None = None,
+        after: dict[str, Any] | None = None,
+    ) -> None:
+        record_audit(
+            actor=actor.ref,
+            action=action,
+            target_type=target._meta.label_lower,
+            target_id=str(target.public_id),  # type: ignore[attr-defined]
+            before=before,
+            after=after,
+            clock=self.clock,
+        )
+
+    # --- locations and categories (FR-01) -----------------------------------
+
+    @transaction.atomic
+    def create_location(
+        self,
+        actor: Actor,
+        *,
+        name: str,
+        slug: str,
+        address: str,
+        timezone: str = "Asia/Dhaka",
+        latitude: Decimal | None = None,
+        longitude: Decimal | None = None,
+        opening_hours: dict[str, Any] | None = None,
+    ) -> Location:
+        authorize(actor, FLEET_MANAGE)
+        check_timezone(timezone)
+        location = Location(
+            name=name,
+            slug=slug,
+            address=address,
+            timezone=timezone,
+            latitude=latitude,
+            longitude=longitude,
+            opening_hours=opening_hours or {},
+        )
+        _validate(location)
+        _insert(location, DuplicateSlug(f"location slug {slug!r} is taken"))
+        self._audit(actor, "fleet.location_created", location, after={"name": name})
+        return location
+
+    @transaction.atomic
+    def create_category(
+        self,
+        actor: Actor,
+        *,
+        name: str,
+        slug: str,
+        kind: VehicleKind,
+        seats: int,
+        transmission: Transmission,
+        fuel: Fuel,
+        bags: int = 0,
+        description: str = "",
+    ) -> VehicleCategory:
+        authorize(actor, FLEET_MANAGE)
+        if seats < 1:
+            raise InvalidVehicleData("a category needs at least one seat")
+        category = VehicleCategory(
+            name=name,
+            slug=slug,
+            kind=kind,
+            seats=seats,
+            transmission=transmission,
+            fuel=fuel,
+            bags=bags,
+            description=description,
+        )
+        _validate(category)
+        _insert(category, DuplicateSlug(f"category slug {slug!r} is taken"))
+        self._audit(actor, "fleet.category_created", category, after={"name": name})
+        return category
+
+    # --- vehicles (FR-01) ---------------------------------------------------
+
+    @transaction.atomic
+    def add_vehicle(
+        self,
+        actor: Actor,
+        *,
+        category_id: UUID,
+        home_location_id: UUID,
+        registration_no: str,
+        model_year: int,
+        colour: str = "",
+        odometer_km: int = 0,
+    ) -> Vehicle:
+        authorize(actor, FLEET_MANAGE)
+        key = registration_key(registration_no)
+        check_model_year(model_year, self.clock.now().year)
+        check_odometer(0, odometer_km)
+        vehicle = Vehicle(
+            category=_get(VehicleCategory.objects.all(), category_id),
+            home_location=_get(Location.objects.all(), home_location_id),
+            registration_no=registration_no.strip(),
+            registration_key=key,
+            model_year=model_year,
+            colour=colour,
+            odometer_km=odometer_km,
+        )
+        _validate(vehicle)
+        _insert(
+            vehicle,
+            DuplicateRegistration(f"{registration_no!r} is already in the fleet"),
+        )
+        self._audit(
+            actor,
+            "fleet.vehicle_added",
+            vehicle,
+            after={"registration_no": vehicle.registration_no, "status": "ACTIVE"},
+        )
+        return vehicle
+
+    @transaction.atomic
+    def change_vehicle_status(
+        self, actor: Actor, vehicle_id: UUID, new_status: VehicleStatus
+    ) -> Vehicle:
+        authorize(actor, FLEET_MANAGE)
+        vehicle = _get(Vehicle.objects.select_for_update(), vehicle_id)
+        old_status = VehicleStatus(vehicle.status)
+        check_status_change(old_status, new_status)
+        vehicle.status = new_status
+        vehicle.save(update_fields=["status"])
+        self._audit(
+            actor,
+            "fleet.vehicle_status_changed",
+            vehicle,
+            before={"status": old_status},
+            after={"status": new_status},
+        )
+        return vehicle
+
+    @transaction.atomic
+    def record_odometer(self, actor: Actor, vehicle_id: UUID, km: int) -> Vehicle:
+        authorize(actor, FLEET_MANAGE)
+        vehicle = _get(Vehicle.objects.select_for_update(), vehicle_id)
+        old_km = vehicle.odometer_km
+        check_odometer(old_km, km)
+        vehicle.odometer_km = km
+        vehicle.save(update_fields=["odometer_km"])
+        self._audit(
+            actor,
+            "fleet.odometer_recorded",
+            vehicle,
+            before={"odometer_km": old_km},
+            after={"odometer_km": km},
+        )
+        return vehicle
+
+    # --- blocks (FR-10) -----------------------------------------------------
+
+    @transaction.atomic
+    def block_vehicle(
+        self,
+        actor: Actor,
+        vehicle_id: UUID,
+        *,
+        period: DateRange,
+        reason: BlockReason,
+        note: str = "",
+    ) -> VehicleBlock:
+        authorize(actor, FLEET_MANAGE)
+        # Lock the vehicle so the booking engine can serialise with blocks.
+        vehicle = _get(Vehicle.objects.select_for_update(), vehicle_id)
+        if period.end <= self.clock.now():
+            raise BlockAlreadyOver("a block must end in the future")
+        block = VehicleBlock(
+            vehicle=vehicle, period=to_tstzrange(period), reason=reason, note=note
+        )
+        _insert(
+            block,
+            VehicleAlreadyBlocked(f"{vehicle} is already blocked during {period}"),
+        )
+        self._audit(
+            actor,
+            "fleet.vehicle_blocked",
+            block,
+            after=_block_snapshot(block, period),
+        )
+        return block
+
+    @transaction.atomic
+    def cancel_block(self, actor: Actor, block_id: UUID) -> None:
+        authorize(actor, FLEET_MANAGE)
+        block = _get(VehicleBlock.objects.select_for_update(), block_id)
+        period = from_tstzrange(block.period)
+        if period.end <= self.clock.now():
+            raise BlockAlreadyOver("a finished block stays as history")
+        self._audit(
+            actor,
+            "fleet.block_cancelled",
+            block,
+            before=_block_snapshot(block, period),
+        )
+        block.delete()
+
+    # --- reads for other contexts --------------------------------------------
+
+    def unblocked_vehicle_ids(self, category_id: UUID, period: DateRange) -> list[UUID]:
+        """Active vehicles of a category with no block overlapping ``period``,
+        in a stable order. The booking engine adds its own booking check."""
+        overlapping_block = VehicleBlock.objects.filter(
+            vehicle=OuterRef("pk"), period__overlap=to_tstzrange(period)
+        )
+        return list(
+            Vehicle.objects.filter(
+                category__public_id=category_id, status=VehicleStatus.ACTIVE
+            )
+            .filter(~Exists(overlapping_block))
+            .order_by("id")
+            .values_list("public_id", flat=True)
+        )
+
+
+def _block_snapshot(block: VehicleBlock, period: DateRange) -> dict[str, Any]:
+    return {
+        "vehicle": str(block.vehicle.public_id),
+        "start": period.start,
+        "end": period.end,
+        "reason": block.reason,
+        "note": block.note,
+    }
