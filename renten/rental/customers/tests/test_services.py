@@ -127,6 +127,8 @@ def test_a_document_is_stored_privately_without_exif(
     assert dict(Image.open(stored).getexif()) == {}
     assert (document.status, document.content_type) == ("PENDING", "image/jpeg")
     assert document.size_bytes == stored.stat().st_size
+    assert stored.stat().st_mode & 0o777 == 0o600
+    assert stored.parent.stat().st_mode & 0o777 == 0o700
     with pytest.raises(NotImplementedError):
         storage.url(document.storage_key)
 

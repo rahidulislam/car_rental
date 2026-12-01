@@ -2,8 +2,9 @@
 
 The type is decided from the content, never from the name or the declared
 type. Images are decoded with an allowlisted decoder, turned upright and
-re-encoded as JPEG, which drops EXIF (GPS, camera serials) and anything
-hidden after the image data. PDFs are checked and stored as uploaded.
+re-encoded as JPEG from bare pixels, which drops EXIF (GPS, camera
+serials), XMP, comments and anything hidden after the image data. PDFs
+are checked and stored as uploaded.
 """
 
 from __future__ import annotations
@@ -80,8 +81,11 @@ def _reencode_image(data: bytes, kind: str) -> bytes:
                 image.load()
                 upright = ImageOps.exif_transpose(image)
                 flat = _flatten(upright)
+        # A new image from the bare pixels: no info dict, so no comment,
+        # XMP, ICC profile or other metadata can be carried into the JPEG.
+        bare = Image.frombytes(flat.mode, flat.size, flat.tobytes())
         out = BytesIO()
-        flat.save(out, "JPEG", quality=JPEG_QUALITY)
+        bare.save(out, "JPEG", quality=JPEG_QUALITY)
     except RejectedUpload:
         raise
     except (

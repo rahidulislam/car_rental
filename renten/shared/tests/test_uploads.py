@@ -109,3 +109,31 @@ def test_huge_dimensions_are_refused_before_decoding() -> None:
     # 8000 x 6000 one-bit pixels: a small file that would decode to 48 MP.
     with pytest.raises(RejectedUpload, match="too large"):
         sanitise_document(BytesIO(png("1", size=(8000, 6000))))
+
+
+XMP = (
+    b'<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF><rdf:Description '
+    b'exif:GPSLatitude="23,48N" dc:creator="SECRET-XMP-NAME"/></rdf:RDF></x:xmpmeta>'
+)
+
+
+@pytest.mark.parametrize("fmt", ["JPEG", "PNG"])
+def test_xmp_and_comments_do_not_survive(fmt: str) -> None:
+    out = BytesIO()
+    image = Image.new("RGB", (16, 16), "green")
+    if fmt == "JPEG":
+        image.save(out, "JPEG", xmp=XMP, comment=b"SECRET-COMMENT")
+    else:
+        from PIL.PngImagePlugin import PngInfo
+
+        info = PngInfo()
+        info.add_itxt("XML:com.adobe.xmp", XMP.decode())
+        info.add_text("Comment", "SECRET-COMMENT")
+        image.save(out, "PNG", pnginfo=info)
+    assert b"SECRET-XMP-NAME" in out.getvalue()
+
+    clean = sanitise_document(BytesIO(out.getvalue())).content
+
+    assert b"SECRET-XMP-NAME" not in clean
+    assert b"SECRET-COMMENT" not in clean
+    assert b"GPSLatitude" not in clean
