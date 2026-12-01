@@ -311,3 +311,9 @@ def _block_snapshot(block: VehicleBlock, period: DateRange) -> dict[str, Any]:
         "reason": block.reason,
         "note": block.note,
     }
+
+
+def category_pk(category_id: UUID) -> int:
+    """The internal key other contexts store in a ``fleet.VehicleCategory``
+    foreign key. Raises ``NotFound`` for an unknown public ID."""
+    return _get(VehicleCategory.objects.all(), category_id).pk
