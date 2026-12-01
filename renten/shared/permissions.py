@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from typing import Protocol
 
+from renten.shared.actors import ActorRef
 from renten.shared.errors import DomainError
 
 BOOKINGS_VIEW = "bookings.view"
@@ -67,10 +68,16 @@ DEFAULT_ROLE_PERMISSIONS: dict[str, frozenset[str]] = {
 
 
 class Actor(Protocol):
-    """Anyone a service acts for. Built by the accounts context."""
+    """Anyone a service acts for. Built by the accounts context.
+
+    ``permissions`` decides what it may do; ``ref`` names it in audit entries.
+    """
 
     @property
     def permissions(self) -> frozenset[str]: ...
+
+    @property
+    def ref(self) -> ActorRef: ...
 
 
 class UnknownPermission(ValueError):

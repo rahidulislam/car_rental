@@ -1,5 +1,3 @@
-from dataclasses import dataclass
-
 import pytest
 
 from renten.shared import permissions as p
@@ -10,11 +8,7 @@ from renten.shared.permissions import (
     UnknownPermission,
     authorize,
 )
-
-
-@dataclass(frozen=True)
-class StubActor:
-    permissions: frozenset[str]
+from renten.shared.testing import StaticActor as StubActor
 
 
 def test_actor_with_the_permission_is_allowed() -> None:

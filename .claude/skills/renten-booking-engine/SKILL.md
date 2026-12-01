@@ -46,6 +46,19 @@ ALTER TABLE bookings_booking ADD CONSTRAINT no_overlap
   of constraint.
 - Test it against real PostgreSQL. SQLite cannot enforce it.
 
+## Bookings versus fleet blocks (open until the booking PR)
+
+The exclusion constraints are per table, so nothing yet stops a booking and
+a `VehicleBlock` overlapping. The booking PR must close both gaps:
+
+- `FleetService.block_vehicle` locks the `Vehicle` row (`SELECT ... FOR
+  UPDATE`). A hold must take the same lock and recheck blocks, and blocking
+  must refuse (or flag) a period that overlaps an active booking.
+- Retiring or putting a vehicle `IN_SERVICE` does not yet check its future
+  bookings.
+- Availability starts from `FleetService.unblocked_vehicle_ids(category,
+  period)` and adds the booking `NOT EXISTS` check.
+
 ## Hold (FR-05)
 
 ```python
