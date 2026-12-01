@@ -141,7 +141,9 @@ def test_six_days_can_cost_one_week() -> None:
 
 def test_quote_matches_the_checkout_mockup() -> None:
     child_seat = ExtraOffer(uuid4(), "Child seat", Money(300_00), ExtraUnit.PER_DAY, 2)
-    airport = ExtraOffer(uuid4(), "Airport delivery", Money(1_500_00), ExtraUnit.ONCE, 1)
+    airport = ExtraOffer(
+        uuid4(), "Airport delivery", Money(1_500_00), ExtraUnit.ONCE, 1
+    )
     rate = card(5_000_00, chauffeur_daily=Money(1_200_00), km_per_day=200)
     request = QuoteRequest(
         uuid4(),
@@ -154,7 +156,7 @@ def test_quote_matches_the_checkout_mockup() -> None:
         request, rate, {e.extra_id: e for e in (child_seat, airport)}, POLICY
     )
 
-    assert [(l.kind, l.label, l.amount) for l in quote.lines] == [
+    assert [(ln.kind, ln.label, ln.amount) for ln in quote.lines] == [
         (LineKind.RENTAL, "day", Money(15_000_00)),
         (LineKind.CHAUFFEUR, "driver", Money(3_600_00)),
         (LineKind.EXTRA, "Child seat", Money(1_800_00)),
@@ -187,7 +189,9 @@ def test_extra_quantity_must_be_within_its_maximum(quantity: int) -> None:
 
     with pytest.raises(InvalidExtra):
         PricingEngine().quote(
-            QuoteRequest(uuid4(), period(2), extras=(ExtraLine(seat.extra_id, quantity),)),
+            QuoteRequest(
+                uuid4(), period(2), extras=(ExtraLine(seat.extra_id, quantity),)
+            ),
             card(),
             {seat.extra_id: seat},
             POLICY,

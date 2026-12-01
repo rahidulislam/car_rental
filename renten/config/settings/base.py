@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     "renten.shared.audit.apps.AuditConfig",
     # Rental contexts
     "renten.rental.fleet.apps.FleetConfig",
+    "renten.rental.pricing.apps.PricingConfig",
     # Legacy apps, replaced context by context (ADR-011).
     "home",
     "accounts",
