@@ -63,6 +63,7 @@ Use these instead of writing your own:
 | An actor in tests | `testing.actor_with(permissions.FLEET_MANAGE)` |
 | An event | `outbox.events.event` on a frozen dataclass, `outbox.services.publish()` inside `transaction.atomic()` |
 | Reacting to an event | `outbox.handlers.subscribe(name, version)`, registered from your app's `AppConfig.ready`; dedupe on `event_id` |
+| An uploaded file | `uploads.sanitise_document()`; private files in `storages["kyc"]` (`storage.PrivateFileSystemStorage`) |
 | An audit entry | `audit.services.record_audit()` in the same transaction as the change |
 
 `money`, `periods`, `clock`, `actors`, `errors`, `permissions`, `testing`
