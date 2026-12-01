@@ -1,20 +1,27 @@
 from datetime import timedelta
 from io import StringIO
+from uuid import UUID
 
 import pytest
+from django.core.exceptions import ImproperlyConfigured
 from django.core.management import call_command
+from django.db import IntegrityError
 
+from renten.rental.bookings import services as booking_services
 from renten.rental.bookings.domain import InvalidTransition
 from renten.rental.bookings.models import Booking
 from renten.rental.bookings.services import (
+    BookingService,
     HoldExpired,
     NoVehicleAvailable,
     PickupInThePast,
 )
 from renten.rental.bookings.tests.conftest import NOW, World, at
 from renten.rental.customers.services import CustomerBlacklisted
+from renten.rental.fleet import services as fleet_services
 from renten.rental.fleet.domain import BlockReason, VehicleStatus
-from renten.rental.fleet.services import VehicleHasBookings
+from renten.rental.fleet.models import Vehicle
+from renten.rental.fleet.services import FleetService, VehicleHasBookings
 from renten.rental.pricing.domain.quote import Quote
 from renten.shared.actors import ActorRef
 from renten.shared.audit.models import AuditLog
@@ -269,3 +276,73 @@ def test_fleet_refuses_to_retire_a_vehicle_with_upcoming_bookings(world: World) 
     world.fleet.change_vehicle_status(
         world.owner, vehicle.public_id, VehicleStatus.RETIRED
     )
+
+
+# --- races the candidate list cannot see -----------------------------------------
+
+
+class StaleFleet(FleetService):
+    """Returns every vehicle, as a candidate list read just before a block
+    or status change committed would."""
+
+    def unblocked_vehicle_ids(self, category_id: UUID, period: DateRange) -> list[UUID]:
+        return [v.public_id for v in Vehicle.objects.order_by("id")]
+
+
+def test_the_vehicle_is_rechecked_under_its_lock(world: World) -> None:
+    blocked, in_service = world.vehicles
+    world.fleet.block_vehicle(
+        world.owner,
+        blocked.public_id,
+        period=DateRange(at(3), at(4)),
+        reason=BlockReason.MAINTENANCE,
+    )
+    world.fleet.change_vehicle_status(
+        world.owner, in_service.public_id, VehicleStatus.IN_SERVICE
+    )
+    stale = BookingService(world.clock, world.bookings.pricing, StaleFleet(world.clock))
+
+    with pytest.raises(NoVehicleAvailable):
+        stale.hold(world.owner, world.request(at(3), at(5)))
+    assert not Booking.objects.exists()
+
+
+def test_fleet_refuses_changes_when_no_booking_check_is_registered(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(fleet_services, "_booking_check", None)
+    vehicle = world.vehicles[0].public_id
+
+    with pytest.raises(ImproperlyConfigured):
+        world.fleet.block_vehicle(
+            world.owner,
+            vehicle,
+            period=DateRange(at(3), at(4)),
+            reason=BlockReason.MANUAL,
+        )
+    with pytest.raises(ImproperlyConfigured):
+        world.fleet.change_vehicle_status(world.owner, vehicle, VehicleStatus.RETIRED)
+
+
+def test_a_reference_collision_retries_with_a_new_ref(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    first = world.bookings.book_at_counter(world.owner, world.request(at(3), at(5)))
+    refs = iter([first.ref, "BK-FRESHREF"])
+    monkeypatch.setattr(booking_services, "new_booking_ref", lambda: next(refs))
+
+    second = world.bookings.book_at_counter(world.owner, world.request(at(3), at(5)))
+
+    assert second.ref == "BK-FRESHREF"
+
+
+def test_other_integrity_errors_are_not_mistaken_for_a_lost_race(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def broken(**kwargs: object) -> None:
+        raise IntegrityError("something else")
+
+    monkeypatch.setattr(Booking.objects, "create", broken)
+
+    with pytest.raises(IntegrityError):
+        world.bookings.hold(world.owner, world.request(at(3), at(5)))
