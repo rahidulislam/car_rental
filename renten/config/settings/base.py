@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     # Rental contexts
     "renten.rental.fleet.apps.FleetConfig",
     "renten.rental.pricing.apps.PricingConfig",
+    "renten.rental.customers.apps.CustomersConfig",
     # Legacy apps, replaced context by context (ADR-011).
     "home",
     "accounts",
@@ -104,6 +105,22 @@ STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
+
+# KYC documents: private, outside MEDIA_ROOT, never given a URL. Where they
+# live in production is an open question (data-localisation law), so prod
+# settings require KYC_STORAGE_ROOT explicitly.
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+    "kyc": {
+        "BACKEND": "renten.shared.storage.PrivateFileSystemStorage",
+        "OPTIONS": {
+            "location": env.str(
+                "KYC_STORAGE_ROOT", default=str(BASE_DIR / "private" / "kyc")
+            )
+        },
+    },
+}
 
 CRISPY_ALLOWED_TEMPLATE_PACKS = "bootstrap4"
 CRISPY_TEMPLATE_PACK = "bootstrap4"

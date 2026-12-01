@@ -60,6 +60,14 @@ A leak between tenants ends the business. Source: `docs/system-design.md` →
   EXIF.
 - Headers: CSP with nonces (htmx), HSTS, `SameSite=Lax` cookies, CSRF (htmx
   sends `X-CSRFToken`).
+- Built for KYC (`renten/rental/customers`): uploads go through
+  `renten.shared.uploads.sanitise_document()` (type from content, 10 MB read
+  cap, 40 MP cap, images re-encoded to JPEG without EXIF; PDFs kept as is)
+  into `storages["kyc"]` (`PrivateFileSystemStorage`: no URL; prod needs
+  `KYC_STORAGE_ROOT`). Store the storage key, not a `FileField`.
+- Personal data stays out of the append-only audit log and out of error
+  messages: IDs and statuses only, never names, phones, reasons or files.
+  `str()` of a personal-data model returns its public ID.
 - Impersonation is platform-support only, audit-logged, and ends after 30
   minutes.
 - Dependencies: Dependabot + `pip-audit`.

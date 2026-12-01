@@ -92,3 +92,15 @@ name = "Fleet is upstream of pricing"
 type = "forbidden"
 source_modules = ["renten.rental.fleet"]
 forbidden_modules = ["renten.rental.pricing"]
+
+[[tool.importlinter.contracts]]
+name = "Customers and the fleet/pricing contexts do not import each other"
+type = "forbidden"
+source_modules = ["renten.rental.customers"]
+forbidden_modules = ["renten.rental.fleet", "renten.rental.pricing"]
+
+[[tool.importlinter.contracts]]
+name = "Fleet and pricing do not import customers"
+type = "forbidden"
+source_modules = ["renten.rental.fleet", "renten.rental.pricing"]
+forbidden_modules = ["renten.rental.customers"]

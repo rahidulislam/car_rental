@@ -56,6 +56,11 @@ a `VehicleBlock` overlapping. The booking PR must close both gaps:
   must refuse (or flag) a period that overlaps an active booking.
 - Retiring or putting a vehicle `IN_SERVICE` does not yet check its future
   bookings.
+- Customers: a hold (and a counter booking) must refuse a blacklisted
+  customer; today only `CustomerService.check_ready_for_pickup()` does
+  (identity, licence for self-drive, blacklist, judged on the pickup date).
+  Pass `needs_licence = (service is SELF_DRIVE)`; bookings store
+  `customers.services.customer_pk()`.
 - Availability starts from `FleetService.unblocked_vehicle_ids(category,
   period)` and adds the booking `NOT EXISTS` check.
 

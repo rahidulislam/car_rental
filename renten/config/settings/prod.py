@@ -7,6 +7,13 @@ from .base import env
 SECRET_KEY = env.str("DJANGO_SECRET_KEY")
 ALLOWED_HOSTS = env.list("DJANGO_ALLOWED_HOSTS")
 DATABASES = {"default": env.db_url("DATABASE_URL")}
+STORAGES = {
+    **STORAGES,  # noqa: F405
+    "kyc": {
+        "BACKEND": "renten.shared.storage.PrivateFileSystemStorage",
+        "OPTIONS": {"location": env.str("KYC_STORAGE_ROOT")},
+    },
+}
 
 # TLS terminates at the edge proxy (Caddy), which sets X-Forwarded-Proto.
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
