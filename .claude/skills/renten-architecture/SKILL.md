@@ -51,16 +51,19 @@ Use these instead of writing your own:
 | Need | Use |
 | --- | --- |
 | An amount of money | `money.Money` (int paisa; no implicit rounding) |
-| A period | `periods.DateRange` (aware, half-open, non-empty) |
+| A period | `periods.DateRange` (aware, half-open, non-empty); `ranges.to_tstzrange()` / `from_tstzrange()` for the database |
 | The current time | inject `clock.Clock`; `FixedClock` in tests |
-| A permission check | `permissions.authorize(actor, permissions.BOOKINGS_REFUND)` |
-| Who acted | `actors.ActorRef` (`ActorRef.system("job")` for jobs) |
+| A permission check | `permissions.authorize(actor, permissions.BOOKINGS_REFUND)`; services take one `actor: Actor` (`.permissions` and `.ref`) |
+| Who acted | `actor.ref`, an `actors.ActorRef` (`ActorRef.system("job")` for jobs) |
+| A missing record | raise `errors.NotFound`; other refusals subclass `errors.DomainError` |
+| An actor in tests | `testing.actor_with(permissions.FLEET_MANAGE)` |
 | An event | `outbox.events.event` on a frozen dataclass, `outbox.services.publish()` inside `transaction.atomic()` |
 | Reacting to an event | `outbox.handlers.subscribe(name, version)`, registered from your app's `AppConfig.ready`; dedupe on `event_id` |
 | An audit entry | `audit.services.record_audit()` in the same transaction as the change |
 
-`money`, `periods`, `clock`, `actors`, `errors` and `permissions` must not
-import Django (import-linter). `shared/container.py` is not built yet: it
+`money`, `periods`, `clock`, `actors`, `errors`, `permissions`, `testing`
+and every `renten.rental.<context>.domain` must not import Django
+(import-linter). `shared/container.py` is not built yet: it
 would import contexts, which the kernel contract forbids, so wiring needs an
 ADR first.
 
