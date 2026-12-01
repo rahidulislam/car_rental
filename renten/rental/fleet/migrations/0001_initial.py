@@ -30,7 +30,6 @@ class Migration(migrations.Migration):
                 ('longitude', models.DecimalField(blank=True, decimal_places=6, max_digits=9, null=True)),
                 ('opening_hours', models.JSONField(blank=True, default=dict)),
                 ('timezone', models.CharField(default='Asia/Dhaka', max_length=64)),
-                ('is_active', models.BooleanField(default=True)),
             ],
         ),
         migrations.CreateModel(

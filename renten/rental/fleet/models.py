@@ -33,7 +33,6 @@ class Location(models.Model):
     # first /manage/ screen.
     opening_hours = models.JSONField(default=dict, blank=True)
     timezone = models.CharField(max_length=64, default="Asia/Dhaka")
-    is_active = models.BooleanField(default=True)
 
     def __str__(self) -> str:
         return self.name
