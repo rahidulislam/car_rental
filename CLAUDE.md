@@ -54,6 +54,16 @@ Current phase: **Phase 1, Core rental** (single tenant). See
 - Never commit secrets or `.env`; never run `migrate` against the tracked
   `db.sqlite3`.
 
+## Team tracking
+
+This repo is an AI company team project (tier M, adopted 2026-12-04). Start
+each session by reading [docs/status.md](docs/status.md) and
+[docs/06-plan.md](docs/06-plan.md). Keep them current in the same PR as the
+work: update `status.md` and the plan's State column, log choices in
+[docs/decisions.md](docs/decisions.md) (full ADRs still go in `docs/adr/`),
+and risks or owner questions in [docs/risks.md](docs/risks.md). This repo's
+own rules above win over generic team standards.
+
 ## Still open
 
 The open questions at the end of `docs/system-design.md` (data-localisation

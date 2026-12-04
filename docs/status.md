@@ -1,0 +1,35 @@
+# Status
+
+Last updated: 2026-12-04
+
+**Phase:** 1, Core rental (single tenant). About half done on `dev`.
+**Health:** CI green on `dev` (7093c07, 2026-12-01).
+**Next gate:** Gate 1, 50 real bookings at a pilot company with zero double bookings.
+
+## Done (merged to `dev`)
+
+| PR | What | Requirements |
+| --- | --- | --- |
+| 14 | Django 6.1, pip, Ruff/Black CI | — |
+| 15 | System design, ADR-011, roadmap, project skills | — |
+| 16 | PostgreSQL, environment settings, `renten/` skeleton | — |
+| 17 | Shared kernel: Money, DateRange, Clock, authorize, outbox, audit | — |
+| 18 | Fleet: locations, categories, vehicles, maintenance blocks | FR-01, FR-10 |
+| 19 | Pricing engine, rate plans, extras, policies | FR-03, FR-04 |
+| 20 | Customers and KYC documents | FR-09 |
+| 21 | Booking engine: holds, counter bookings, expiry | FR-02, FR-05, FR-06 |
+
+## In progress
+
+- Cancellation (FR-08): draft PR 22, waiting for the owner's review.
+- Team adoption: this PR.
+
+## Not started (Phase 1)
+
+Payments (bKash, SSLCommerz), `/manage/` dashboard, public booking site,
+pickup/return (FR-07), calendar (FR-11), notifications (FR-12), amendments
+(FR-08), Bangla UI, staging deploy. Order and estimates: [06-plan.md](06-plan.md).
+
+## Waiting on the owner
+
+See the questions in [risks.md](risks.md#open-questions-for-the-owner).
