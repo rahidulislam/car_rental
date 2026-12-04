@@ -1,6 +1,6 @@
 from datetime import timedelta
 from io import StringIO
-from uuid import UUID
+from uuid import UUID, uuid4
 
 import pytest
 from django.core.exceptions import ImproperlyConfigured
@@ -15,20 +15,29 @@ from renten.rental.bookings.services import (
     HoldExpired,
     NoVehicleAvailable,
     PickupInThePast,
+    ReasonRequired,
+    RefundChanged,
 )
-from renten.rental.bookings.tests.conftest import NOW, World, at
+from renten.rental.bookings.tests.conftest import NOW, World, at, build_world
 from renten.rental.customers.services import CustomerBlacklisted
 from renten.rental.fleet import services as fleet_services
 from renten.rental.fleet.domain import BlockReason, VehicleStatus
 from renten.rental.fleet.models import Vehicle
 from renten.rental.fleet.services import FleetService, VehicleHasBookings
 from renten.rental.pricing.domain.quote import Quote
+from renten.rental.pricing.models import PolicySet
 from renten.shared.actors import ActorRef
 from renten.shared.audit.models import AuditLog
+from renten.shared.errors import NotFound
 from renten.shared.money import Money
 from renten.shared.outbox.models import OutboxEvent
 from renten.shared.periods import DateRange
-from renten.shared.permissions import BOOKINGS_VIEW, PermissionDenied
+from renten.shared.permissions import (
+    BOOKINGS_CREATE,
+    BOOKINGS_REFUND,
+    BOOKINGS_VIEW,
+    PermissionDenied,
+)
 from renten.shared.ranges import from_tstzrange
 from renten.shared.testing import actor_with
 
@@ -346,3 +355,161 @@ def test_other_integrity_errors_are_not_mistaken_for_a_lost_race(
 
     with pytest.raises(IntegrityError):
         world.bookings.hold(world.owner, world.request(at(3), at(5)))
+
+
+# --- cancellation (FR-08) ----------------------------------------------------------
+
+MANAGER = actor_with(BOOKINGS_VIEW, BOOKINGS_REFUND)
+DESIGN_RULES = [
+    {"hours_before": 48, "refund_pct": 100},
+    {"hours_before": 24, "refund_pct": 50},
+]
+
+
+def test_fr08_acceptance_cancel_30_hours_before_refunds_half_and_the_deposit(
+    db: None,
+) -> None:
+    world = build_world(rules=DESIGN_RULES)
+    booking = world.bookings.book_at_counter(world.owner, world.request(at(3), at(5)))
+    world.clock.advance(at(3) - timedelta(hours=30) - NOW)
+
+    preview = world.bookings.cancellation_preview(MANAGER, booking.public_id)
+    cancelled = world.bookings.cancel(
+        MANAGER,
+        booking.public_id,
+        reason="customer changed plans",
+        expected_refund=preview.total,
+    )
+
+    # rental 2 days x 5,000 = 10,000: half back, plus the full 10,000 deposit
+    assert preview.rental_refund == Money(5_000_00)
+    assert preview.total == Money(15_000_00)
+    cancelled.refresh_from_db()
+    assert cancelled.status == "CANCELLED"
+    assert cancelled.cancelled_at == world.clock.now()
+    assert cancelled.cancellation_reason == "customer changed plans"
+    assert cancelled.cancellation == preview.to_record()
+    (event,) = events("booking.cancelled")
+    assert event.payload["refund_paisa"] == 15_000_00
+    assert event.payload["deposit_refund_paisa"] == 10_000_00
+    assert event.payload["booking_ref"] == booking.ref
+    entry = AuditLog.objects.get(action="bookings.transition")
+    assert entry.before == {"status": "CONFIRMED"}
+    assert entry.after is not None
+    assert entry.after["status"] == "CANCELLED"
+    assert entry.after["reason"] == "customer changed plans"
+    assert entry.after["total_refund_paisa"] == 15_000_00
+
+
+def test_cancelling_frees_the_vehicle_for_bookings_and_fleet(world: World) -> None:
+    request = world.request(at(3), at(5))
+    first = world.bookings.book_at_counter(world.owner, request)
+    world.bookings.book_at_counter(world.owner, request)
+    assert world.bookings.available_count(world.category.public_id, request.period) == 0
+    vehicle = next(v for v in world.vehicles if v.pk == first.vehicle_id)
+
+    world.bookings.cancel(MANAGER, first.public_id, reason="duplicate entry")
+
+    assert world.bookings.available_count(world.category.public_id, request.period) == 1
+    world.fleet.block_vehicle(
+        world.owner,
+        vehicle.public_id,
+        period=DateRange(at(3), at(4)),
+        reason=BlockReason.MAINTENANCE,
+    )
+    world.fleet.change_vehicle_status(
+        world.owner, vehicle.public_id, VehicleStatus.RETIRED
+    )
+
+
+def test_previewing_changes_nothing(world: World) -> None:
+    booking = world.bookings.book_at_counter(world.owner, world.request(at(3), at(5)))
+    before = counts()
+
+    world.bookings.cancellation_preview(actor_with(BOOKINGS_VIEW), booking.public_id)
+
+    booking.refresh_from_db()
+    assert booking.status == "CONFIRMED"
+    assert counts() == before
+
+
+def test_a_refund_that_moved_since_the_preview_is_refused(world: World) -> None:
+    booking = world.bookings.book_at_counter(world.owner, world.request(at(3), at(5)))
+    world.clock.advance(at(3) - timedelta(hours=48) - NOW)
+    shown = world.bookings.cancellation_preview(MANAGER, booking.public_id)
+    world.clock.advance(timedelta(seconds=1))  # now under the 48 h step
+    before = counts()
+
+    with pytest.raises(RefundChanged):
+        world.bookings.cancel(
+            MANAGER, booking.public_id, reason="asked", expected_refund=shown.total
+        )
+    assert counts() == before
+    booking.refresh_from_db()
+    assert booking.status == "CONFIRMED"
+
+
+def test_a_no_show_can_be_cancelled_and_gets_only_the_deposit(world: World) -> None:
+    booking = world.bookings.book_at_counter(world.owner, world.request(at(3), at(5)))
+    world.clock.advance(at(3, hour=13) - NOW)
+
+    world.bookings.cancel(MANAGER, booking.public_id, reason="no-show")
+
+    (event,) = events("booking.cancelled")
+    assert event.payload["refund_paisa"] == event.payload["deposit_refund_paisa"]
+
+
+def test_cancelling_needs_bookings_refund_and_leaves_no_trace(world: World) -> None:
+    booking = world.bookings.book_at_counter(world.owner, world.request(at(3), at(5)))
+    before = counts()
+
+    with pytest.raises(PermissionDenied):
+        world.bookings.cancel(
+            actor_with(BOOKINGS_VIEW, BOOKINGS_CREATE), booking.public_id, reason="x"
+        )
+    with pytest.raises(PermissionDenied):
+        world.bookings.cancellation_preview(actor_with(), booking.public_id)
+    assert counts() == before
+
+
+@pytest.mark.parametrize("reason", ["", "   ", "x" * 501])
+def test_a_cancellation_needs_a_short_reason(world: World, reason: str) -> None:
+    booking = world.bookings.book_at_counter(world.owner, world.request(at(3), at(5)))
+
+    with pytest.raises(ReasonRequired):
+        world.bookings.cancel(MANAGER, booking.public_id, reason=reason)
+
+
+def test_only_confirmed_bookings_can_be_cancelled(world: World) -> None:
+    held = world.bookings.hold(world.owner, world.request(at(3), at(5)))
+    confirmed = world.bookings.book_at_counter(world.owner, world.request(at(3), at(5)))
+    world.bookings.cancel(MANAGER, confirmed.public_id, reason="asked")
+
+    for booking in (held, confirmed):
+        with pytest.raises(InvalidTransition):
+            world.bookings.cancellation_preview(MANAGER, booking.public_id)
+        with pytest.raises(InvalidTransition):
+            world.bookings.cancel(MANAGER, booking.public_id, reason="again")
+    assert len(events("booking.cancelled")) == 1
+
+
+def test_cancelling_an_unknown_booking_is_not_found(world: World) -> None:
+    with pytest.raises(NotFound):
+        world.bookings.cancel(MANAGER, uuid4(), reason="x")
+    with pytest.raises(NotFound):
+        world.bookings.cancellation_preview(MANAGER, uuid4())
+
+
+def test_the_refund_uses_the_policy_at_booking_time(world: World) -> None:
+    booking = world.bookings.book_at_counter(world.owner, world.request(at(3), at(5)))
+    snapshot = dict(booking.price_snapshot)
+    # Later policy edits change PolicySet rows, never this snapshot.
+    PolicySet.objects.update(
+        cancellation_rules=[{"hours_before": 0, "refund_pct": 0}], deposit_paisa=0
+    )
+
+    preview = world.bookings.cancellation_preview(MANAGER, booking.public_id)
+
+    assert booking.price_snapshot == snapshot
+    assert preview.rental_refund == Money(10_000_00)  # 48 h / 100 % still applies
+    assert preview.deposit_refund == Money(10_000_00)

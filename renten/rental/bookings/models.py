@@ -49,6 +49,11 @@ class Booking(models.Model):
     hold_expires_at = models.DateTimeField(null=True, blank=True)
     price_snapshot = models.JSONField()  # pricing Quote.to_snapshot(), schema 1
     created_at = models.DateTimeField()
+    # FR-08: set together when the booking is cancelled, never otherwise.
+    cancelled_at = models.DateTimeField(null=True, blank=True)
+    cancellation_reason = models.TextField(blank=True)
+    # domain.CancellationRefund.to_record(): the rule applied and the amounts.
+    cancellation = models.JSONField(null=True, blank=True)
 
     class Meta:
         constraints = [
@@ -69,6 +74,23 @@ class Booking(models.Model):
                 condition=~Q(status__in=["HELD", "EXPIRED"])
                 | Q(hold_expires_at__isnull=False),
                 name="bookings_hold_has_expiry",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    Q(
+                        status="CANCELLED",
+                        cancelled_at__isnull=False,
+                        cancellation__isnull=False,
+                    )
+                    & ~Q(cancellation_reason="")
+                )
+                | Q(
+                    ~Q(status="CANCELLED"),
+                    cancelled_at__isnull=True,
+                    cancellation__isnull=True,
+                    cancellation_reason="",
+                ),
+                name="bookings_cancellation_recorded",
             ),
         ]
         indexes = [

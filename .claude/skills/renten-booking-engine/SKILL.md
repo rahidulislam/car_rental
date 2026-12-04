@@ -64,11 +64,30 @@ ALTER TABLE bookings_booking ADD CONSTRAINT no_overlap
 - **Fleet asks bookings** through `FleetBookingCheck`, registered in
   `BookingsConfig.ready` (ADR-012). A block over a booking, or retiring or
   servicing a vehicle with upcoming bookings, raises `VehicleHasBookings`.
+- **Cancellation (FR-08):** `cancellation_preview(actor, id)` (needs
+  `bookings.view`, changes nothing) and `cancel(actor, id, reason=...,
+  expected_refund=None)` (needs `bookings.refund`). Only `CONFIRMED` can be
+  cancelled; a hold is left to expire.
+  - The refund comes from the booking's own `price_snapshot`, never the
+    current `PolicySet` (`domain.cancellation_refund`).
+  - The rule with the largest `hours_before` that the notice still meets
+    applies ("at least N hours", so exactly 48 h meets 48 h). No rule met,
+    or after the pickup time: 0 %.
+  - The percentage applies to `quote.revenue` (rental, driver, extras),
+    rounded down to the paisa. The deposit always comes back in full.
+  - `expected_refund` (the preview's total) raises `RefundChanged` if a
+    policy step passed since the customer saw the amount.
+  - Stored on the booking: `cancelled_at`, `cancellation_reason` (required,
+    ≤ 500 chars), `cancellation` (the record); a check constraint keeps
+    them set exactly when the status is `CANCELLED`.
+  - The refund is an entitlement: paying it back against what was actually
+    paid is the payments context's job, on `booking.cancelled`.
 - **Events** (IDs and amounts only): `booking.held`, `booking.confirmed`
-  (`total_paisa` includes the deposit; `deposit_paisa` separately) and
-  `booking.expired`, all v1.
+  (`total_paisa` includes the deposit; `deposit_paisa` separately),
+  `booking.expired` and `booking.cancelled` (`refund_paisa` includes the
+  deposit; `deposit_refund_paisa` separately), all v1.
 - **Not built yet:**
-  - cancellation (FR-08), pickup/return (FR-07) and amendments;
+  - amendments and pickup/return (FR-07);
   - extra stock across bookings;
   - pickup/return locations;
   - idempotency keys;

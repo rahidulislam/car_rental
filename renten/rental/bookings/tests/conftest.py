@@ -49,7 +49,9 @@ class World:
         return self.customers.register_customer(self.owner, name="C", phone=phone)
 
 
-def build_world(vehicle_count: int = 2) -> World:
+def build_world(
+    vehicle_count: int = 2, rules: list[dict[str, int]] | None = None
+) -> World:
     clock = FixedClock(NOW)
     owner = StaticActor(DEFAULT_ROLE_PERMISSIONS["owner"])
     fleet = FleetService(clock)
@@ -75,7 +77,7 @@ def build_world(vehicle_count: int = 2) -> World:
     ]
     pricing = PricingService(clock)
     policy = pricing.create_policy(
-        owner, name="Std", deposit=Money(10_000_00), cancellation_rules=RULES
+        owner, name="Std", deposit=Money(10_000_00), cancellation_rules=rules or RULES
     )
     pricing.create_rate_plan(
         owner,
