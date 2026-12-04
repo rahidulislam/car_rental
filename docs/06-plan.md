@@ -1,0 +1,22 @@
+# Plan: finish Phase 1
+
+Approved with the adoption report on 2026-12-04. About 40 working days at one
+developer's pace; estimates assume the owner's answers in [risks.md](risks.md)
+arrive early. One branch per task group, PR into `dev`.
+
+| # | Task | Requirement | Estimate | Depends on | State |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Adoption: tracking docs, PR template; close stale PRs 9 and 12 | — | 0.5 day | — | In review |
+| 2 | Review and merge cancellation (draft PR 22), then amendments | FR-08 | 3 days | — | In progress |
+| 3 | Settle the three PR 21 choices, record as an ADR | FR-05, FR-06 | 0.5 day | Owner's answers | Waiting |
+| 4 | Payments: gateway interface, SSLCommerz, bKash, webhooks, reconciliation | FR-05 | 8 days | Merchant sandbox accounts | Not started |
+| 5 | `/manage/` dashboard: fleet, pricing, counter booking, KYC check | FR-01, FR-03, FR-06, FR-09 | 8 days | — | Not started |
+| 6 | Public booking site: search, car page, checkout, customer account | FR-02, FR-05 | 7 days | 3, 4 | Not started |
+| 7 | Pickup and return check with final bill | FR-07 | 4 days | 5 | Not started |
+| 8 | Calendar view of busy cars | FR-11 | 2 days | 5 | Not started |
+| 9 | SMS and email notifications | FR-12 | 3 days | SMS gateway choice | Not started |
+| 10 | Bangla UI pass; promote `dev` to `staging`; deploy for the pilot | NFR | 4 days | Hosting choice | Not started |
+
+Housekeeping, with the owner's yes: remove `db.sqlite3` and IDE folders from
+git; retire the legacy apps once the new screens replace them. A security
+review runs on task 4 (payments) and on KYC screens in task 5.
