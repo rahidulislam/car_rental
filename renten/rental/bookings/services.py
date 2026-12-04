@@ -1,5 +1,5 @@
 """Booking use cases: availability (FR-02), holds (FR-05), counter bookings
-(FR-06), confirmation and expiry.
+(FR-06), confirmation, expiry and cancellation (FR-08).
 
 The exclusion constraint is the guarantee against double booking; the
 service only chooses which vehicle to try next. Every status change goes
@@ -8,8 +8,10 @@ through ``_transition``: state machine check, audit entry, outbox event.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import datetime
+from typing import Any
 from uuid import UUID, uuid4
 
 from django.db import IntegrityError, transaction
@@ -19,12 +21,15 @@ from renten.rental.bookings.domain import (
     ACTIVE_STATUSES,
     HOLD_TTL,
     BookingStatus,
+    CancellationRefund,
     Channel,
     buffered,
+    cancellation_refund,
     check_transition,
     new_booking_ref,
 )
 from renten.rental.bookings.events import (
+    BookingCancelledV1,
     BookingConfirmedV1,
     BookingExpiredV1,
     BookingHeldV1,
@@ -43,9 +48,16 @@ from renten.shared.actors import ActorRef
 from renten.shared.audit.services import record_audit
 from renten.shared.clock import Clock
 from renten.shared.errors import DomainError, NotFound
+from renten.shared.money import Money
 from renten.shared.outbox.services import publish
 from renten.shared.periods import DateRange
-from renten.shared.permissions import BOOKINGS_CREATE, Actor, authorize
+from renten.shared.permissions import (
+    BOOKINGS_CREATE,
+    BOOKINGS_REFUND,
+    BOOKINGS_VIEW,
+    Actor,
+    authorize,
+)
 from renten.shared.ranges import to_tstzrange
 from renten.shared.tenancy import current_tenant
 
@@ -63,6 +75,18 @@ class PickupInThePast(DomainError):
 
 class HoldExpired(DomainError):
     pass
+
+
+class RefundChanged(DomainError):
+    """The refund differs from the one shown to the customer, for example
+    because a policy step passed between the preview and the cancellation."""
+
+
+class ReasonRequired(DomainError):
+    pass
+
+
+MAX_REASON_LENGTH = 500
 
 
 @dataclass(frozen=True, slots=True)
@@ -249,6 +273,81 @@ class BookingService:
         )
         return booking
 
+    # --- cancellation (FR-08) ---------------------------------------------------
+
+    def cancellation_preview(
+        self, actor: Actor, booking_id: UUID
+    ) -> CancellationRefund:
+        """The refund cancelling now would give, to show before confirming.
+        Changes nothing."""
+        authorize(actor, BOOKINGS_VIEW)
+        booking = Booking.objects.filter(public_id=booking_id).first()
+        if booking is None:
+            raise NotFound(f"Booking {booking_id}")
+        check_transition(BookingStatus(booking.status), BookingStatus.CANCELLED)
+        return self._refund(booking)
+
+    @transaction.atomic
+    def cancel(
+        self,
+        actor: Actor,
+        booking_id: UUID,
+        *,
+        reason: str,
+        expected_refund: Money | None = None,
+    ) -> Booking:
+        """CONFIRMED -> CANCELLED with the refund the booking's policy
+        snapshot gives; the vehicle is free again at once.
+
+        Pass ``expected_refund`` (the preview's ``total``) to refuse with
+        ``RefundChanged`` if the amount moved since it was shown. Needs
+        ``bookings.refund``. Paying the refund is the payments context's job,
+        on ``booking.cancelled``.
+        """
+        authorize(actor, BOOKINGS_REFUND)
+        reason = reason.strip()
+        if not reason:
+            raise ReasonRequired("say why the booking is cancelled")
+        if len(reason) > MAX_REASON_LENGTH:
+            raise ReasonRequired(f"keep the reason under {MAX_REASON_LENGTH} chars")
+        booking = self._locked(booking_id)
+        check_transition(BookingStatus(booking.status), BookingStatus.CANCELLED)
+        refund = self._refund(booking)
+        if expected_refund is not None and refund.total != expected_refund:
+            raise RefundChanged(
+                f"refund is now {refund.total.paisa} paisa, "
+                f"not {expected_refund.paisa}"
+            )
+        record = refund.to_record()
+        booking.cancelled_at = refund.cancelled_at
+        booking.cancellation_reason = reason
+        booking.cancellation = record
+        self._transition(
+            booking,
+            BookingStatus.CANCELLED,
+            actor.ref,
+            also=("cancelled_at", "cancellation_reason", "cancellation"),
+            details={"reason": reason, **record},
+        )
+        publish(
+            BookingCancelledV1(
+                uuid4(),
+                refund.cancelled_at,
+                current_tenant(),
+                booking.public_id,
+                booking.ref,
+                refund.total.paisa,
+                refund.deposit_refund.paisa,
+            )
+        )
+        return booking
+
+    def _refund(self, booking: Booking) -> CancellationRefund:
+        quote = Quote.from_snapshot(booking.price_snapshot)
+        return cancellation_refund(quote, self.clock.now())
+
+    # --- expiry -------------------------------------------------------------------
+
     def expire_due_holds(self, limit: int = 500) -> int:
         """Expire lapsed holds, one booking per transaction, oldest first.
         Safe to run from several workers at once (SKIP LOCKED)."""
@@ -300,18 +399,28 @@ class BookingService:
             raise NotFound(f"Booking {booking_id}")
         return found
 
-    def _transition(self, booking: Booking, new: BookingStatus, by: ActorRef) -> None:
+    def _transition(
+        self,
+        booking: Booking,
+        new: BookingStatus,
+        by: ActorRef,
+        *,
+        also: tuple[str, ...] = (),
+        details: Mapping[str, Any] | None = None,
+    ) -> None:
+        """Change the status, saving ``also`` (fields the caller set) in the
+        same update; ``details`` go into the audit entry."""
         old = BookingStatus(booking.status)
         check_transition(old, new)
         booking.status = new
-        booking.save(update_fields=["status"])
+        booking.save(update_fields=["status", *also])
         record_audit(
             actor=by,
             action="bookings.transition",
             target_type="bookings.booking",
             target_id=str(booking.public_id),
             before={"status": old},
-            after={"status": new},
+            after={"status": new, **(details or {})},
             clock=self.clock,
         )
 

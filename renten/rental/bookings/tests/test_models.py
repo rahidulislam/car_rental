@@ -32,7 +32,15 @@ def insert(
         ),
         price_snapshot={},
         created_at=NOW,
+        **(CANCELLED if status == "CANCELLED" else {}),
     )
+
+
+CANCELLED = {
+    "cancelled_at": NOW,
+    "cancellation_reason": "customer asked",
+    "cancellation": {"total_refund_paisa": 0},
+}
 
 
 @pytest.mark.parametrize("status", ["HELD", "CONFIRMED", "PICKED_UP"])
@@ -71,3 +79,27 @@ def test_a_hold_needs_an_expiry_time(world: World) -> None:
 
     with pytest.raises(IntegrityError), transaction.atomic():
         Booking.objects.filter(pk=booking.pk).update(status="HELD")
+
+
+# --- cancellation record (FR-08) ------------------------------------------------
+
+
+def test_a_cancelled_booking_records_when_why_and_the_refund(world: World) -> None:
+    booking = insert(world, at(2), at(4))
+
+    for missing in CANCELLED:
+        partial = {
+            **CANCELLED,
+            missing: "" if missing == "cancellation_reason" else None,
+        }
+        with pytest.raises(IntegrityError), transaction.atomic():
+            Booking.objects.filter(pk=booking.pk).update(status="CANCELLED", **partial)
+    Booking.objects.filter(pk=booking.pk).update(status="CANCELLED", **CANCELLED)
+
+
+def test_only_a_cancelled_booking_has_a_cancellation_record(world: World) -> None:
+    booking = insert(world, at(2), at(4))
+
+    for field, value in CANCELLED.items():
+        with pytest.raises(IntegrityError), transaction.atomic():
+            Booking.objects.filter(pk=booking.pk).update(**{field: value})

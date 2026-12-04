@@ -45,3 +45,15 @@ class BookingExpiredV1:
     tenant: str
     booking_id: UUID
     booking_ref: str
+
+
+@event("booking.cancelled", version=1)
+@dataclass(frozen=True)
+class BookingCancelledV1:
+    event_id: UUID
+    occurred_at: datetime
+    tenant: str
+    booking_id: UUID
+    booking_ref: str
+    refund_paisa: int  # what the policy returns, deposit included
+    deposit_refund_paisa: int  # the deposit part of refund_paisa
