@@ -21,13 +21,11 @@ Last updated: 2026-12-05
 | 22 | Cancellation with refund by policy | FR-08 |
 | 23 | Team adoption: tracking docs, PR template | — |
 | 24 | `/manage/` staff sign-in, shell and dashboard home; Tailwind v4 build | T11 |
+| 25 | Staff membership: a role per company | SR |
 
 ## In progress
 
-- Staff membership (plan task 4b), this PR: `renten.rental.staff` stores each
-  user's role per company; `/manage/` now builds its actor from it instead of
-  Django groups. First owner: `manage.py grant_role <email> owner`.
-- `/manage/` dashboard (plan task 5): counter booking (FR-06) done: search
+- `/manage/` dashboard (plan task 5): counter booking (FR-06) in this PR: search
   free cars by trip, price with extras, find or register the customer by
   phone, confirm, and a booking page. Next: booking list, customers and KYC
   review, cars, pricing.
