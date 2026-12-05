@@ -43,6 +43,18 @@ from renten.shared.ranges import from_tstzrange, to_tstzrange
 
 
 @dataclass(frozen=True, slots=True)
+class CategoryRow:
+    public_id: UUID
+    name: str
+    slug: str
+    kind: VehicleKind
+    seats: int
+    transmission: Transmission
+    fuel: Fuel
+    bags: int
+
+
+@dataclass(frozen=True, slots=True)
 class FleetCounts:
     active: int  # rentable (status ACTIVE)
     blocked: int  # active, but under a maintenance or manual block now
@@ -339,6 +351,23 @@ class FleetService:
         block.delete()
 
     # --- reads for other contexts --------------------------------------------
+
+    def categories(self) -> list[CategoryRow]:
+        """Every vehicle category, smallest first. Public: the booking site
+        shows them too."""
+        return [
+            CategoryRow(
+                public_id=c.public_id,
+                name=c.name,
+                slug=c.slug,
+                kind=VehicleKind(c.kind),
+                seats=c.seats,
+                transmission=Transmission(c.transmission),
+                fuel=Fuel(c.fuel),
+                bags=c.bags,
+            )
+            for c in VehicleCategory.objects.order_by("seats", "name")
+        ]
 
     def fleet_counts(self, actor: Actor, at: datetime) -> FleetCounts:
         """Rentable cars, and how many of them are blocked at ``at`` (for the

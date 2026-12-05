@@ -213,6 +213,19 @@ class PricingService:
 
     # --- quoting -------------------------------------------------------------
 
+    def extras(self) -> list[ExtraOffer]:
+        """The add-on catalogue, by name. Public, like quotes."""
+        return [
+            ExtraOffer(
+                extra.public_id,
+                extra.name,
+                Money(extra.price_paisa),
+                ExtraUnit(extra.unit),
+                extra.max_qty,
+            )
+            for extra in Extra.objects.order_by("name")
+        ]
+
     def quote(self, request: QuoteRequest) -> Quote:
         plan = self._plan_at_pickup(request)
         extras = {
