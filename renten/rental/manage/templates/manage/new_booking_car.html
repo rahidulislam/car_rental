@@ -1,0 +1,46 @@
+{% extends "manage/base.html" %}
+{% load i18n manage_tags %}
+{% block title %}{% translate "New booking" %}{% endblock %}
+{% block content %}
+<header class="flex flex-col gap-1">
+  <a class="text-sm text-muted underline" href="{% url 'manage:new_booking' %}?{{ query }}">← {% translate "Back to cars" %}</a>
+  <h1 class="text-[28px] font-semibold">{{ category.name }}</h1>
+  {% include "manage/partials/trip_summary.html" %}
+</header>
+
+<form method="post" class="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_360px]" novalidate>
+  {% csrf_token %}
+  <div class="flex flex-col gap-4">
+    {% if form.non_field_errors %}
+      <div class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger" role="alert">{% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}</div>
+    {% endif %}
+    <section class="panel" aria-labelledby="customer-title">
+      <div class="panel-head"><h2 id="customer-title" class="panel-title">{% translate "Customer" %}</h2></div>
+      <div class="grid gap-4 p-6 sm:grid-cols-2">
+        {% include "manage/partials/field.html" with field=form.phone %}
+        {% include "manage/partials/field.html" with field=form.name %}
+      </div>
+      <p class="px-6 pb-5 text-[13px] text-muted">{% translate "An existing customer is found by their number. Check their documents before handing over the car." %}</p>
+    </section>
+    {% if form.extra_fields %}
+    <section class="panel" aria-labelledby="extras-title">
+      <div class="panel-head"><h2 id="extras-title" class="panel-title">{% translate "Extras" %}</h2></div>
+      <div class="grid gap-4 p-6 sm:grid-cols-3">
+        {% for field in form.extra_fields %}{% include "manage/partials/field.html" %}{% endfor %}
+      </div>
+    </section>
+    {% endif %}
+  </div>
+
+  <aside class="panel lg:sticky lg:top-6" aria-labelledby="price-title">
+    <div class="panel-head"><h2 id="price-title" class="panel-title">{% translate "Price" %}</h2></div>
+    {% if quote %}
+    {% include "manage/partials/price_lines.html" with lines=quote.lines revenue=quote.revenue deposit=quote.deposit payable=quote.payable %}
+    {% if form.extra_fields %}<p class="px-6 pb-2 text-[13px] text-muted">{% translate "Extras are added to the price when you confirm." %}</p>{% endif %}
+    {% endif %}
+    <div class="p-6 pt-3">
+      <button type="submit" class="btn btn-primary w-full"{% if not quote %} disabled{% endif %}>{% translate "Confirm booking" %}</button>
+    </div>
+  </aside>
+</form>
+{% endblock %}
