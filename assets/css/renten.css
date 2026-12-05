@@ -1,0 +1,144 @@
+/* Renten styles, compiled by scripts/build_css.sh (Tailwind v4, ADR-003).
+ *
+ * Semantic tokens live in :root as CSS variables, so a tenant's
+ * BrandSettings can override --accent and --accent-ink in one <style> block
+ * and every tenant shares this one compiled file. The Tailwind theme points
+ * at the variables (@theme inline), so utilities such as bg-panel or
+ * text-muted follow light and dark mode automatically.
+ *
+ * Direction for /manage/: a calm, dense counter tool. White panels on a
+ * light grey page, ink text, one orange accent kept for the primary action
+ * and for urgent items.
+ */
+
+/* Scan only the new code: the legacy templates and vendor JS stay out. */
+@import "tailwindcss" source(none);
+
+@source "../../renten";
+
+:root {
+  --page: #f6f7f9;
+  --panel: #ffffff;
+  --panel-soft: #f0f2f5;
+  --ink: #0e1116;
+  --ink-soft: #3a424c;
+  --muted: #5b6470;
+  --border: #e3e7ec;
+  --accent: #ff6a3d;
+  --accent-ink: #c2410c; /* accent as text: 4.9:1 on white */
+  --on-ink: #ffffff;
+  --ok: #15803d;
+  --ok-soft: #e8f6ee;
+  --warn: #a16207;
+  --warn-soft: #fdf6e3;
+  --danger: #b91c1c;
+  --danger-soft: #fdecec;
+  --info: #1d4ed8;
+  --info-soft: #eaf0fd;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #0b0e12;
+    --panel: #141920;
+    --panel-soft: #1c232c;
+    --ink: #eef1f4;
+    --ink-soft: #c7cdd4;
+    --muted: #9aa3ad;
+    --border: #27303a;
+    --accent-ink: #ff8a63;
+    --on-ink: #0e1116;
+    --ok: #4ade80;
+    --ok-soft: #10261a;
+    --warn: #facc15;
+    --warn-soft: #2a230c;
+    --danger: #f87171;
+    --danger-soft: #2c1414;
+    --info: #93b4ff;
+    --info-soft: #141f38;
+  }
+}
+
+@theme inline {
+  --font-sans: "Inter", "Noto Sans Bengali", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", "Noto Sans Bengali", ui-sans-serif, system-ui,
+    sans-serif;
+
+  --color-page: var(--page);
+  --color-panel: var(--panel);
+  --color-panel-soft: var(--panel-soft);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-muted: var(--muted);
+  --color-line: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-on-ink: var(--on-ink);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+}
+
+@layer base {
+  html {
+    color-scheme: light dark;
+  }
+
+  body {
+    @apply bg-page font-sans text-[15px] leading-normal text-ink;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display tracking-tight;
+  }
+
+  a:hover {
+    @apply text-accent-ink;
+  }
+
+  :focus-visible {
+    @apply rounded-lg outline-none ring-3 ring-accent/40;
+  }
+}
+
+/* Shared pieces used on many pages. Page layout stays in utilities. */
+@layer components {
+  .btn {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border border-line bg-panel px-4 text-sm font-semibold text-ink no-underline;
+  }
+
+  .btn-primary {
+    @apply border-ink bg-ink text-on-ink hover:border-accent-ink hover:bg-accent-ink hover:text-on-ink;
+  }
+
+  .btn[aria-disabled="true"] {
+    @apply cursor-not-allowed opacity-55 hover:border-ink hover:bg-ink;
+  }
+
+  .panel {
+    @apply overflow-hidden rounded-2xl border border-line bg-panel;
+  }
+
+  .panel-head {
+    @apply flex items-baseline justify-between gap-3 border-b border-line px-6 py-4;
+  }
+
+  .panel-title {
+    @apply text-[17px] font-semibold;
+  }
+
+  .badge {
+    @apply inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold;
+  }
+
+  .field-input {
+    @apply min-h-11 rounded-lg border border-line bg-panel px-3 text-ink;
+  }
+}

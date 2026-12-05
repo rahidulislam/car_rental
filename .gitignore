@@ -10,3 +10,7 @@ private/
 # Local environment and collected static files
 .env
 staticfiles/
+
+# Tailwind: pinned CLI download and compiled CSS (scripts/build_css.sh)
+.cache/
+static/css/renten.css

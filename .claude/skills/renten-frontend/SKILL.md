@@ -46,6 +46,17 @@ map and design tokens).
 - **Content.** Use `[PLACEHOLDER]` values, never invented prices or contact
   details.
 
+## Tailwind build
+
+`assets/css/renten.css` is the source: tokens as CSS variables in `:root`
+(light and dark), mapped into the Tailwind theme with `@theme inline`
+(`bg-panel`, `text-muted`, `border-line`, `text-accent-ink`, …), plus a few
+shared component classes (`btn`, `panel`, `badge`, `field-input`).
+`scripts/build_css.sh` downloads the pinned standalone CLI (checksum
+verified) and writes `static/css/renten.css`, which is git-ignored; CI builds
+it too. Only `renten/` is scanned, so a class built in Python must be written
+out in full (see `STATUS_BADGES` in `manage_tags.py`).
+
 ## Design tokens (from the mockups)
 
 Inter for body text and Space Grotesk for headings; ink `#0E1116`, page

@@ -27,3 +27,20 @@ def taka(amount: Money | None) -> str:
 @register.filter
 def status_label(status: BookingStatus) -> str:
     return str(STATUS_LABELS[status])
+
+
+# Full class names, so the Tailwind build finds them in this file.
+STATUS_BADGES: dict[BookingStatus, str] = {
+    BookingStatus.HELD: "bg-panel-soft text-muted",
+    BookingStatus.CONFIRMED: "bg-info-soft text-info",
+    BookingStatus.EXPIRED: "bg-panel-soft text-muted",
+    BookingStatus.CANCELLED: "bg-danger-soft text-danger",
+    BookingStatus.PICKED_UP: "bg-warn-soft text-warn",
+    BookingStatus.RETURNED: "bg-ok-soft text-ok",
+    BookingStatus.CLOSED: "bg-ok-soft text-ok",
+}
+
+
+@register.filter
+def status_badge(status: BookingStatus) -> str:
+    return STATUS_BADGES[status]
