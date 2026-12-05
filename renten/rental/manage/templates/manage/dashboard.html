@@ -8,7 +8,7 @@
     <h1 class="text-[28px] font-semibold">{% translate "Today" %}</h1>
     <p class="mt-1 text-muted">{{ d.today|date:"l, j F Y" }} · {% blocktranslate with time=d.now|time:"H:i" %}updated {{ time }}{% endblocktranslate %}</p>
   </div>
-  <span class="btn btn-primary" aria-disabled="true" title="{% translate 'Counter booking screen comes next' %}">{% translate "New booking" %}</span>
+  <a class="btn btn-primary" href="{% url 'manage:new_booking' %}">{% translate "New booking" %}</a>
 </header>
 
 <section aria-labelledby="stats-title">

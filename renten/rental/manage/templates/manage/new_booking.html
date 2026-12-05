@@ -1,0 +1,57 @@
+{% extends "manage/base.html" %}
+{% load i18n manage_tags %}
+{% block title %}{% translate "New booking" %}{% endblock %}
+{% block content %}
+<header>
+  <h1 class="text-[28px] font-semibold">{% translate "New booking" %}</h1>
+  <p class="mt-1 text-muted">{% translate "For a customer at the desk or on the phone. Confirmed at once; cash is collected at pickup." %}</p>
+</header>
+
+<form method="get" class="panel grid gap-4 p-6 md:grid-cols-[1fr_1fr_1fr_auto] md:items-end" novalidate>
+  {% include "manage/partials/field.html" with field=trip.pickup %}
+  {% include "manage/partials/field.html" with field=trip.return_at %}
+  {% include "manage/partials/field.html" with field=trip.service %}
+  <button type="submit" class="btn btn-primary">{% translate "Find cars" %}</button>
+</form>
+
+{% if options is not None %}
+<section class="panel" aria-labelledby="options-title">
+  <div class="panel-head">
+    <h2 id="options-title" class="panel-title">{% translate "Cars for this trip" %}</h2>
+    {% include "manage/partials/trip_summary.html" %}
+  </div>
+  {% if options %}
+  <ul class="divide-y divide-line">
+    {% for option in options %}
+    <li class="grid grid-cols-1 items-center gap-3 px-6 py-4 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
+      <div class="min-w-0">
+        <div class="font-semibold">{{ option.category.name }}</div>
+        <div class="text-[13px] text-muted">{% blocktranslate with seats=option.category.seats %}{{ seats }} seats{% endblocktranslate %} · {{ option.category.transmission|lower|capfirst }} · {{ option.category.fuel|lower|capfirst }}</div>
+      </div>
+      <div class="text-sm sm:text-right">
+        {% if option.quote %}
+          <div class="font-display text-lg font-semibold tabular-nums">{{ option.quote.revenue|taka }}</div>
+          <div class="text-[13px] text-muted">{% blocktranslate with deposit=option.quote.deposit|taka count days=option.quote.rental_days %}{{ days }} day · deposit {{ deposit }}{% plural %}{{ days }} days · deposit {{ deposit }}{% endblocktranslate %}</div>
+        {% else %}
+          <div class="text-[13px] text-muted">{% translate "No price set for these times" %}</div>
+        {% endif %}
+      </div>
+      <div class="flex items-center gap-3 sm:justify-end">
+        {% if option.free %}
+          <span class="badge bg-ok-soft text-ok">{% blocktranslate count n=option.free %}{{ n }} free{% plural %}{{ n }} free{% endblocktranslate %}</span>
+        {% else %}
+          <span class="badge bg-panel-soft text-muted">{% translate "None free" %}</span>
+        {% endif %}
+        {% if option.bookable %}
+          <a class="btn btn-primary" href="{% url 'manage:new_booking_car' option.category.public_id %}?{{ query }}">{% translate "Choose" %}<span class="sr-only"> {{ option.category.name }}</span></a>
+        {% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="p-6 text-center text-muted">{% translate "No car types yet. A manager adds them under Cars." %}</p>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

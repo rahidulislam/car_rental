@@ -1,3 +1,5 @@
+from typing import Protocol
+
 from django import template
 from django.utils.functional import Promise
 from django.utils.translation import gettext_lazy as _
@@ -44,3 +46,25 @@ STATUS_BADGES: dict[BookingStatus, str] = {
 @register.filter
 def status_badge(status: BookingStatus) -> str:
     return STATUS_BADGES[status]
+
+
+class _Line(Protocol):
+    kind: str
+    label: str
+    quantity: int
+    charged_days: int
+    unit_price: Money
+
+
+@register.filter
+def line_label(line: _Line) -> str:
+    """ "5 days × ৳5,000", "Driver, 5 × ৳1,500", "Child seat × 2, 5 days"."""
+    unit = format_taka(line.unit_price)
+    if line.kind == "RENTAL":
+        names = {"day": _("days"), "week": _("weeks"), "month": _("months")}
+        return f"{line.quantity} {names.get(line.label, line.label)} × {unit}"
+    if line.kind == "CHAUFFEUR":
+        return f"{_('Driver')}, {line.quantity} × {unit}"
+    if line.charged_days > 1:
+        return f"{line.label} × {line.quantity}, {line.charged_days} {_('days')}"
+    return f"{line.label} × {line.quantity}"

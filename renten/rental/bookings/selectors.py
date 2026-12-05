@@ -15,10 +15,11 @@ from uuid import UUID
 
 from django.db.models import Q, QuerySet
 
-from renten.rental.bookings.domain import BookingStatus
+from renten.rental.bookings.domain import BookingStatus, Channel
 from renten.rental.bookings.models import Booking
 from renten.rental.pricing.domain.quote import LineKind
 from renten.shared.clock import Clock
+from renten.shared.errors import NotFound
 from renten.shared.money import Money
 from renten.shared.periods import DateRange
 from renten.shared.permissions import BOOKINGS_VIEW, REPORTS_VIEW, Actor, authorize
@@ -54,6 +55,56 @@ class BookingRow:
     customer_phone: str
     category_name: str
     registration_no: str
+
+
+@dataclass(frozen=True, slots=True)
+class PriceLine:
+    kind: LineKind
+    label: str
+    unit_price: Money
+    quantity: int
+    charged_days: int
+    amount: Money
+
+
+@dataclass(frozen=True, slots=True)
+class BookingDetail:
+    booking: BookingRow
+    channel: Channel
+    created_at: datetime
+    lines: tuple[PriceLine, ...]
+
+    @property
+    def revenue(self) -> Money:
+        return sum(
+            (line.amount for line in self.lines if line.kind != LineKind.DEPOSIT),
+            Money.zero(),
+        )
+
+    @property
+    def deposit(self) -> Money:
+        return sum(
+            (line.amount for line in self.lines if line.kind == LineKind.DEPOSIT),
+            Money.zero(),
+        )
+
+    @property
+    def payable(self) -> Money:
+        return self.revenue + self.deposit
+
+
+def _lines(snapshot: Mapping[str, Any]) -> tuple[PriceLine, ...]:
+    return tuple(
+        PriceLine(
+            kind=LineKind(line["kind"]),
+            label=line["label"],
+            unit_price=Money(line["unit_paisa"]),
+            quantity=line["quantity"],
+            charged_days=line["charged_days"],
+            amount=Money(line["amount_paisa"]),
+        )
+        for line in snapshot["lines"]
+    )
 
 
 def _rows(bookings: QuerySet[Booking], order: str) -> list[BookingRow]:
@@ -150,6 +201,20 @@ class BookingQueries:
         return Booking.objects.filter(
             status=BookingStatus.HELD, hold_expires_at__gt=self.clock.now()
         ).count()
+
+    def detail(self, actor: Actor, booking_id: UUID) -> BookingDetail:
+        authorize(actor, BOOKINGS_VIEW)
+        found = Booking.objects.filter(public_id=booking_id)
+        rows = _rows(found, "id")
+        if not rows:
+            raise NotFound("no such booking")
+        booking = found.get()
+        return BookingDetail(
+            booking=rows[0],
+            channel=Channel(booking.channel),
+            created_at=booking.created_at,
+            lines=_lines(booking.price_snapshot),
+        )
 
     def booked_value(self, actor: Actor, window: DateRange) -> Money:
         """The value of committed bookings with pickup in ``window``, without

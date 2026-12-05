@@ -1,0 +1,2 @@
+{% load i18n %}
+<p class="text-muted">{{ trip.cleaned_data.pickup|date:"D j M, H:i" }} → {{ trip.cleaned_data.return_at|date:"D j M, H:i" }} · {% if trip.cleaned_data.service == "CHAUFFEUR" %}{% translate "With driver" %}{% else %}{% translate "Self drive" %}{% endif %}</p>

@@ -1,0 +1,29 @@
+{% extends "manage/base.html" %}
+{% load i18n manage_tags %}
+{% block title %}{{ b.booking.ref }}{% endblock %}
+{% block content %}
+<header class="flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <p class="text-sm text-muted">{% translate "Booking" %}</p>
+    <h1 class="text-[28px] font-semibold">{{ b.booking.ref }} <span class="badge align-middle {{ b.booking.status|status_badge }}">{{ b.booking.status|status_label }}</span></h1>
+  </div>
+  <a class="btn" href="{% url 'manage:dashboard' %}">{% translate "Back to dashboard" %}</a>
+</header>
+
+<div class="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
+  <section class="panel" aria-labelledby="trip-title">
+    <div class="panel-head"><h2 id="trip-title" class="panel-title">{% translate "Trip" %}</h2></div>
+    <dl class="grid gap-x-6 gap-y-4 p-6 sm:grid-cols-2">
+      <div><dt class="text-[13px] font-semibold text-muted">{% translate "Customer" %}</dt><dd>{{ b.booking.customer_name }}<br><a class="text-ink-soft underline" href="tel:{{ b.booking.customer_phone }}">{{ b.booking.customer_phone }}</a></dd></div>
+      <div><dt class="text-[13px] font-semibold text-muted">{% translate "Car" %}</dt><dd>{{ b.booking.category_name }}<br><span class="text-ink-soft">{{ b.booking.registration_no }}</span></dd></div>
+      <div><dt class="text-[13px] font-semibold text-muted">{% translate "Pickup" %}</dt><dd>{{ b.booking.period.start|date:"D j M Y, H:i" }}</dd></div>
+      <div><dt class="text-[13px] font-semibold text-muted">{% translate "Return" %}</dt><dd>{{ b.booking.period.end|date:"D j M Y, H:i" }}</dd></div>
+      <div><dt class="text-[13px] font-semibold text-muted">{% translate "Booked" %}</dt><dd>{{ b.created_at|date:"j M Y, H:i" }} · {{ b.channel|lower|capfirst }}</dd></div>
+    </dl>
+  </section>
+  <aside class="panel" aria-labelledby="price-title">
+    <div class="panel-head"><h2 id="price-title" class="panel-title">{% translate "Price" %}</h2></div>
+    {% include "manage/partials/price_lines.html" with lines=b.lines revenue=b.revenue deposit=b.deposit payable=b.payable %}
+  </aside>
+</div>
+{% endblock %}

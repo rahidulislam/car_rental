@@ -1,0 +1,7 @@
+{# One labelled form field with its help text and errors. #}
+<div class="flex flex-col gap-1">
+  <label class="text-sm font-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+  {{ field }}
+  {% if field.help_text %}<p class="text-[13px] text-muted" id="{{ field.id_for_label }}-help">{{ field.help_text }}</p>{% endif %}
+  {% for error in field.errors %}<p class="text-[13px] font-semibold text-danger" role="alert">{{ error }}</p>{% endfor %}
+</div>
