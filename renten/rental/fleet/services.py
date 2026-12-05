@@ -6,6 +6,7 @@ transaction. Reads that customers need (availability) take no actor.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
 from typing import Any, Protocol
@@ -37,8 +38,14 @@ from renten.shared.audit.services import record_audit
 from renten.shared.clock import Clock
 from renten.shared.errors import DomainError, NotFound
 from renten.shared.periods import DateRange
-from renten.shared.permissions import FLEET_MANAGE, Actor, authorize
+from renten.shared.permissions import BOOKINGS_VIEW, FLEET_MANAGE, Actor, authorize
 from renten.shared.ranges import from_tstzrange, to_tstzrange
+
+
+@dataclass(frozen=True, slots=True)
+class FleetCounts:
+    active: int  # rentable (status ACTIVE)
+    blocked: int  # active, but under a maintenance or manual block now
 
 
 class DuplicateSlug(DomainError):
@@ -332,6 +339,18 @@ class FleetService:
         block.delete()
 
     # --- reads for other contexts --------------------------------------------
+
+    def fleet_counts(self, actor: Actor, at: datetime) -> FleetCounts:
+        """Rentable cars, and how many of them are blocked at ``at`` (for the
+        staff dashboard)."""
+        authorize(actor, BOOKINGS_VIEW)
+        active = Vehicle.objects.filter(status=VehicleStatus.ACTIVE)
+        blocked = active.filter(
+            Exists(
+                VehicleBlock.objects.filter(vehicle=OuterRef("pk"), period__contains=at)
+            )
+        )
+        return FleetCounts(active=active.count(), blocked=blocked.count())
 
     def unblocked_vehicle_ids(self, category_id: UUID, period: DateRange) -> list[UUID]:
         """Active vehicles of a category with no block overlapping ``period``,

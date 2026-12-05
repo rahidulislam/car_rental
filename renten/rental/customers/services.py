@@ -272,6 +272,11 @@ class CustomerService:
         )
         return document
 
+    def pending_document_count(self, actor: Actor) -> int:
+        """KYC documents waiting for a staff review."""
+        authorize(actor, CUSTOMERS_REVIEW_KYC)
+        return Document.objects.filter(status=DocumentStatus.PENDING).count()
+
     # --- for the booking engine -------------------------------------------------
 
     def check_ready_for_pickup(
