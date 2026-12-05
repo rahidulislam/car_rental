@@ -27,8 +27,10 @@ Last updated: 2026-12-05
 - Staff membership (plan task 4b), this PR: `renten.rental.staff` stores each
   user's role per company; `/manage/` now builds its actor from it instead of
   Django groups. First owner: `manage.py grant_role <email> owner`.
-- `/manage/` dashboard (plan task 5): next is the counter booking screen,
-  then booking list, customers and KYC review, cars, pricing.
+- `/manage/` dashboard (plan task 5): counter booking (FR-06) done: search
+  free cars by trip, price with extras, find or register the customer by
+  phone, confirm, and a booking page. Next: booking list, customers and KYC
+  review, cars, pricing.
 
 ## Not started (Phase 1)
 
