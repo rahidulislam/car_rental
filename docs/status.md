@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-04
+Last updated: 2026-12-05
 
 **Phase:** 1, Core rental (single tenant). About half done on `dev`.
 **Health:** CI green on `dev` (7093c07, 2026-12-01).
@@ -18,15 +18,21 @@ Last updated: 2026-12-04
 | 19 | Pricing engine, rate plans, extras, policies | FR-03, FR-04 |
 | 20 | Customers and KYC documents | FR-09 |
 | 21 | Booking engine: holds, counter bookings, expiry | FR-02, FR-05, FR-06 |
+| 22 | Cancellation with refund by policy | FR-08 |
+| 23 | Team adoption: tracking docs, PR template | — |
 
 ## In progress
 
-- Cancellation (FR-08): draft PR 22, waiting for the owner's review.
-- Team adoption: this PR.
+- `/manage/` dashboard (plan task 5), first slice in this PR: staff sign-in,
+  the dashboard shell and the home page (today's pickups and returns, fleet
+  booked now, booked value this month, to-do list). Built on Tailwind v4
+  (standalone CLI, owner decision 2026-12-05). Next: the accounts context
+  for roles per company, then counter booking, booking list, customers and KYC review, cars,
+  pricing.
 
 ## Not started (Phase 1)
 
-Payments (bKash, SSLCommerz), `/manage/` dashboard, public booking site,
+Payments (bKash, SSLCommerz), public booking site,
 pickup/return (FR-07), calendar (FR-11), notifications (FR-12), amendments
 (FR-08), Bangla UI, staging deploy. Order and estimates: [06-plan.md](06-plan.md).
 

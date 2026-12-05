@@ -37,6 +37,8 @@ jobs:
         run: mypy
       - name: Import contracts
         run: lint-imports
+      - name: Build CSS (Tailwind standalone CLI)
+        run: scripts/build_css.sh
 
   django:
     name: Django checks and tests

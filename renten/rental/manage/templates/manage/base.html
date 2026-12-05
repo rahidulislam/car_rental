@@ -1,0 +1,48 @@
+{% load static i18n %}<!doctype html>
+{% get_current_language as LANGUAGE_CODE %}
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>{% block title %}{% translate "Dashboard" %}{% endblock %} · Renten</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="{% static 'css/renten.css' %}">
+</head>
+<body>
+{% block body %}
+<a class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-10 focus:bg-panel focus:px-4 focus:py-3" href="#main">{% translate "Skip to content" %}</a>
+<div class="grid min-h-screen grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)]">
+  <aside class="flex flex-row flex-wrap items-center gap-3 border-b border-line bg-panel p-3 lg:flex-col lg:flex-nowrap lg:items-stretch lg:gap-6 lg:border-r lg:border-b-0 lg:px-3 lg:py-6">
+    <a class="px-3 font-display text-[22px] font-bold no-underline" href="{% url 'manage:dashboard' %}">Renten<span class="text-accent">.</span></a>
+    <nav aria-label="{% translate 'Dashboard sections' %}" class="order-3 w-full lg:order-none">
+      <ul class="flex gap-0.5 overflow-x-auto lg:flex-col">
+        {% for section in sections %}
+          <li>
+            {% if section.url_name %}
+              <a href="{% url section.url_name %}" class="flex min-h-11 items-center whitespace-nowrap rounded-lg px-3 font-medium no-underline aria-[current=page]:bg-panel-soft aria-[current=page]:font-semibold aria-[current=page]:shadow-[inset_0_-3px_0_var(--accent)] lg:aria-[current=page]:shadow-[inset_3px_0_0_var(--accent)]"{% if section.key == active_section %} aria-current="page"{% endif %}>{{ section.label }}</a>
+            {% else %}
+              <span class="hidden min-h-11 items-center justify-between rounded-lg px-3 font-medium text-muted lg:flex">{{ section.label }} <small class="text-[11px] font-semibold tracking-wide uppercase">{% translate "Soon" %}</small></span>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    </nav>
+    <div class="ml-auto flex items-center gap-3 px-3 text-sm text-muted lg:mt-auto lg:ml-0 lg:block">
+      <strong class="block text-ink">{{ actor.ref.label }}</strong>
+      <span>{{ actor.roles|join:", "|capfirst }}</span>
+      <form method="post" action="{% url 'manage:logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="min-h-11 cursor-pointer text-muted underline">{% translate "Sign out" %}</button>
+      </form>
+    </div>
+  </aside>
+  <main id="main" class="flex w-full max-w-7xl flex-col gap-6 p-4 lg:p-8">
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% endblock %}
+</body>
+</html>

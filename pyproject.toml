@@ -73,6 +73,7 @@ source_modules = [
     "renten.shared.periods",
     "renten.shared.permissions",
     "renten.shared.testing",
+    "renten.shared.formatting",
     "renten.rental.*.domain",
 ]
 forbidden_modules = ["django"]
@@ -126,3 +127,29 @@ source_modules = [
     "renten.rental.pricing",
 ]
 forbidden_modules = ["renten.rental.bookings"]
+
+[[tool.importlinter.contracts]]
+name = "The staff dashboard reaches contexts only through services and selectors"
+type = "forbidden"
+source_modules = ["renten.rental.manage"]
+forbidden_modules = [
+    "renten.rental.bookings.models",
+    "renten.rental.customers.models",
+    "renten.rental.fleet.models",
+    "renten.rental.pricing.models",
+]
+allow_indirect_imports = true
+# Tests build rows directly to set up a scenario.
+ignore_imports = ["renten.rental.manage.tests.** -> renten.rental.*.models"]
+
+[[tool.importlinter.contracts]]
+name = "Nothing below the dashboard imports it"
+type = "forbidden"
+source_modules = [
+    "renten.shared",
+    "renten.rental.bookings",
+    "renten.rental.customers",
+    "renten.rental.fleet",
+    "renten.rental.pricing",
+]
+forbidden_modules = ["renten.rental.manage"]

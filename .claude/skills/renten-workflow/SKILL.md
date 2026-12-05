@@ -29,7 +29,11 @@ pip install -r requirements-dev.txt
 cp .env.example .env          # then fill DJANGO_SECRET_KEY
 docker compose up -d db       # PostgreSQL 17 on localhost:5440
 python manage.py migrate
+scripts/build_css.sh          # Tailwind CSS -> static/css/renten.css (git-ignored)
 ```
+
+While working on templates, `scripts/build_css.sh --watch` rebuilds the CSS on
+every change.
 
 Run what CI runs (`.github/workflows/ci.yml`); all must pass with no warnings:
 
