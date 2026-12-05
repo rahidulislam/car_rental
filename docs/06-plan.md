@@ -6,11 +6,11 @@ arrive early. One branch per task group, PR into `dev`.
 
 | # | Task | Requirement | Estimate | Depends on | State |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Adoption: tracking docs, PR template; close stale PRs 9 and 12 | — | 0.5 day | — | In review |
-| 2 | Review and merge cancellation (draft PR 22), then amendments | FR-08 | 3 days | — | In progress |
+| 1 | Adoption: tracking docs, PR template; close stale PRs 9 and 12 | — | 0.5 day | — | Done (PR 23; stale PRs 9 and 12 still open) |
+| 2 | Review and merge cancellation (draft PR 22), then amendments | FR-08 | 3 days | — | Cancellation done (PR 22); amendments not started |
 | 3 | Settle the three PR 21 choices, record as an ADR | FR-05, FR-06 | 0.5 day | Owner's answers | Waiting |
 | 4 | Payments: gateway interface, SSLCommerz, bKash, webhooks, reconciliation | FR-05 | 8 days | Merchant sandbox accounts | Not started |
-| 5 | `/manage/` dashboard: fleet, pricing, counter booking, KYC check | FR-01, FR-03, FR-06, FR-09 | 8 days | — | Not started |
+| 5 | `/manage/` dashboard: fleet, pricing, counter booking, KYC check | FR-01, FR-03, FR-06, FR-09 | 8 days | — | In progress: shell and home page in review |
 | 6 | Public booking site: search, car page, checkout, customer account | FR-02, FR-05 | 7 days | 3, 4 | Not started |
 | 7 | Pickup and return check with final bill | FR-07 | 4 days | 5 | Not started |
 | 8 | Calendar view of busy cars | FR-11 | 2 days | 5 | Not started |
