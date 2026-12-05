@@ -20,15 +20,15 @@ Last updated: 2026-12-05
 | 21 | Booking engine: holds, counter bookings, expiry | FR-02, FR-05, FR-06 |
 | 22 | Cancellation with refund by policy | FR-08 |
 | 23 | Team adoption: tracking docs, PR template | — |
+| 24 | `/manage/` staff sign-in, shell and dashboard home; Tailwind v4 build | T11 |
 
 ## In progress
 
-- `/manage/` dashboard (plan task 5), first slice in this PR: staff sign-in,
-  the dashboard shell and the home page (today's pickups and returns, fleet
-  booked now, booked value this month, to-do list). Built on Tailwind v4
-  (standalone CLI, owner decision 2026-12-05). Next: the accounts context
-  for roles per company, then counter booking, booking list, customers and KYC review, cars,
-  pricing.
+- Staff membership (plan task 4b), this PR: `renten.rental.staff` stores each
+  user's role per company; `/manage/` now builds its actor from it instead of
+  Django groups. First owner: `manage.py grant_role <email> owner`.
+- `/manage/` dashboard (plan task 5): next is the counter booking screen,
+  then booking list, customers and KYC review, cars, pricing.
 
 ## Not started (Phase 1)
 
