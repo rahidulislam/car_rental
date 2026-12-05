@@ -25,9 +25,9 @@ Last updated: 2026-12-05
 
 - `/manage/` dashboard (plan task 5), first slice in this PR: staff sign-in,
   the dashboard shell and the home page (today's pickups and returns, fleet
-  booked now, booked value this month, to-do list). Next: Tailwind build
-  (owner decision 2026-12-05), the accounts context for roles per company,
-  then counter booking, booking list, customers and KYC review, cars,
+  booked now, booked value this month, to-do list). Built on Tailwind v4
+  (standalone CLI, owner decision 2026-12-05). Next: the accounts context
+  for roles per company, then counter booking, booking list, customers and KYC review, cars,
   pricing.
 
 ## Not started (Phase 1)
