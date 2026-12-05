@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     "renten.rental.pricing.apps.PricingConfig",
     "renten.rental.customers.apps.CustomersConfig",
     "renten.rental.bookings.apps.BookingsConfig",
+    "renten.rental.staff.apps.StaffConfig",
     "renten.rental.manage.apps.ManageConfig",
     # Legacy apps, replaced context by context (ADR-011).
     "home",

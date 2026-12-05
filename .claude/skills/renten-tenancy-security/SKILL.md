@@ -37,6 +37,12 @@ A leak between tenants ends the business. Source: `docs/system-design.md` →
 | Website content | ✓ | ✓ | — | ✓ | — |
 | Payment credentials, domains, billing, staff | ✓ | — | — | — | — |
 
+- Staff roles live in `renten.rental.staff` (`Membership`: user, role,
+  status). Phase 1 roles are fixed (`staff.domain.Role` → permission set in
+  `shared.permissions`); `StaffService.actor_for(user)` builds the `Actor`
+  for the interface layer. Django auth only authenticates: superuser and
+  `is_staff` grant nothing in `/manage/`. The company always keeps one active
+  owner. Custom roles per company come later, by plan.
 - Roles are data (`Role` → permission set). Every public service method
   starts with `authorize(actor, "bookings.refund")`. Never check permissions
   only in views, so web and API share one rule.

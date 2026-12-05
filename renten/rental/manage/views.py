@@ -12,9 +12,9 @@ from django.http import HttpRequest, HttpResponse
 from django.shortcuts import render
 from django.views.decorators.http import require_GET
 
-from renten.rental.manage.actors import StaffActor, staff_actor
 from renten.rental.manage.dashboard import BUSINESS_TZ, DashboardService
 from renten.rental.manage.navigation import sections_for
+from renten.rental.staff.services import StaffActor, StaffService
 from renten.shared.clock import Clock, SystemClock
 from renten.shared.permissions import PermissionDenied
 
@@ -28,16 +28,16 @@ class StaffView(Protocol):
 
 
 def staff_only(view: StaffView) -> Any:
-    """Sign-in for visitors; 403 for signed-in users without a staff role or
-    without the permission a service asks for."""
+    """Sign-in for visitors; 403 for signed-in users who are not active staff
+    members, or who lack the permission a service asks for."""
 
     @wraps(view)
     def wrapper(request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponse:
         if not request.user.is_authenticated:
             return redirect_to_login(request.get_full_path(), LOGIN_URL)
-        actor = staff_actor(request.user)
+        actor = StaffService(clock()).actor_for(request.user)
         if actor is None:
-            raise DjangoPermissionDenied("no staff role")
+            raise DjangoPermissionDenied("not an active staff member")
         try:
             return view(request, actor, *args, **kwargs)
         except PermissionDenied as error:

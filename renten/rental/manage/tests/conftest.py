@@ -1,30 +1,29 @@
 from typing import Any
 
 import pytest
-from django.contrib.auth.models import Group
 
 from accounts.models import User
 from renten.rental.bookings.tests.conftest import World, build_world
+from renten.rental.staff.domain import Role
+from renten.rental.staff.services import StaffService
+from renten.shared.clock import SystemClock
 
 PASSWORD = "correct horse battery"
 
 
-def make_user(
-    email: str, *roles: str, staff: bool = True, superuser: bool = False
-) -> Any:
+def make_user(email: str, role: str | None = None, *, active: bool = True) -> Any:
+    """A user account, with a staff membership in ``role`` if given."""
     # The legacy manager has no create_user; build the row directly.
     user = User(
         email=email,
         username=email.split("@")[0],
         phone="01700000000",
-        is_staff=staff,
-        is_superuser=superuser,
+        is_active=active,
     )
     user.set_password(PASSWORD)
     user.save()
-    for role in roles:
-        group, _ = Group.objects.get_or_create(name=role)
-        user.groups.add(group)
+    if role is not None:
+        StaffService(SystemClock()).grant_from_console(email=email, role=Role(role))
     return user
 
 
