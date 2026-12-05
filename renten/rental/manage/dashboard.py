@@ -15,7 +15,7 @@ from zoneinfo import ZoneInfo
 from renten.rental.bookings.selectors import BookingQueries, BookingRow
 from renten.rental.customers.services import CustomerService
 from renten.rental.fleet.services import FleetService
-from renten.rental.manage.actors import StaffActor
+from renten.rental.staff.services import StaffActor
 from renten.shared.clock import Clock
 from renten.shared.money import Money
 from renten.shared.periods import DateRange

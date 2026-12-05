@@ -9,6 +9,8 @@ from django.urls import reverse
 from renten.rental.bookings.tests.conftest import World, at
 from renten.rental.manage import views
 from renten.rental.manage.tests.conftest import PASSWORD, make_user
+from renten.rental.staff.domain import MemberStatus
+from renten.rental.staff.models import Membership
 
 DASHBOARD = reverse("manage:dashboard")
 
@@ -19,9 +21,9 @@ def frozen(world: World, monkeypatch: pytest.MonkeyPatch) -> World:
     return world
 
 
-def signed_in(email: str, *roles: str, **kwargs: bool) -> Client:
+def signed_in(email: str, role: str | None = None) -> Client:
     client = Client()
-    client.force_login(make_user(email, *roles, **kwargs))
+    client.force_login(make_user(email, role))
     return client
 
 
@@ -31,15 +33,25 @@ def test_visitors_are_sent_to_the_staff_sign_in(db: None) -> None:
     assert response["Location"] == f"{reverse('manage:login')}?next={DASHBOARD}"
 
 
-@pytest.mark.parametrize(
-    ("roles", "kwargs"),
-    [(("staff",), {"staff": False}), ((), {}), (("editor",), {})],
-    ids=["customer", "staff flag without role", "editor"],
-)
-def test_users_without_a_dashboard_role_get_403(
-    db: None, roles: tuple[str, ...], kwargs: dict[str, bool]
-) -> None:
-    client = signed_in("u@example.com", *roles, **kwargs)
+@pytest.mark.parametrize("role", [None, "editor", "chauffeur"])
+def test_users_without_a_dashboard_role_get_403(db: None, role: str | None) -> None:
+    client = signed_in("u@example.com", role)
+    assert client.get(DASHBOARD).status_code == 403
+
+
+def test_a_suspended_member_loses_access_at_the_next_request(frozen: World) -> None:
+    client = signed_in("s@example.com", "staff")
+    assert client.get(DASHBOARD).status_code == 200
+    Membership.objects.update(status=MemberStatus.SUSPENDED)
+    assert client.get(DASHBOARD).status_code == 403
+
+
+def test_a_django_superuser_without_membership_gets_403(db: None) -> None:
+    user = make_user("root@example.com")
+    user.is_superuser = user.is_staff = True
+    user.save()
+    client = Client()
+    client.force_login(user)
     assert client.get(DASHBOARD).status_code == 403
 
 
@@ -71,7 +83,7 @@ def test_managers_see_booked_value_in_taka(frozen: World) -> None:
 
 
 def test_an_empty_day_says_so(frozen: World) -> None:
-    page = signed_in("o@example.com", superuser=True).get(DASHBOARD).content.decode()
+    page = signed_in("o@example.com", "owner").get(DASHBOARD).content.decode()
     assert "No pickups today." in page
     assert "No returns due today." in page
     assert "Nothing needs attention right now." in page

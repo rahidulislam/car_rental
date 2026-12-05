@@ -1,6 +1,7 @@
 """The dashboard home page's data (T11)."""
 
 from datetime import date, timedelta
+from uuid import uuid4
 
 import pytest
 
@@ -9,7 +10,6 @@ from renten.rental.bookings.models import Booking
 from renten.rental.bookings.tests.conftest import World, at
 from renten.rental.customers.domain import DocumentKind
 from renten.rental.customers.models import Document
-from renten.rental.manage.actors import StaffActor
 from renten.rental.manage.dashboard import (
     DashboardService,
     FleetUse,
@@ -17,14 +17,17 @@ from renten.rental.manage.dashboard import (
     day_window,
     month_window,
 )
+from renten.rental.staff.domain import Role, permissions_for
+from renten.rental.staff.services import StaffActor
 from renten.shared.actors import ActorRef
 from renten.shared.money import Money
 from renten.shared.periods import DateRange
-from renten.shared.permissions import DEFAULT_ROLE_PERMISSIONS
 
 
 def actor(role: str) -> StaffActor:
-    return StaffActor(DEFAULT_ROLE_PERMISSIONS[role], ActorRef.system("test"), (role,))
+    return StaffActor(
+        permissions_for(Role(role)), ActorRef.system("test"), Role(role), uuid4()
+    )
 
 
 def counter(world: World, day: int, hour: int) -> Booking:
