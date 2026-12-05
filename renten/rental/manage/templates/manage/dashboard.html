@@ -1,0 +1,93 @@
+{% extends "manage/base.html" %}
+{% load i18n tz manage_tags %}
+{% block title %}{% translate "Dashboard" %}{% endblock %}
+{% block content %}
+{% timezone business_tz %}
+<header class="page-head">
+  <div>
+    <h1>{% translate "Today" %}</h1>
+    <p>{{ d.today|date:"l, j F Y" }} · {% blocktranslate with time=d.now|time:"H:i" %}updated {{ time }}{% endblocktranslate %}</p>
+  </div>
+  <span class="button button-primary" aria-disabled="true" title="{% translate 'Counter booking screen comes next' %}">{% translate "New booking" %}</span>
+</header>
+
+<section aria-labelledby="stats-title">
+  <h2 id="stats-title" class="visually-hidden">{% translate "Key numbers" %}</h2>
+  <dl class="stats">
+    <div class="stat">
+      <dt>{% translate "Pickups today" %}</dt>
+      <dd><span class="value">{{ d.pickups|length }}</span>
+        <span class="note">{% blocktranslate count left=d.pickups_left %}{{ left }} still to go{% plural %}{{ left }} still to go{% endblocktranslate %}</span></dd>
+    </div>
+    <div class="stat">
+      <dt>{% translate "Returns today" %}</dt>
+      <dd><span class="value">{{ d.returns|length }}</span>
+        <span class="note">{% blocktranslate count left=d.returns_left %}{{ left }} car still out{% plural %}{{ left }} cars still out{% endblocktranslate %}</span></dd>
+    </div>
+    <div class="stat">
+      <dt>{% translate "Fleet booked now" %}</dt>
+      <dd>
+        {% if d.fleet.percent is None %}
+          <span class="value">—</span><span class="note">{% translate "No rentable cars yet" %}</span>
+        {% else %}
+          <span class="value">{{ d.fleet.percent }}%</span>
+          <span class="note">{% blocktranslate with booked=d.fleet.booked active=d.fleet.active %}{{ booked }} of {{ active }} cars{% endblocktranslate %}{% if d.fleet.blocked %} · {% blocktranslate count n=d.fleet.blocked %}{{ n }} in maintenance{% plural %}{{ n }} in maintenance{% endblocktranslate %}{% endif %}</span>
+          <div class="meter" aria-hidden="true"><span style="width: {{ d.fleet.percent }}%"></span></div>
+        {% endif %}
+      </dd>
+    </div>
+    {% if d.booked_this_month is not None %}
+    <div class="stat">
+      <dt>{% translate "Booked this month" %}</dt>
+      <dd><span class="value">{{ d.booked_this_month|taka }}</span>
+        <span class="note">{% translate "Booking value by pickup date, without deposits. Not cash collected." %}</span></dd>
+    </div>
+    {% endif %}
+  </dl>
+</section>
+
+<section class="panel" aria-labelledby="todo-title">
+  <div class="panel-head"><h2 id="todo-title">{% translate "To do" %}</h2></div>
+  {% if d.todo %}
+  <ul class="todo">
+    {% for item in d.todo %}
+    <li class="{% if item.urgent %}urgent{% endif %}">
+      <div class="title"><span class="dot" aria-hidden="true"></span>
+        {% if item.kind == "overdue_return" %}{% blocktranslate count n=item.count %}{{ n }} car is overdue for return{% plural %}{{ n }} cars are overdue for return{% endblocktranslate %}
+        {% elif item.kind == "late_pickup" %}{% blocktranslate count n=item.count %}{{ n }} pickup time has passed{% plural %}{{ n }} pickup times have passed{% endblocktranslate %}
+        {% elif item.kind == "kyc_review" %}{% blocktranslate count n=item.count %}{{ n }} customer document to review{% plural %}{{ n }} customer documents to review{% endblocktranslate %}
+        {% elif item.kind == "open_hold" %}{% blocktranslate count n=item.count %}{{ n }} online hold waiting for payment{% plural %}{{ n }} online holds waiting for payment{% endblocktranslate %}
+        {% endif %}
+      </div>
+      {% if item.urgent %}<p class="detail">{% if item.kind == "overdue_return" %}{% translate "Call the customer and agree a return time." %}{% else %}{% translate "Call the customer, or record the pickup when they arrive." %}{% endif %}</p>{% endif %}
+      {% if item.bookings %}
+      <ul class="refs">
+        {% for row in item.bookings|slice:":5" %}
+        <li>{{ row.ref }} · {{ row.customer_name }} · <a href="tel:{{ row.customer_phone }}">{{ row.customer_phone }}</a> · {% if item.kind == "overdue_return" %}{% translate "due" %} {{ row.period.end|date:"j M, H:i" }}{% else %}{% translate "pickup" %} {{ row.period.start|date:"j M, H:i" }}{% endif %}</li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="all-clear">{% translate "Nothing needs attention right now." %}</p>
+  {% endif %}
+</section>
+
+<div class="grid-2">
+
+  <section class="panel" aria-labelledby="pickups-title">
+    <div class="panel-head"><h2 id="pickups-title">{% translate "Pickups today" %}</h2><span class="count">{{ d.pickups|length }}</span></div>
+    {% translate "No pickups today." as empty %}
+    {% include "manage/partials/booking_rows.html" with rows=d.pickups show="start" empty=empty %}
+  </section>
+
+  <section class="panel" aria-labelledby="returns-title">
+    <div class="panel-head"><h2 id="returns-title">{% translate "Returns today" %}</h2><span class="count">{{ d.returns|length }}</span></div>
+    {% translate "No returns due today." as empty %}
+    {% include "manage/partials/booking_rows.html" with rows=d.returns show="end" empty=empty %}
+  </section>
+</div>
+{% endtimezone %}
+{% endblock %}

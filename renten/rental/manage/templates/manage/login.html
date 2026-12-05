@@ -1,0 +1,25 @@
+{% extends "manage/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Sign in" %}{% endblock %}
+{% block body %}
+<main class="auth">
+  <form class="auth-card" method="post" novalidate>
+    {% csrf_token %}
+    <div class="brand">Renten<span>.</span></div>
+    <h1>{% translate "Staff sign in" %}</h1>
+    {% if form.errors %}
+      <p class="alert" role="alert">{% translate "That email and password do not match a staff account. Check them and try again." %}</p>
+    {% endif %}
+    <div class="field">
+      <label for="{{ form.username.id_for_label }}">{% translate "Email" %}</label>
+      <input type="email" name="{{ form.username.html_name }}" id="{{ form.username.id_for_label }}" value="{{ form.username.value|default:'' }}" autocomplete="username" required autofocus>
+    </div>
+    <div class="field">
+      <label for="{{ form.password.id_for_label }}">{% translate "Password" %}</label>
+      <input type="password" name="{{ form.password.html_name }}" id="{{ form.password.id_for_label }}" autocomplete="current-password" required>
+    </div>
+    <input type="hidden" name="next" value="{{ next }}">
+    <button type="submit" class="button button-primary">{% translate "Sign in" %}</button>
+  </form>
+</main>
+{% endblock %}

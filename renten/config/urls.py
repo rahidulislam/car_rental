@@ -7,6 +7,7 @@ from django.urls import URLPattern, URLResolver, include, path
 
 urlpatterns: list[URLPattern | URLResolver] = [
     path("admin/", admin.site.urls),
+    path("manage/", include("renten.rental.manage.urls")),
     path("", include("home.urls")),
     path("accounts/", include("accounts.urls")),
     path("reservation/", include("booking.urls")),

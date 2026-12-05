@@ -1,0 +1,48 @@
+{% load static i18n %}<!doctype html>
+{% get_current_language as LANGUAGE_CODE %}
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>{% block title %}{% translate "Dashboard" %}{% endblock %} · Renten</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="{% static 'manage/manage.css' %}">
+</head>
+<body>
+{% block body %}
+<a class="skip-link" href="#main">{% translate "Skip to content" %}</a>
+<div class="shell">
+  <aside class="sidebar">
+    <a class="brand" href="{% url 'manage:dashboard' %}">Renten<span>.</span></a>
+    <nav aria-label="{% translate 'Dashboard sections' %}">
+      <ul class="nav">
+        {% for section in sections %}
+          <li>
+            {% if section.url_name %}
+              <a href="{% url section.url_name %}"{% if section.key == active_section %} aria-current="page"{% endif %}>{{ section.label }}</a>
+            {% else %}
+              <span class="soon">{{ section.label }} <small>{% translate "Soon" %}</small></span>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    </nav>
+    <div class="sidebar-foot">
+      <strong>{{ actor.ref.label }}</strong>
+      <span>{{ actor.roles|join:", "|capfirst }}</span>
+      <form method="post" action="{% url 'manage:logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="link-button">{% translate "Sign out" %}</button>
+      </form>
+    </div>
+  </aside>
+  <main id="main" class="main">
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% endblock %}
+</body>
+</html>

@@ -1,0 +1,19 @@
+{% load i18n tz manage_tags %}{% timezone business_tz %}
+{% if rows %}
+<ul class="rows">
+  {% for row in rows %}
+  <li class="row">
+    {% if show == "end" %}<time datetime="{{ row.period.end|date:'c' }}">{{ row.period.end|time:"H:i" }}</time>{% else %}<time datetime="{{ row.period.start|date:'c' }}">{{ row.period.start|time:"H:i" }}</time>{% endif %}
+    <div>
+      <div class="who">{{ row.customer_name }}</div>
+      <div class="what">{{ row.category_name }} · {{ row.registration_no }}</div>
+      <div class="what"><a href="tel:{{ row.customer_phone }}">{{ row.customer_phone }}</a> · <span class="nowrap">{{ row.ref }}</span></div>
+    </div>
+    <span class="badge badge-{{ row.status|lower }}">{{ row.status|status_label }}</span>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="empty">{{ empty }}</p>
+{% endif %}
+{% endtimezone %}
