@@ -6,6 +6,7 @@ from functools import wraps
 from typing import Any, Protocol
 from uuid import UUID
 
+from django.contrib import messages
 from django.contrib.auth import views as auth_views
 from django.contrib.auth.views import redirect_to_login
 from django.core.exceptions import PermissionDenied as DjangoPermissionDenied
@@ -14,7 +15,11 @@ from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
-from django.views.decorators.http import require_GET, require_http_methods
+from django.views.decorators.http import (
+    require_GET,
+    require_http_methods,
+    require_POST,
+)
 
 from renten.rental.bookings.selectors import BookingQueries
 from renten.rental.bookings.services import NoVehicleAvailable, PickupInThePast
@@ -29,11 +34,23 @@ from renten.rental.manage.counter import (
 from renten.rental.manage.dashboard import BUSINESS_TZ, DashboardService
 from renten.rental.manage.forms import CounterBookingForm, TripForm
 from renten.rental.manage.navigation import sections_for
+from renten.rental.payments.domain import GatewayError, PaymentStatus
+from renten.rental.payments.services import (
+    NoGatewayConfigured,
+    NotPayable,
+    PaymentService,
+)
+from renten.rental.payments.views import return_urls
 from renten.rental.pricing.domain.terms import QuoteRequest
 from renten.rental.staff.services import StaffActor, StaffService
 from renten.shared.clock import Clock, SystemClock
 from renten.shared.errors import DomainError, NotFound
-from renten.shared.permissions import BOOKINGS_CREATE, PermissionDenied, authorize
+from renten.shared.permissions import (
+    BOOKINGS_CREATE,
+    PAYMENTS_COLLECT,
+    PermissionDenied,
+    authorize,
+)
 
 LOGIN_URL = "manage:login"  # a URL name; resolve_url() turns it into a path
 
@@ -69,6 +86,11 @@ def staff_only(view: StaffView) -> Any:
 def clock() -> Clock:
     """The time source for views; tests patch this."""
     return SystemClock()
+
+
+def payment_service() -> PaymentService:
+    """The payments service for views; tests patch this to use a fake gateway."""
+    return PaymentService(clock())
 
 
 def page(
@@ -165,7 +187,12 @@ def new_booking_car(
     if not trip.is_valid():
         return redirect(f"{reverse('manage:new_booking')}?{request.GET.urlencode()}")
     category = counter.category(category_id)
-    form = CounterBookingForm(request.POST or None, extras=counter.extras())
+    payments = payment_service()
+    form = CounterBookingForm(
+        request.POST or None,
+        extras=counter.extras(),
+        online=payments.gateway_ready() and PAYMENTS_COLLECT in actor.permissions,
+    )
     request_for = QuoteRequest(category_id, trip.period, trip.service_kind)
     if form.is_valid():
         request_for = QuoteRequest(
@@ -181,10 +208,13 @@ def new_booking_car(
                 CounterCustomer(
                     phone=form.cleaned_data["phone"], name=form.cleaned_data["name"]
                 ),
+                pay_online=form.pay_online,
             )
         except DomainError as error:
             form.add_error(None, _booking_error(error))
         else:
+            if form.pay_online:
+                _start_payment(request, actor, payments, booking_id)
             return redirect("manage:booking", booking_id=booking_id)
     try:
         quote = counter.quote(actor, request_for)
@@ -210,4 +240,61 @@ def new_booking_car(
 @staff_only
 def booking(request: HttpRequest, actor: StaffActor, booking_id: UUID) -> HttpResponse:
     detail = BookingQueries(clock()).detail(actor, booking_id)
-    return page(request, actor, "manage/booking.html", "bookings", {"b": detail})
+    payments = payment_service()
+    rows = payments.for_booking(actor, booking_id)
+    pending = next((p for p in rows if p.status is PaymentStatus.PENDING), None)
+    hold_running = (
+        detail.hold_expires_at is not None and detail.hold_expires_at > clock().now()
+    )
+    return page(
+        request,
+        actor,
+        "manage/booking.html",
+        "bookings",
+        {
+            "b": detail,
+            "payments": rows,
+            "pending_payment": pending,
+            "can_send_link": (
+                detail.booking.status == "HELD"
+                and hold_running
+                and pending is None
+                and PAYMENTS_COLLECT in actor.permissions
+                and payments.gateway_ready()
+            ),
+        },
+    )
+
+
+@require_POST
+@staff_only
+def payment_link(
+    request: HttpRequest, actor: StaffActor, booking_id: UUID
+) -> HttpResponse:
+    _start_payment(request, actor, payment_service(), booking_id)
+    return redirect("manage:booking", booking_id=booking_id)
+
+
+def _start_payment(
+    request: HttpRequest,
+    actor: StaffActor,
+    payments: PaymentService,
+    booking_id: UUID,
+) -> None:
+    """Create the EPS link and report the outcome as a page message; a
+    gateway problem never undoes the hold."""
+    try:
+        payments.start_checkout(
+            actor, booking_id, lambda payment_id: return_urls(request, payment_id)
+        )
+    except NotPayable:
+        messages.error(request, _("The hold has run out. Book the car again."))
+    except NoGatewayConfigured:
+        messages.error(request, _("Online payment is not set up for this company."))
+    except GatewayError:
+        messages.error(
+            request,
+            _("The payment service did not answer. Try the payment link again."),
+        )
+    else:
+        messages.success(request, _("Payment link ready. Send it to the customer now."))

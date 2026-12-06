@@ -10,6 +10,10 @@
   <a class="btn" href="{% url 'manage:dashboard' %}">{% translate "Back to dashboard" %}</a>
 </header>
 
+{% for message in messages %}
+  <div class="rounded-xl px-4 py-3 text-sm {% if message.level_tag == 'error' %}bg-danger-soft text-danger{% else %}bg-ok-soft text-ok{% endif %}" role="{% if message.level_tag == 'error' %}alert{% else %}status{% endif %}">{{ message }}</div>
+{% endfor %}
+
 <div class="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
   <section class="panel" aria-labelledby="trip-title">
     <div class="panel-head"><h2 id="trip-title" class="panel-title">{% translate "Trip" %}</h2></div>
@@ -19,11 +23,60 @@
       <div><dt class="text-[13px] font-semibold text-muted">{% translate "Pickup" %}</dt><dd>{{ b.booking.period.start|date:"D j M Y, H:i" }}</dd></div>
       <div><dt class="text-[13px] font-semibold text-muted">{% translate "Return" %}</dt><dd>{{ b.booking.period.end|date:"D j M Y, H:i" }}</dd></div>
       <div><dt class="text-[13px] font-semibold text-muted">{% translate "Booked" %}</dt><dd>{{ b.created_at|date:"j M Y, H:i" }} · {{ b.channel|lower|capfirst }}</dd></div>
+      {% if b.booking.status == "HELD" and b.hold_expires_at %}<div><dt class="text-[13px] font-semibold text-muted">{% translate "Hold ends" %}</dt><dd>{{ b.hold_expires_at|date:"H:i" }}</dd></div>{% endif %}
     </dl>
   </section>
   <aside class="panel" aria-labelledby="price-title">
     <div class="panel-head"><h2 id="price-title" class="panel-title">{% translate "Price" %}</h2></div>
     {% include "manage/partials/price_lines.html" with lines=b.lines revenue=b.revenue deposit=b.deposit payable=b.payable %}
   </aside>
+
+  <section class="panel lg:col-start-1" aria-labelledby="payments-title">
+    <div class="panel-head"><h2 id="payments-title" class="panel-title">{% translate "Online payment" %}</h2></div>
+    <div class="flex flex-col gap-4 p-6">
+      {% if pending_payment %}
+        <div class="flex flex-col gap-2">
+          <label class="text-sm font-semibold" for="pay-link">{% translate "Payment link for the customer" %}</label>
+          <div class="flex gap-2">
+            <input id="pay-link" class="field-input w-full" type="url" readonly value="{{ pending_payment.redirect_url }}">
+            <button type="button" class="btn" data-copy="pay-link">{% translate "Copy" %}</button>
+          </div>
+          <p class="text-[13px] text-muted">{% blocktranslate with time=b.hold_expires_at|date:"H:i" %}Send it by SMS or WhatsApp. The booking confirms by itself when EPS confirms the payment; the car is held until {{ time }}.{% endblocktranslate %}</p>
+        </div>
+      {% elif can_send_link %}
+        <form method="post" action="{% url 'manage:payment_link' b.booking.public_id %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-primary">{% translate "Create payment link" %}</button>
+        </form>
+      {% elif not payments %}
+        <p class="text-sm text-muted">{% translate "No online payment for this booking." %}</p>
+      {% endif %}
+      {% if payments %}
+      <table class="w-full text-sm">
+        <caption class="sr-only">{% translate "Payment attempts" %}</caption>
+        <thead class="text-left text-[13px] text-muted"><tr><th class="py-2 font-semibold">{% translate "Started" %}</th><th class="font-semibold">{% translate "Amount" %}</th><th class="font-semibold">{% translate "Status" %}</th><th class="font-semibold">{% translate "Paid with" %}</th></tr></thead>
+        <tbody>
+        {% for p in payments %}
+          <tr class="border-t border-line">
+            <td class="py-2">{{ p.created_at|date:"j M, H:i" }}</td>
+            <td>{{ p.amount|taka }}</td>
+            <td><span class="badge {{ p.status|payment_badge }}">{{ p.status|payment_label }}</span>{% if p.refund_reason %}<br><span class="text-[13px] text-danger">{{ p.refund_reason|refund_reason }}</span>{% endif %}</td>
+            <td>{{ p.method|default:"—" }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% endif %}
+    </div>
+  </section>
 </div>
+<script>
+  document.querySelectorAll("[data-copy]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      const field = document.getElementById(button.dataset.copy);
+      await navigator.clipboard.writeText(field.value);
+      button.textContent = "{{ _('Copied')|escapejs }}";
+    });
+  });
+</script>
 {% endblock %}

@@ -71,6 +71,10 @@ def extra_field_name(extra_id: UUID) -> str:
     return f"extra_{extra_id.hex}"
 
 
+CASH = "cash"
+ONLINE = "online"
+
+
 class CounterBookingForm(StyledForm):
     phone = forms.CharField(
         label=_("Customer's mobile number"),
@@ -84,14 +88,42 @@ class CounterBookingForm(StyledForm):
         help_text=_("Needed only for a new customer."),
     )
 
-    def __init__(self, *args: Any, extras: list[ExtraOffer], **kwargs: Any) -> None:
+    payment = forms.ChoiceField(
+        label=_("Payment"),
+        choices=[
+            (CASH, _("Cash at the counter: confirm now")),
+            (ONLINE, _("Online payment link: hold the car for 15 minutes")),
+        ],
+        initial=CASH,
+        widget=forms.RadioSelect,
+    )
+
+    def __init__(
+        self,
+        *args: Any,
+        extras: list[ExtraOffer],
+        online: bool = False,
+        **kwargs: Any,
+    ) -> None:
         super().__init__(*args, **kwargs)
+        if not online:
+            # No gateway set up: cash only, and the choice is not shown.
+            del self.fields["payment"]
         self.extras = extras
         for extra in extras:
             self.fields[extra_field_name(extra.extra_id)] = forms.IntegerField(
                 label=extra.name, min_value=0, max_value=extra.max_qty, initial=0
             )
         self.style()
+
+    def style(self) -> None:
+        for name, field in self.fields.items():
+            if name != "payment":
+                field.widget.attrs.setdefault("class", "field-input w-full")
+
+    @property
+    def pay_online(self) -> bool:
+        return self.cleaned_data.get("payment") == ONLINE
 
     def quantities(self) -> dict[UUID, int]:
         return {

@@ -1,5 +1,6 @@
 """The counter booking screen (FR-06, T7): find a free car for the customer
-at the desk, price it, and book it confirmed for cash at pickup.
+at the desk, price it, and book it: confirmed for cash at pickup, or held
+while the customer pays an online payment link (FR-05).
 
 Composes the fleet, pricing, customers and bookings services; the booking
 rules themselves stay in ``BookingService``.
@@ -103,10 +104,18 @@ class CounterBookingService:
 
     @transaction.atomic
     def book(
-        self, actor: Actor, request: QuoteRequest, customer: CounterCustomer
+        self,
+        actor: Actor,
+        request: QuoteRequest,
+        customer: CounterCustomer,
+        *,
+        pay_online: bool = False,
     ) -> UUID:
         """Find the customer by phone, or register them, then book. One
-        transaction: a failed booking registers nobody."""
+        transaction: a failed booking registers nobody.
+
+        Cash bookings are confirmed at once; ``pay_online`` holds the car
+        instead, until the customer pays the payment link."""
         authorize(actor, BOOKINGS_CREATE)
         try:
             found = self.customers.find_by_phone(actor, customer.phone)
@@ -114,17 +123,16 @@ class CounterBookingService:
             found = self.customers.register_customer(
                 actor, name=customer.name, phone=customer.phone
             )
-        booking = self.bookings.book_at_counter(
-            actor,
-            BookingRequest(
-                found.public_id,
-                request.category_id,
-                request.period,
-                request.service,
-                request.extras,
-            ),
+        booking_request = BookingRequest(
+            found.public_id,
+            request.category_id,
+            request.period,
+            request.service,
+            request.extras,
         )
-        return booking.public_id
+        if pay_online:
+            return self.bookings.hold(actor, booking_request).public_id
+        return self.bookings.book_at_counter(actor, booking_request).public_id
 
     def _try_quote(self, request: QuoteRequest) -> Quote | None:
         try:

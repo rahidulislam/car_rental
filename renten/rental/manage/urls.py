@@ -13,6 +13,11 @@ urlpatterns = [
         name="new_booking_car",
     ),
     path("bookings/<uuid:booking_id>/", views.booking, name="booking"),
+    path(
+        "bookings/<uuid:booking_id>/payment-link/",
+        views.payment_link,
+        name="payment_link",
+    ),
     path("login/", views.LoginView.as_view(), name="login"),
     path("logout/", views.LogoutView.as_view(), name="logout"),
 ]
