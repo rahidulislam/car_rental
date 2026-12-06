@@ -27,11 +27,14 @@ Last updated: 2026-12-06
 | 28 | Online payment through EPS (ADR-013) | FR-05 |
 | 29 | Retire legacy public apps, templates, static, `db.sqlite3` (ADR-014) | — |
 | 30 | New user model in `renten.rental.accounts`; legacy `accounts` deleted (ADR-014) | — |
+| 32 | Email-first user: email required, phone optional | — |
 
 ## In progress
 
-- Email-first user (owner decision): email required, phone optional, sign
-  in with either; migration `accounts.0002_email_login`, in this PR.
+- Customer site (`renten.rental.storefront`, design option A): this PR adds
+  `/bn/` and `/en/` URLs, Bengali translations and trip search at
+  `/<lang>/cars/` (C1); `/` opens it. Next: the Wagtail home page, car page,
+  checkout.
 - EPS follow-up: IPN once EPS confirms its format.
 - `/manage/` dashboard (plan task 5): next are
   customers and KYC review, cars, pricing; "Collected" on the dashboard now
@@ -39,9 +42,8 @@ Last updated: 2026-12-06
 
 ## Not started (Phase 1)
 
-Public booking site,
-pickup/return (FR-07), calendar (FR-11), notifications (FR-12), amendments
-(FR-08), Bangla UI, staging deploy. Order and estimates: [06-plan.md](06-plan.md).
+Pickup/return (FR-07), calendar (FR-11), notifications (FR-12), amendments
+(FR-08), Bangla UI for `/manage/`, staging deploy. Order and estimates: [06-plan.md](06-plan.md).
 
 ## Waiting on the owner
 

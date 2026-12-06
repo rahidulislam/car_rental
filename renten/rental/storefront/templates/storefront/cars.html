@@ -1,0 +1,36 @@
+{% extends "storefront/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Find a car" %}{% endblock %}
+{% block content %}
+<section class="bg-[#0e1116] text-white dark:bg-panel">
+  <div class="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-10 px-4 py-10 sm:px-6 lg:py-14">
+    <div class="min-w-0 flex-[1_1_380px]">
+      <h1 class="font-display text-[clamp(30px,4vw,48px)] leading-tight font-bold">{% translate "Pick your dates, see free cars, book now" %}</h1>
+      <p class="mt-4 max-w-xl text-lg leading-relaxed text-[#c7cdd4]">{% translate "With a driver or self drive. See the full price before you book." %}</p>
+    </div>
+    <div class="min-w-0 flex-[1_1_420px]">
+      {% include "storefront/partials/trip_form.html" %}
+    </div>
+  </div>
+</section>
+
+<section class="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6" aria-labelledby="results-title">
+  {% if results is None %}
+    <h2 id="results-title" class="text-[clamp(24px,2.5vw,32px)] font-bold">{% translate "Our cars" %}</h2>
+    <p class="mt-2 text-muted">{% translate "Enter your pickup and return times to see which cars are free and what the trip costs." %}</p>
+  {% else %}
+    <h2 id="results-title" class="text-[clamp(24px,2.5vw,32px)] font-bold">{% translate "Cars for your trip" %}</h2>
+    <p class="mt-2 text-muted">{{ trip.cleaned_data.pickup|date:"j M, g:i A" }} – {{ trip.cleaned_data.return_at|date:"j M, g:i A" }}</p>
+    {% if results %}
+      <div class="mt-6 grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-5">
+        {% for result in results %}{% include "storefront/partials/car_card.html" %}{% endfor %}
+      </div>
+      {% if not company.phone %}
+        <p class="mt-6 text-sm text-muted">{% translate "Online booking is coming soon." %}</p>
+      {% endif %}
+    {% else %}
+      <p class="mt-6 rounded-xl border border-line bg-panel p-6 text-muted">{% translate "No cars are listed yet." %}</p>
+    {% endif %}
+  {% endif %}
+</section>
+{% endblock %}

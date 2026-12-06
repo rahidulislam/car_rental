@@ -1,0 +1,30 @@
+{% load i18n storefront_tags %}
+<article class="flex flex-col overflow-hidden rounded-xl border border-line bg-panel">
+  <div class="flex h-36 items-center justify-center bg-panel-soft" aria-hidden="true">
+    <svg width="150" height="60" viewBox="0 0 150 60" fill="none" stroke="currentColor" stroke-width="2" class="text-muted"><path d="M10 42h130M18 42l6-14c2-5 6-8 12-8h52c6 0 10 2 14 6l12 10 16 2c4 1 6 3 6 6v4H10z"/><circle cx="40" cy="44" r="8"/><circle cx="112" cy="44" r="8"/></svg>
+  </div>
+  <div class="flex flex-1 flex-col gap-2.5 p-4">
+    <div class="flex items-start justify-between gap-2">
+      <h3 class="text-[17px] font-semibold">{{ result.category.name }}</h3>
+      {% if result.bookable %}
+        <span class="badge bg-ok-soft text-ok">{% blocktranslate count free=result.free %}{{ free }} free{% plural %}{{ free }} free{% endblocktranslate %}</span>
+      {% else %}
+        <span class="badge bg-panel-soft text-muted">{% translate "Not available" %}</span>
+      {% endif %}
+    </div>
+    <p class="text-sm text-muted">{{ result.category.kind|label }} · {{ result.category.transmission|label }} · {% blocktranslate count seats=result.category.seats %}{{ seats }} seat{% plural %}{{ seats }} seats{% endblocktranslate %} · {{ result.category.fuel|label }}</p>
+    <div class="mt-auto flex flex-wrap items-end justify-between gap-3 pt-2">
+      {% if result.quote %}
+        <div>
+          <p class="font-display text-xl font-bold tabular-nums">{{ result.quote.revenue|taka }}</p>
+          <p class="text-[13px] text-muted">{% blocktranslate with deposit=result.quote.deposit|taka count days=result.quote.rental_days %}{{ days }} day · refundable deposit {{ deposit }}{% plural %}{{ days }} days · refundable deposit {{ deposit }}{% endblocktranslate %}</p>
+        </div>
+      {% else %}
+        <p class="text-[13px] text-muted">{% translate "No price for these times" %}</p>
+      {% endif %}
+      {% if result.bookable and company.phone %}
+        <a href="{{ company.phone_link }}" class="btn">{% translate "Call to book" %}</a>
+      {% endif %}
+    </div>
+  </div>
+</article>

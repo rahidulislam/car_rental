@@ -1,0 +1,9 @@
+from django.urls import path
+
+from renten.rental.storefront import views
+
+app_name = "storefront"
+
+urlpatterns = [
+    path("cars/", views.cars, name="cars"),
+]

@@ -7,11 +7,15 @@ from django.urls import reverse
 pytestmark = pytest.mark.django_db
 
 
-def test_site_root_redirects_to_the_staff_dashboard(client: Client) -> None:
+def test_site_root_opens_the_customer_site(client: Client) -> None:
     response = client.get("/")
 
     assert response.status_code == 302
-    assert response["Location"] == reverse("manage:dashboard")
+    assert response["Location"] == "/bn/cars/"
+
+
+def test_the_staff_dashboard_keeps_its_unprefixed_url() -> None:
+    assert reverse("manage:dashboard") == "/manage/"
 
 
 @pytest.mark.parametrize(
