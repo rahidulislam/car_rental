@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-05
+Last updated: 2026-12-06
 
 **Phase:** 1, Core rental (single tenant). About half done on `dev`.
 **Health:** CI green on `dev` (7093c07, 2026-12-01).
@@ -22,13 +22,14 @@ Last updated: 2026-12-05
 | 23 | Team adoption: tracking docs, PR template | — |
 | 24 | `/manage/` staff sign-in, shell and dashboard home; Tailwind v4 build | T11 |
 | 25 | Staff membership: a role per company | SR |
+| 26 | `/manage/` counter booking and booking page | FR-06 |
 
 ## In progress
 
-- `/manage/` dashboard (plan task 5): counter booking (FR-06) in this PR: search
-  free cars by trip, price with extras, find or register the customer by
-  phone, confirm, and a booking page. Next: booking list, customers and KYC
-  review, cars, pricing.
+- `/manage/` dashboard (plan task 5): booking list (T7) in this PR: search by
+  reference, name, phone or registration; filter by status, car type,
+  location and trip dates; paged. Next: customers and KYC review, cars,
+  pricing.
 
 ## Not started (Phase 1)
 

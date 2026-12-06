@@ -12,7 +12,7 @@ arrive early. One branch per task group, PR into `dev`.
 | 4a | Tailwind build (standalone CLI) and move `/manage/` onto it | NFR | 0.5 day | — | Done (PR 24) |
 | 4b | Accounts context: staff membership and role per company, replacing the groups stopgap | SR | 1 day | — | Done (PR 25) |
 | 4 | Payments: gateway interface, SSLCommerz, bKash, webhooks, reconciliation | FR-05 | 8 days | Merchant sandbox accounts | Not started |
-| 5 | `/manage/` dashboard: fleet, pricing, counter booking, KYC check | FR-01, FR-03, FR-06, FR-09 | 8 days | — | In progress: shell, home page, Tailwind (PR 24); counter booking in review |
+| 5 | `/manage/` dashboard: fleet, pricing, counter booking, KYC check | FR-01, FR-03, FR-06, FR-09 | 8 days | — | In progress: shell, home page, Tailwind (PR 24); counter booking (PR 26); booking list in review |
 | 6 | Public booking site: search, car page, checkout, customer account | FR-02, FR-05 | 7 days | 3, 4 | Not started |
 | 7 | Pickup and return check with final bill | FR-07 | 4 days | 5 | Not started |
 | 8 | Calendar view of busy cars | FR-11 | 2 days | 5 | Not started |

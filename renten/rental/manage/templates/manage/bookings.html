@@ -1,0 +1,74 @@
+{% extends "manage/base.html" %}
+{% load i18n tz manage_tags %}
+{% block title %}{% translate "Bookings" %}{% endblock %}
+{% block content %}
+{% timezone business_tz %}
+<header class="flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <h1 class="text-[28px] font-semibold">{% translate "Bookings" %}</h1>
+    <p class="mt-1 text-muted">{% translate "Find a booking by reference, customer, phone or car." %}</p>
+  </div>
+  {% if can_create %}<a class="btn btn-primary" href="{% url 'manage:new_booking' %}">{% translate "New booking" %}</a>{% endif %}
+</header>
+
+<form method="get" class="panel grid grid-cols-2 gap-3 p-4 sm:gap-4 sm:p-6 lg:grid-cols-[minmax(0,2fr)_repeat(2,minmax(0,1fr))] {% if form.show_location %}xl:grid-cols-[minmax(0,2fr)_repeat(5,minmax(0,1fr))]{% else %}xl:grid-cols-[minmax(0,2fr)_repeat(4,minmax(0,1fr))]{% endif %}" role="search" aria-label="{% translate 'Filter bookings' %}" novalidate>
+  <div class="col-span-2 lg:col-span-1">{% include "manage/partials/field.html" with field=form.q %}</div>
+  {% include "manage/partials/field.html" with field=form.status %}
+  {% include "manage/partials/field.html" with field=form.car_type %}
+  {% if form.show_location %}<div class="col-span-2 sm:col-span-1">{% include "manage/partials/field.html" with field=form.location %}</div>{% endif %}
+  {% include "manage/partials/field.html" with field=form.trip_from %}
+  {% include "manage/partials/field.html" with field=form.trip_to %}
+  <div class="col-span-2 flex items-end gap-3 lg:col-span-full">
+    <button type="submit" class="btn btn-primary">{% translate "Search" %}</button>
+    {% if filtered or form.errors %}<a class="btn" href="{% url 'manage:bookings' %}">{% translate "Clear filters" %}</a>{% endif %}
+  </div>
+</form>
+
+<section class="panel" aria-labelledby="results-title">
+  <div class="panel-head">
+    <h2 id="results-title" class="panel-title">{% if filtered %}{% translate "Matching bookings" %}{% else %}{% translate "All bookings" %}{% endif %}</h2>
+    {% if found %}<span class="text-[13px] text-muted" aria-live="polite">{% blocktranslate count n=found.total %}{{ n }} booking{% plural %}{{ n }} bookings{% endblocktranslate %}</span>{% endif %}
+  </div>
+  {% if found is None %}
+    <p class="p-6 text-center text-muted">{% translate "Fix the filters above to see bookings." %}</p>
+  {% elif found.rows %}
+  <table class="w-full text-left">
+    <caption class="sr-only">{% translate "Bookings, latest pickup first" %}</caption>
+    <thead class="sr-only md:not-sr-only">
+      <tr class="border-b border-line text-[13px] text-muted">
+        <th scope="col" class="px-6 py-3 font-semibold">{% translate "Reference" %}</th>
+        <th scope="col" class="px-3 py-3 font-semibold">{% translate "Customer" %}</th>
+        <th scope="col" class="px-3 py-3 font-semibold">{% translate "Car" %}</th>
+        <th scope="col" class="px-3 py-3 font-semibold">{% translate "Pickup" %}</th>
+        <th scope="col" class="px-3 py-3 font-semibold">{% translate "Return" %}</th>
+        <th scope="col" class="px-6 py-3 font-semibold">{% translate "Status" %}</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-line">
+      {% for row in found.rows %}
+      <tr class="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 px-4 py-4 md:table-row md:p-0">
+        <td class="order-1 md:px-6 md:py-3"><a class="font-display font-semibold whitespace-nowrap text-accent-ink underline" href="{% url 'manage:booking' row.public_id %}">{{ row.ref }}</a></td>
+        <td class="order-3 col-span-2 md:px-3 md:py-3"><span class="block font-semibold">{{ row.customer_name }}</span><a class="text-[13px] text-ink-soft underline" href="tel:{{ row.customer_phone }}">{{ row.customer_phone }}</a></td>
+        <td class="order-4 col-span-2 text-[13px] md:px-3 md:py-3 md:text-base"><span class="md:block">{{ row.category_name }}</span><span class="text-muted md:block md:text-[13px]"><span class="md:hidden"> · </span>{{ row.registration_no }}</span></td>
+        <td class="order-5 col-span-2 text-[13px] md:px-3 md:py-3 md:text-sm md:whitespace-nowrap"><span class="text-muted md:sr-only">{% translate "Pickup" %} </span><time datetime="{{ row.period.start|date:'c' }}" class="tabular-nums">{{ row.period.start|date:"j M Y, H:i" }}</time></td>
+        <td class="order-6 col-span-2 text-[13px] md:px-3 md:py-3 md:text-sm md:whitespace-nowrap"><span class="text-muted md:sr-only">{% translate "Return" %} </span><time datetime="{{ row.period.end|date:'c' }}" class="tabular-nums">{{ row.period.end|date:"j M Y, H:i" }}</time></td>
+        <td class="order-2 justify-self-end md:px-6 md:py-3"><span class="badge {{ row.status|status_badge }}">{{ row.status|status_label }}</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if found.pages > 1 %}
+  <nav class="flex items-center justify-between gap-3 border-t border-line px-6 py-4" aria-label="{% translate 'Pages' %}">
+    {% if found.has_previous %}<a class="btn" href="?{% if filters %}{{ filters }}&amp;{% endif %}page={{ found.number|add:'-1' }}" rel="prev">{% translate "Previous" %}</a>{% else %}<span></span>{% endif %}
+    <span class="text-[13px] text-muted">{% blocktranslate with number=found.number pages=found.pages %}Page {{ number }} of {{ pages }}{% endblocktranslate %}</span>
+    {% if found.has_next %}<a class="btn" href="?{% if filters %}{{ filters }}&amp;{% endif %}page={{ found.number|add:'1' }}" rel="next">{% translate "Next" %}</a>{% else %}<span></span>{% endif %}
+  </nav>
+  {% endif %}
+  {% elif filtered %}
+    <p class="p-6 text-center text-muted">{% translate "No bookings match these filters." %} <a class="text-ink-soft underline" href="{% url 'manage:bookings' %}">{% translate "Clear filters" %}</a></p>
+  {% else %}
+    <p class="p-6 text-center text-muted">{% translate "No bookings yet." %}{% if can_create %} <a class="text-ink-soft underline" href="{% url 'manage:new_booking' %}">{% translate "Make the first one at the counter." %}</a>{% endif %}</p>
+  {% endif %}
+</section>
+{% endtimezone %}
+{% endblock %}
