@@ -24,6 +24,7 @@ S = BookingStatus
 ALLOWED = {
     (S.HELD, S.CONFIRMED),
     (S.HELD, S.EXPIRED),
+    (S.EXPIRED, S.CONFIRMED),  # late payment, vehicle still free
     (S.CONFIRMED, S.CANCELLED),
     (S.CONFIRMED, S.PICKED_UP),
     (S.PICKED_UP, S.RETURNED),

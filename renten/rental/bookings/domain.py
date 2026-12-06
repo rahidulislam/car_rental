@@ -46,7 +46,9 @@ _TRANSITIONS: dict[BookingStatus, frozenset[BookingStatus]] = {
     ),
     BookingStatus.PICKED_UP: frozenset({BookingStatus.RETURNED}),
     BookingStatus.RETURNED: frozenset({BookingStatus.CLOSED}),
-    BookingStatus.EXPIRED: frozenset(),
+    # A verified payment that arrives after the hold lapsed confirms the
+    # booking if the vehicle is still free (owner decision, 2026-12-06).
+    BookingStatus.EXPIRED: frozenset({BookingStatus.CONFIRMED}),
     BookingStatus.CANCELLED: frozenset(),
     BookingStatus.CLOSED: frozenset(),
 }
