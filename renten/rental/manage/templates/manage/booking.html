@@ -7,7 +7,7 @@
     <p class="text-sm text-muted">{% translate "Booking" %}</p>
     <h1 class="text-[28px] font-semibold">{{ b.booking.ref }} <span class="badge align-middle {{ b.booking.status|status_badge }}">{{ b.booking.status|status_label }}</span></h1>
   </div>
-  <a class="btn" href="{% url 'manage:dashboard' %}">{% translate "Back to dashboard" %}</a>
+  <a class="btn" href="{% url 'manage:bookings' %}">{% translate "All bookings" %}</a>
 </header>
 
 {% for message in messages %}

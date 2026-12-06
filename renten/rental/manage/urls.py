@@ -6,6 +6,7 @@ app_name = "manage"
 
 urlpatterns = [
     path("", views.dashboard, name="dashboard"),
+    path("bookings/", views.bookings, name="bookings"),
     path("bookings/new/", views.new_booking, name="new_booking"),
     path(
         "bookings/new/<uuid:category_id>/",

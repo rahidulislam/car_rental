@@ -2,12 +2,19 @@
 returns, what is overdue, and the booked value of a month."""
 
 from datetime import timedelta
+from typing import Any
+from uuid import uuid4
 
 import pytest
 
+from renten.rental.bookings import selectors
 from renten.rental.bookings.domain import BookingStatus
 from renten.rental.bookings.models import Booking
-from renten.rental.bookings.selectors import BookingQueries, booked_revenue
+from renten.rental.bookings.selectors import (
+    BookingFilter,
+    BookingQueries,
+    booked_revenue,
+)
 from renten.rental.bookings.tests.conftest import DHAKA, World, at, build_world
 from renten.shared.money import Money
 from renten.shared.periods import DateRange
@@ -191,3 +198,97 @@ def test_rows_carry_aware_times(world: World) -> None:
     counter(world, 2, 9)
     row = BookingQueries(world.clock).pickups(STAFF, DEC_2)[0]
     assert row.period.start.astimezone(DHAKA).hour == 9
+
+
+# --- the booking list (T7) ---------------------------------------------------
+
+
+def search(world: World, **criteria: Any) -> list[str]:
+    found = BookingQueries(world.clock).search(STAFF, BookingFilter(**criteria))
+    return [row.ref for row in found.rows]
+
+
+def test_search_lists_every_booking_latest_pickup_first(world: World) -> None:
+    first = counter(world, 2, 9)
+    second = counter(world, 5, 9)
+    held = world.bookings.hold(world.owner, world.request(at(8, 9), at(9, 9)))
+    set_status(first, BookingStatus.RETURNED)
+
+    assert search(world) == [held.ref, second.ref, first.ref]
+
+
+def test_search_matches_reference_name_registration_and_phone(world: World) -> None:
+    mine = counter(world, 2, 9)
+    other = world.bookings.book_at_counter(
+        world.owner,
+        world.request(
+            at(3, 9),
+            at(4, 9),
+            world.customers.register_customer(
+                world.owner, name="Rahim Uddin", phone="01811 999888"
+            ),
+        ),
+    )
+
+    assert search(world, text=mine.ref.lower()) == [mine.ref]
+    assert search(world, text="rahim") == [other.ref]
+    assert search(world, text="01811") == [other.ref]
+    assert search(world, text="+880 1811-999") == [other.ref]
+    assert search(world, text="০১৮১১") == [other.ref]  # Bengali digits
+    assert set(search(world, text="dhaka metro")) == {mine.ref, other.ref}
+    assert search(world, text="nobody") == []
+
+
+def test_one_or_two_digits_are_not_a_phone_search(world: World) -> None:
+    counter(world, 2, 9)
+    assert search(world, text="17") == []
+
+
+def test_search_filters_by_status(world: World) -> None:
+    kept = counter(world, 2, 9)
+    gone = counter(world, 3, 9)  # out on the road
+    set_status(gone, BookingStatus.PICKED_UP)
+
+    assert search(world, status=BookingStatus.CONFIRMED) == [kept.ref]
+    assert search(world, status=BookingStatus.PICKED_UP) == [gone.ref]
+
+
+def test_trip_dates_keep_bookings_that_overlap_them(world: World) -> None:
+    before = counter(world, 2, 9)  # 2 Dec 09:00 to 3 Dec 09:00
+    during = counter(world, 4, 9, days=3)  # 4 to 7 Dec
+    after = counter(world, 9, 9)
+
+    assert search(world, trip_from=at(5, 0), trip_to=at(6, 0)) == [during.ref]
+    assert search(world, trip_from=at(3, 9)) == [after.ref, during.ref]
+    assert search(world, trip_to=at(3, 9)) == [before.ref]
+
+
+def test_search_filters_by_car_type_and_location(world: World) -> None:
+    booking = counter(world, 2, 9)
+    location = world.fleet.locations()[0].public_id
+
+    assert search(world, category_id=world.category.public_id) == [booking.ref]
+    assert search(world, category_id=uuid4()) == []
+    assert search(world, location_id=location) == [booking.ref]
+    assert search(world, location_id=uuid4()) == []
+
+
+def test_search_pages_and_clamps_the_page_number(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(selectors, "PAGE_SIZE", 2)
+    refs = [counter(world, day, 9).ref for day in (2, 4, 6)]
+    queries = BookingQueries(world.clock)
+
+    first = queries.search(STAFF, BookingFilter())
+    last = queries.search(STAFF, BookingFilter(), page=99)
+
+    assert (first.total, first.pages, first.has_next) == (3, 2, True)
+    assert [row.ref for row in first.rows] == [refs[2], refs[1]]
+    assert (last.number, last.has_previous, last.has_next) == (2, True, False)
+    assert [row.ref for row in last.rows] == [refs[0]]
+
+
+def test_search_needs_bookings_view(world: World) -> None:
+    with pytest.raises(PermissionDenied):
+        BookingQueries(world.clock).search(actor_with(), BookingFilter())

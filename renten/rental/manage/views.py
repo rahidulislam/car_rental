@@ -25,6 +25,7 @@ from renten.rental.bookings.selectors import BookingQueries
 from renten.rental.bookings.services import NoVehicleAvailable, PickupInThePast
 from renten.rental.customers.domain import InvalidCustomerData
 from renten.rental.customers.services import CustomerBlacklisted
+from renten.rental.fleet.services import FleetService
 from renten.rental.manage.counter import (
     CounterBookingService,
     CounterCustomer,
@@ -32,7 +33,7 @@ from renten.rental.manage.counter import (
     extra_lines,
 )
 from renten.rental.manage.dashboard import BUSINESS_TZ, DashboardService
-from renten.rental.manage.forms import CounterBookingForm, TripForm
+from renten.rental.manage.forms import BookingSearchForm, CounterBookingForm, TripForm
 from renten.rental.manage.navigation import sections_for
 from renten.rental.payments.domain import GatewayError, PaymentStatus
 from renten.rental.payments.services import (
@@ -47,6 +48,7 @@ from renten.shared.clock import Clock, SystemClock
 from renten.shared.errors import DomainError, NotFound
 from renten.shared.permissions import (
     BOOKINGS_CREATE,
+    BOOKINGS_VIEW,
     PAYMENTS_COLLECT,
     PermissionDenied,
     authorize,
@@ -232,6 +234,49 @@ def new_booking_car(
             "form": form,
             "quote": quote,
             "query": request.GET.urlencode(),
+        },
+    )
+
+
+# --- booking list (T7) --------------------------------------------------------
+
+
+def _page_number(raw: str | None) -> int:
+    try:
+        return max(1, int(raw or 1))
+    except ValueError:
+        return 1
+
+
+@require_GET
+@staff_only
+def bookings(request: HttpRequest, actor: StaffActor) -> HttpResponse:
+    authorize(actor, BOOKINGS_VIEW)  # also when the filters do not parse
+    fleet = FleetService(clock())
+    form = BookingSearchForm(
+        request.GET, categories=fleet.categories(), locations=fleet.locations()
+    )
+    criteria = form.criteria if form.is_valid() else None
+    found = (
+        None
+        if criteria is None
+        else BookingQueries(clock()).search(
+            actor, criteria, _page_number(request.GET.get("page"))
+        )
+    )
+    filters = request.GET.copy()
+    filters.pop("page", None)
+    return page(
+        request,
+        actor,
+        "manage/bookings.html",
+        "bookings",
+        {
+            "form": form,
+            "found": found,
+            "filtered": criteria is not None and not criteria.is_empty,
+            "filters": filters.urlencode(),
+            "can_create": actor.can(BOOKINGS_CREATE),
         },
     )
 

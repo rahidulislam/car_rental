@@ -31,7 +31,7 @@ class Section:
 
 SECTIONS = (
     Section("dashboard", _("Dashboard"), BOOKINGS_VIEW, "manage:dashboard"),
-    Section("bookings", _("Bookings"), BOOKINGS_VIEW),
+    Section("bookings", _("Bookings"), BOOKINGS_VIEW, "manage:bookings"),
     Section("new_booking", _("New booking"), BOOKINGS_CREATE, "manage:new_booking"),
     Section("calendar", _("Calendar"), BOOKINGS_VIEW),
     Section("customers", _("Customers"), BOOKINGS_VIEW),

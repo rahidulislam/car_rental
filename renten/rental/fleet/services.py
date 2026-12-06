@@ -55,6 +55,12 @@ class CategoryRow:
 
 
 @dataclass(frozen=True, slots=True)
+class LocationRow:
+    public_id: UUID
+    name: str
+
+
+@dataclass(frozen=True, slots=True)
 class FleetCounts:
     active: int  # rentable (status ACTIVE)
     blocked: int  # active, but under a maintenance or manual block now
@@ -367,6 +373,13 @@ class FleetService:
                 bags=c.bags,
             )
             for c in VehicleCategory.objects.order_by("seats", "name")
+        ]
+
+    def locations(self) -> list[LocationRow]:
+        """Every pickup location by name. Public, like ``categories``."""
+        return [
+            LocationRow(public_id=loc.public_id, name=loc.name)
+            for loc in Location.objects.order_by("name")
         ]
 
     def fleet_counts(self, actor: Actor, at: datetime) -> FleetCounts:
