@@ -25,11 +25,11 @@ Last updated: 2026-12-06
 | 26 | `/manage/` counter booking and booking page | FR-06 |
 | 27 | `/manage/` booking list and search | T7 |
 | 28 | Online payment through EPS (ADR-013) | FR-05 |
+| 29 | Retire legacy public apps, templates, static, `db.sqlite3` (ADR-014) | — |
+| 30 | Phone-based user model in `renten.rental.accounts` (ADR-014) | — |
 
 ## In progress
 
-- Retiring the legacy 2020 apps (ADR-014): public apps removed (PR 29).
-  Next PR: new phone-based user in `renten.rental.accounts`.
 - Customer site (`renten.rental.storefront`, design option A): this PR adds
   `/bn/` and `/en/` URLs, Bengali translations and trip search at
   `/<lang>/cars/` (C1). Then the Wagtail home page (`renten.rental.cms`,

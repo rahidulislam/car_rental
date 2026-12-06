@@ -21,6 +21,7 @@ from django.views.decorators.http import (
     require_POST,
 )
 
+from renten.rental.accounts.services import StaffActor, StaffService
 from renten.rental.bookings.selectors import BookingQueries
 from renten.rental.bookings.services import NoVehicleAvailable, PickupInThePast
 from renten.rental.customers.domain import InvalidCustomerData
@@ -33,7 +34,12 @@ from renten.rental.manage.counter import (
     extra_lines,
 )
 from renten.rental.manage.dashboard import BUSINESS_TZ, DashboardService
-from renten.rental.manage.forms import BookingSearchForm, CounterBookingForm, TripForm
+from renten.rental.manage.forms import (
+    BookingSearchForm,
+    CounterBookingForm,
+    StaffLoginForm,
+    TripForm,
+)
 from renten.rental.manage.navigation import sections_for
 from renten.rental.payments.domain import GatewayError, PaymentStatus
 from renten.rental.payments.services import (
@@ -43,7 +49,6 @@ from renten.rental.payments.services import (
 )
 from renten.rental.payments.views import return_urls
 from renten.rental.pricing.domain.terms import QuoteRequest
-from renten.rental.staff.services import StaffActor, StaffService
 from renten.shared.clock import Clock, SystemClock
 from renten.shared.errors import DomainError, NotFound
 from renten.shared.permissions import (
@@ -124,6 +129,7 @@ def dashboard(request: HttpRequest, actor: StaffActor) -> HttpResponse:
 
 class LoginView(auth_views.LoginView):
     template_name = "manage/login.html"
+    authentication_form = StaffLoginForm
     redirect_authenticated_user = True
     next_page = "manage:dashboard"
 

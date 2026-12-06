@@ -6,11 +6,11 @@ import pytest
 from django.test import Client
 from django.urls import reverse
 
+from renten.rental.accounts.domain import MemberStatus
+from renten.rental.accounts.models import Membership
 from renten.rental.bookings.tests.conftest import World, at
 from renten.rental.manage import views
 from renten.rental.manage.tests.conftest import PASSWORD, make_user
-from renten.rental.staff.domain import MemberStatus
-from renten.rental.staff.models import Membership
 
 DASHBOARD = reverse("manage:dashboard")
 
@@ -108,6 +108,16 @@ def test_staff_can_sign_in_and_out(db: None) -> None:
     response = client.post(reverse("manage:logout"))
     assert response["Location"] == reverse("manage:login")
     assert client.get(DASHBOARD).status_code == 302
+
+
+def test_staff_can_sign_in_with_a_phone_number(db: None) -> None:
+    user = make_user("p@example.com", "staff")
+    local = "0" + user.phone.removeprefix("+880")
+    response = Client().post(
+        reverse("manage:login"), {"username": local, "password": PASSWORD}
+    )
+    assert response.status_code == 302
+    assert response["Location"] == DASHBOARD
 
 
 def test_a_wrong_password_shows_an_error(db: None) -> None:

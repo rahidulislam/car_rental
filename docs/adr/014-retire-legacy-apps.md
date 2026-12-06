@@ -52,6 +52,15 @@ sharing the Tailwind tokens in `assets/css/renten.css` with `/manage/`.
 - Existing development databases keep the old `car_*`, `booking_*` and
   `home_*` tables until they are recreated in the user-model PR; nothing
   reads them.
+- The user-model PR resets migrations: `staff` migrations are replaced by a
+  fresh `accounts` `0001_initial`, so every development database is dropped
+  and recreated once (`migrate`, then `create_user` and `grant_role`, then
+  any seed or gateway commands such as `set_gateway_account eps`).
+- The user model: phone required and unique (E.164), email optional and
+  unique ignoring case, `name`, `preferred_language` (default Bangla). Staff
+  sign in with phone or email. Without the legacy signup page, accounts are
+  made with `manage.py create_user` until a team screen exists in
+  `/manage/`.
 - `db.sqlite3` is no longer tracked but remains in git history. Scrubbing
   history needs a force-push and is a separate owner decision.
 - `main` and `staging` still hold the 2020 app until `dev` is promoted.

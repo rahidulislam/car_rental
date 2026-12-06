@@ -37,8 +37,11 @@ A leak between tenants ends the business. Source: `docs/system-design.md` →
 | Website content | ✓ | ✓ | — | ✓ | — |
 | Payment credentials, domains, billing, staff | ✓ | — | — | — | — |
 
-- Staff roles live in `renten.rental.staff` (`Membership`: user, role,
-  status). Phase 1 roles are fixed (`staff.domain.Role` → permission set in
+- Users and staff roles live in `renten.rental.accounts` (ADR-014). `User`
+  signs in with its unique E.164 phone (`shared.phones.normalise_phone`) or
+  its optional, case-insensitively unique email (`PhoneOrEmailBackend`).
+  `Membership`: user, role, status. Phase 1 roles are fixed
+  (`accounts.domain.Role` → permission set in
   `shared.permissions`); `StaffService.actor_for(user)` builds the `Actor`
   for the interface layer. Django auth only authenticates: superuser and
   `is_staff` grant nothing in `/manage/`. The company always keeps one active
