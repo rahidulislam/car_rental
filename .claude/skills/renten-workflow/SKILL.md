@@ -50,8 +50,7 @@ pytest                        # needs the PostgreSQL container running
 
 Settings: `renten.config.settings.dev` (default for `manage.py`, reads
 `.env`), `test` (pytest), `prod` (wsgi/asgi; every value from the
-environment). The app requires PostgreSQL; the tracked `db.sqlite3` is legacy
-and unused.
+environment). The app requires PostgreSQL; there is no SQLite database.
 
 ## Commits
 

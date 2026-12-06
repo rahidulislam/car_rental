@@ -12,7 +12,7 @@ extend-exclude = ["*/migrations/*"]
 select = ["E", "F", "W", "I", "UP", "B"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["accounts", "blog", "booking", "car", "home", "renten"]
+known-first-party = ["accounts", "renten"]
 
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "renten.config.settings.test"
@@ -30,10 +30,10 @@ plugins = ["mypy_django_plugin.main"]
 module = ["environ", "environ.*"]
 ignore_missing_imports = true
 
-# Strict typing covers new code under renten/. The untyped legacy apps are
-# replaced context by context (ADR-011) rather than retro-typed.
+# Strict typing covers new code under renten/. The untyped legacy accounts
+# app is replaced (ADR-014) rather than retro-typed.
 [[tool.mypy.overrides]]
-module = ["accounts.*", "blog.*", "booking.*", "car.*", "home.*"]
+module = ["accounts.*"]
 ignore_errors = true
 
 [tool.django-stubs]

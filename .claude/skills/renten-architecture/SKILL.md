@@ -31,8 +31,9 @@ renten/
 ```
 
 Always `renten.platform`; a top-level `platform` package shadows the standard
-library. Legacy apps (`accounts`, `car`, `booking`, `home`, `blog`) stay until
-replaced; deleting one needs the owner's yes.
+library. The legacy 2020 apps are retired (ADR-014); only the legacy `accounts` app
+remains, as the user model, until `renten.rental.accounts` replaces it. The
+public booking site is `renten.rental.storefront` (views and templates only).
 
 ## Import rules (checked by import-linter in CI)
 

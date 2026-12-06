@@ -10,7 +10,7 @@ questions" section of [system-design.md](system-design.md).
 | EPS docs are thin; IPN format and key unclear; no refund API | A lost return could leave a payment unsettled; refunds are manual | Medium | Reconciliation job every 10 minutes; `REFUND_DUE` list on the booking page; test against the EPS sandbox before the pilot | Claude |
 | `staging` and `main` never promoted; no hosting chosen | Nothing deployable for the pilot | High | Choose hosting; promote `dev` once the first screens land | Owner, then Claude |
 | Parallel threads touching booking code | Merge conflicts, regressions | Medium | One booking task in flight at a time | Claude |
-| Legacy `db.sqlite3` tracked in git, may hold 2020 user data | Privacy exposure if the repo is shared | Medium | Remove from git with the owner's yes | Owner decides |
+| Legacy `db.sqlite3` untracked (ADR-014) but still in git history | Privacy exposure if the repo is shared | Low | Scrub history only with the owner's yes (needs a force-push) | Owner decides |
 | Stale dependabot PRs 9 and 12 against `main` | Noise, confusion | Low | Close them | Owner |
 | `.idea/` and `.vscode/` tracked | Noise in diffs | Low | Untrack and ignore | Claude, with yes |
 
