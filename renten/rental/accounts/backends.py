@@ -1,4 +1,4 @@
-"""Sign in with a phone number or an email address (ADR-014)."""
+"""Sign in with an email address or a phone number (ADR-014)."""
 
 from __future__ import annotations
 

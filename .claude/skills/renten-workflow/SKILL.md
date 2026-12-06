@@ -30,8 +30,8 @@ cp .env.example .env          # then fill DJANGO_SECRET_KEY
 docker compose up -d db       # PostgreSQL 17 on localhost:5440
 python manage.py migrate
 scripts/build_css.sh          # Tailwind CSS -> static/css/renten.css (git-ignored)
-python manage.py create_user 01711223344 --email you@example.com   # asks for a password
-python manage.py grant_role 01711223344 owner   # open /manage/ (phone or email)
+python manage.py create_user you@example.com --phone 01711223344   # asks for a password; phone optional
+python manage.py grant_role you@example.com owner   # open /manage/ (email or phone)
 ```
 
 While working on templates, `scripts/build_css.sh --watch` rebuilds the CSS on

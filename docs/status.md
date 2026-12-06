@@ -26,13 +26,12 @@ Last updated: 2026-12-06
 | 27 | `/manage/` booking list and search | T7 |
 | 28 | Online payment through EPS (ADR-013) | FR-05 |
 | 29 | Retire legacy public apps, templates, static, `db.sqlite3` (ADR-014) | — |
+| 30 | New user model in `renten.rental.accounts`; legacy `accounts` deleted (ADR-014) | — |
 
 ## In progress
 
-- New phone-based user model (ADR-014), in this PR: `renten.rental.accounts`
-  (the `staff` context renamed) holds `User` and `Membership`; staff sign in
-  with phone or email; legacy `accounts` app deleted; migrations restart, so
-  development databases must be recreated.
+- Email-first user (owner decision): email required, phone optional, sign
+  in with either; migration `accounts.0002_email_login`, in this PR.
 - EPS follow-up: IPN once EPS confirms its format.
 - `/manage/` dashboard (plan task 5): next are
   customers and KYC review, cars, pricing; "Collected" on the dashboard now
