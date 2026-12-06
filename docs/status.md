@@ -24,14 +24,15 @@ Last updated: 2026-12-06
 | 25 | Staff membership: a role per company | SR |
 | 26 | `/manage/` counter booking and booking page | FR-06 |
 | 27 | `/manage/` booking list and search | T7 |
+| 28 | Online payment through EPS (ADR-013) | FR-05 |
 
 ## In progress
 
-- Online payment through EPS (plan task 4, ADR-013) in this PR: payments
-  context, EPS adapter, verified settlement, late-payment rule, reconciliation
-  command, payment link at the counter and on the booking page, customer
-  result page. Still to do: a live run against the EPS sandbox (the cloud CI
-  cannot reach it), then IPN once EPS confirms its format.
+- Retiring the legacy 2020 apps (ADR-014), in this PR: `blog`, `home`,
+  `car`, `booking`, legacy templates and static files, crispy forms and
+  `db.sqlite3` removed; `/` redirects to `/manage/` until the storefront
+  lands. Next PR: new phone-based user in `renten.rental.accounts`.
+- EPS follow-up: IPN once EPS confirms its format.
 - `/manage/` dashboard (plan task 5): next are
   customers and KYC review, cars, pricing; "Collected" on the dashboard now
   that payments exist.

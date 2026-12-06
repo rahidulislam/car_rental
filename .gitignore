@@ -7,7 +7,8 @@ __pycache__/
 media/
 private/
 
-# Local environment and collected static files
+# Local environment, databases and collected static files
+*.sqlite3
 .env
 staticfiles/
 

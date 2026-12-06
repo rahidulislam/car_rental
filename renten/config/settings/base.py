@@ -49,14 +49,8 @@ INSTALLED_APPS = [
     "renten.rental.staff.apps.StaffConfig",
     "renten.rental.payments.apps.PaymentsConfig",
     "renten.rental.manage.apps.ManageConfig",
-    # Legacy apps, replaced context by context (ADR-011).
-    "home",
+    # Legacy 2020 user model; replaced by renten.rental.accounts (ADR-014).
     "accounts",
-    "car",
-    "booking",
-    # Third-party apps
-    "crispy_forms",
-    "crispy_bootstrap4",
 ]
 
 AUTH_USER_MODEL = "accounts.User"
@@ -76,7 +70,7 @@ ROOT_URLCONF = "renten.config.urls"
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [BASE_DIR / "templates"],
+        "DIRS": [],
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
@@ -130,8 +124,6 @@ STORAGES = {
     },
 }
 
-CRISPY_ALLOWED_TEMPLATE_PACKS = "bootstrap4"
-CRISPY_TEMPLATE_PACK = "bootstrap4"
 
 # Keep integer primary keys so existing tables need no migration.
 DEFAULT_AUTO_FIELD = "django.db.models.AutoField"

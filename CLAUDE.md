@@ -8,10 +8,11 @@ site, fleet management and bKash/Nagad/card payments on a monthly
 subscription. Renten is built **in this repo**
 ([ADR-011](docs/adr/011-build-renten-in-existing-repo.md)).
 
-Today the code is the original 2020 single-company Django app (`accounts`,
-`car`, `booking`, `home`, `blog`) on Django 6.1 and PostgreSQL. Project
-configuration lives in `renten/config/`; new code goes under `renten/` beside
-the legacy apps, which are removed only with the owner's yes.
+All code lives under `renten/` on Django 6.1 and PostgreSQL; project
+configuration is in `renten/config/`. The 2020 apps are being retired
+([ADR-014](docs/adr/014-retire-legacy-apps.md)): only the legacy `accounts`
+app is left, as the user model, until the new `renten.rental.accounts` user
+replaces it. Do not add code to it.
 
 Current phase: **Phase 1, Core rental** (single tenant). See
 [docs/roadmap.md](docs/roadmap.md).
@@ -51,8 +52,7 @@ Current phase: **Phase 1, Core rental** (single tenant). See
   settings come from `.env` (copy `.env.example`).
 - Money in integer paisa, timezone-aware half-open periods, UUID public IDs.
 - No business logic in views; authorization and plan limits in services.
-- Never commit secrets or `.env`; never run `migrate` against the tracked
-  `db.sqlite3`.
+- Never commit secrets, `.env` or a database file.
 
 ## Team tracking
 
