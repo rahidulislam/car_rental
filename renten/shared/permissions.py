@@ -23,6 +23,7 @@ PRICING_MANAGE = "pricing.manage"
 CUSTOMERS_REVIEW_KYC = "customers.review_kyc"
 REPORTS_VIEW = "reports.view"
 CONTENT_MANAGE = "content.manage"
+PAYMENTS_COLLECT = "payments.collect"  # start an online payment for a booking
 PAYMENTS_MANAGE_CREDENTIALS = "payments.manage_credentials"
 DOMAINS_MANAGE = "domains.manage"
 BILLING_MANAGE = "billing.manage"
@@ -40,6 +41,7 @@ PERMISSIONS: frozenset[str] = frozenset(
         CUSTOMERS_REVIEW_KYC,
         REPORTS_VIEW,
         CONTENT_MANAGE,
+        PAYMENTS_COLLECT,
         PAYMENTS_MANAGE_CREDENTIALS,
         DOMAINS_MANAGE,
         BILLING_MANAGE,
@@ -48,7 +50,13 @@ PERMISSIONS: frozenset[str] = frozenset(
 )
 
 _STAFF = frozenset(
-    {BOOKINGS_VIEW, BOOKINGS_CREATE, BOOKINGS_HANDOVER, CUSTOMERS_REVIEW_KYC}
+    {
+        BOOKINGS_VIEW,
+        BOOKINGS_CREATE,
+        BOOKINGS_HANDOVER,
+        CUSTOMERS_REVIEW_KYC,
+        PAYMENTS_COLLECT,
+    }
 )
 _MANAGER = _STAFF | {
     BOOKINGS_REFUND,

@@ -13,6 +13,6 @@
     <dt>{% translate "Refundable deposit" %}</dt><dd class="tabular-nums">{{ deposit|taka }}</dd>
   </div>
   <div class="flex justify-between gap-3 py-3 text-base font-semibold">
-    <dt>{% translate "To collect at pickup" %}</dt><dd class="font-display tabular-nums">{{ payable|taka }}</dd>
+    <dt>{% if payable_label %}{{ payable_label }}{% else %}{% translate "To collect at pickup" %}{% endif %}</dt><dd class="font-display tabular-nums">{{ payable|taka }}</dd>
   </div>
 </dl>

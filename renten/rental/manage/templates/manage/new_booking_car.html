@@ -22,6 +22,18 @@
       </div>
       <p class="px-6 pb-5 text-[13px] text-muted">{% translate "An existing customer is found by their number. Check their documents before handing over the car." %}</p>
     </section>
+    {% if form.payment %}
+    <fieldset class="panel">
+      <legend class="sr-only">{% translate "Payment" %}</legend>
+      <div class="panel-head"><h2 class="panel-title" aria-hidden="true">{% translate "Payment" %}</h2></div>
+      <div class="flex flex-col gap-3 p-6">
+        {% for choice in form.payment %}
+          <label class="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-line px-4 has-[:checked]:border-ink has-[:checked]:bg-panel-soft">{{ choice.tag }} <span>{{ choice.choice_label }}</span></label>
+        {% endfor %}
+        {% for error in form.payment.errors %}<p class="text-[13px] font-semibold text-danger" role="alert">{{ error }}</p>{% endfor %}
+      </div>
+    </fieldset>
+    {% endif %}
     {% if form.extra_fields %}
     <section class="panel" aria-labelledby="extras-title">
       <div class="panel-head"><h2 id="extras-title" class="panel-title">{% translate "Extras" %}</h2></div>

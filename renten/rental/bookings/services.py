@@ -11,6 +11,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import datetime
+from enum import StrEnum
 from typing import Any
 from uuid import UUID, uuid4
 
@@ -58,7 +59,7 @@ from renten.shared.permissions import (
     Actor,
     authorize,
 )
-from renten.shared.ranges import to_tstzrange
+from renten.shared.ranges import from_tstzrange, to_tstzrange
 from renten.shared.tenancy import current_tenant
 
 EXPIRY_JOB = ActorRef.system("expire_hold")
@@ -87,6 +88,58 @@ class ReasonRequired(DomainError):
 
 
 MAX_REASON_LENGTH = 500
+
+
+class PaidOutcome(StrEnum):
+    """What a verified payment did to its booking (``confirm_paid``)."""
+
+    CONFIRMED = "CONFIRMED"  # paid within the hold
+    CONFIRMED_LATE = "CONFIRMED_LATE"  # paid after the hold lapsed, car still free
+    ALREADY_CONFIRMED = "ALREADY_CONFIRMED"  # confirmed before this payment
+    NOT_CONFIRMABLE = "NOT_CONFIRMABLE"  # car taken or booking cancelled
+
+
+@dataclass(frozen=True, slots=True)
+class PayableBooking:
+    """What the payments context needs to charge for a booking."""
+
+    public_id: UUID
+    ref: str
+    status: BookingStatus
+    hold_expires_at: datetime | None
+    payable: Money  # rental, driver, extras and deposit
+    customer_name: str
+    customer_phone: str
+    customer_email: str
+
+
+def booking_pk(booking_id: UUID) -> int:
+    """For contexts that keep a foreign key to a booking."""
+    found = Booking.objects.filter(public_id=booking_id).values_list("pk", flat=True)
+    pk = found.first()
+    if pk is None:
+        raise NotFound(f"Booking {booking_id}")
+    return pk
+
+
+def payable_booking(booking_id: UUID) -> PayableBooking:
+    """For the payments context: the booking's amount and customer contact.
+    Authorization is the caller's."""
+    booking = (
+        Booking.objects.select_related("customer").filter(public_id=booking_id).first()
+    )
+    if booking is None:
+        raise NotFound(f"Booking {booking_id}")
+    return PayableBooking(
+        public_id=booking.public_id,
+        ref=booking.ref,
+        status=BookingStatus(booking.status),
+        hold_expires_at=booking.hold_expires_at,
+        payable=Quote.from_snapshot(booking.price_snapshot).payable,
+        customer_name=booking.customer.name,
+        customer_phone=booking.customer.phone,
+        customer_email=booking.customer.email,
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -272,6 +325,58 @@ class BookingService:
             self._confirmed_event(booking, Quote.from_snapshot(booking.price_snapshot))
         )
         return booking
+
+    @transaction.atomic
+    def confirm_paid(self, booking_id: UUID, *, by: ActorRef) -> PaidOutcome:
+        """Confirm a booking after the payments context verified its payment.
+
+        A hold confirms even if it lapsed a moment ago, since it still holds
+        the car. An expired booking confirms only if its car is still free
+        and unblocked; otherwise the payment needs a refund, which is the
+        caller's to record. Repeating the call changes nothing.
+        """
+        booking = self._locked(booking_id)
+        status = BookingStatus(booking.status)
+        if status in (
+            BookingStatus.CONFIRMED,
+            BookingStatus.PICKED_UP,
+            BookingStatus.RETURNED,
+            BookingStatus.CLOSED,
+        ):
+            return PaidOutcome.ALREADY_CONFIRMED
+        if status is BookingStatus.HELD:
+            assert booking.hold_expires_at is not None
+            late = booking.hold_expires_at <= self.clock.now()
+            self._confirm_paid(booking, by, late=late)
+            return PaidOutcome.CONFIRMED_LATE if late else PaidOutcome.CONFIRMED
+        if status is BookingStatus.EXPIRED and self._reclaim(booking, by):
+            return PaidOutcome.CONFIRMED_LATE
+        return PaidOutcome.NOT_CONFIRMABLE
+
+    def _reclaim(self, booking: Booking, by: ActorRef) -> bool:
+        """EXPIRED -> CONFIRMED if the car is still free; in a savepoint, so a
+        lost race leaves the booking expired."""
+        window = from_tstzrange(booking.buffered_period)
+        try:
+            with transaction.atomic():
+                vehicle = lock_unblocked_vehicle(booking.vehicle.public_id, window)
+                if vehicle is None:
+                    return False
+                self._confirm_paid(booking, by, late=True)
+        except IntegrityError as error:
+            if _constraint_name(error) != NO_OVERLAP:
+                raise
+            booking.status = BookingStatus.EXPIRED
+            return False
+        return True
+
+    def _confirm_paid(self, booking: Booking, by: ActorRef, *, late: bool) -> None:
+        self._transition(
+            booking, BookingStatus.CONFIRMED, by, details={"late_payment": late}
+        )
+        publish(
+            self._confirmed_event(booking, Quote.from_snapshot(booking.price_snapshot))
+        )
 
     # --- cancellation (FR-08) ---------------------------------------------------
 

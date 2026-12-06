@@ -1,6 +1,6 @@
 ---
 name: renten-payments
-description: Use when working on payment gateways (SSLCommerz, bKash, Nagad, Stripe), checkout, payment webhooks or callbacks, refunds, reconciliation, the transactional outbox, domain events, invoices, VAT or subscription billing in the Renten car_rental repo.
+description: Use when working on payment gateways (EPS, SSLCommerz, bKash, Nagad, Stripe), checkout, payment webhooks or callbacks, refunds, reconciliation, the transactional outbox, domain events, invoices, VAT or subscription billing in the Renten car_rental repo.
 ---
 
 # Renten payments, events and billing
@@ -15,9 +15,23 @@ versioning".
 | Customer → tenant (rentals) | The tenant's own (SR-06, ADR-004) | Renten never holds customer money. No gateway configured means "pay at counter" mode only. |
 | Tenant → platform (subscription) | The platform's own | v1: monthly invoice + payment link via SMS and email; Stripe Billing for international tenants. Behind `BillingProvider`. |
 
-Gateway credentials live in `GatewayAccount`, envelope-encrypted per tenant.
-The admin UI shows only the last 4 characters. Never log or commit them; use
-sandbox credentials supplied by the owner.
+Gateway credentials live in `GatewayAccount`, sealed with Fernet under
+`RENTEN_SECRETS_KEY` (`renten/shared/secrets.py`); only `hint` (last 4 of the
+merchant id) is clear. Set them with `manage.py set_gateway_account eps
+[--live]`, which reads `EPS_*` environment variables. Never log or commit them;
+use sandbox credentials supplied by the owner.
+
+## Phase 1 gateway: EPS (ADR-013)
+
+- One EPS hosted checkout covers bKash, Nagad, Rocket, cards and banking.
+- Code: `renten/rental/payments/` (`domain.py`, `services.py`,
+  `adapters/eps.py`, `adapters/fake.py`). Tests use `FakeGateway` or
+  `tests/eps_stub.py` (`httpx.MockTransport`); never the network.
+- EPS calls: `GetToken`, `InitializeEPS`, `CheckMerchantTransactionStatus`;
+  `x-hash` = Base64(HMAC-SHA512(hash key, value)). No refund API, so
+  `REFUND_DUE` payments are refunded by staff in the EPS panel.
+- Phase 1 charges the full payable amount via `domain.charge_amount()`.
+- Pending payments: `manage.py reconcile_payments` every 10 minutes.
 
 ## Gateway contract
 
@@ -43,8 +57,9 @@ class Tokenizable(Protocol):
 
 ## Confirming a payment
 
-1. Webhook URL: `/payments/webhook/<gateway>/<payment_uuid>/`, on a fixed host
-   (`hooks.renten.app/<tenant>/...`) so domain changes don't break it.
+1. Return URL today: `/payments/<payment_uuid>/return/<success|fail|cancel>/`.
+   Server-to-server webhooks, when added: `/payments/webhook/<gateway>/<payment_uuid>/`,
+   on a fixed host (`hooks.renten.app/<tenant>/...`) so domain changes don't break it.
 2. Verify the signature or hash **and** re-confirm with the gateway's
    validation API. A browser redirect is never proof of payment.
 3. `idempotency_key` = gateway + txn_id; a repeated event is a no-op.
@@ -54,8 +69,9 @@ class Tokenizable(Protocol):
    with exponential backoff. Nothing external runs inside the transaction.
 6. A reconciliation job calls `query_status` on `PENDING` payments every 10
    minutes, so a lost webhook never strands a booking.
-7. Payment after the hold expired: confirm if the vehicle is still free,
-   otherwise auto-refund and alert staff.
+7. Payment after the hold expired: confirm if the vehicle is still free
+   (`BookingService.confirm_paid`), otherwise `REFUND_DUE` plus a
+   `payment.refund_due` event for staff (owner decision 2026-12-06).
 
 ## Domain events
 

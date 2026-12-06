@@ -23,17 +23,22 @@ Last updated: 2026-12-06
 | 24 | `/manage/` staff sign-in, shell and dashboard home; Tailwind v4 build | T11 |
 | 25 | Staff membership: a role per company | SR |
 | 26 | `/manage/` counter booking and booking page | FR-06 |
+| 27 | `/manage/` booking list and search | T7 |
 
 ## In progress
 
-- `/manage/` dashboard (plan task 5): booking list (T7) in this PR: search by
-  reference, name, phone or registration; filter by status, car type,
-  location and trip dates; paged. Next: customers and KYC review, cars,
-  pricing.
+- Online payment through EPS (plan task 4, ADR-013) in this PR: payments
+  context, EPS adapter, verified settlement, late-payment rule, reconciliation
+  command, payment link at the counter and on the booking page, customer
+  result page. Still to do: a live run against the EPS sandbox (the cloud CI
+  cannot reach it), then IPN once EPS confirms its format.
+- `/manage/` dashboard (plan task 5): next are
+  customers and KYC review, cars, pricing; "Collected" on the dashboard now
+  that payments exist.
 
 ## Not started (Phase 1)
 
-Payments (bKash, SSLCommerz), public booking site,
+Public booking site,
 pickup/return (FR-07), calendar (FR-11), notifications (FR-12), amendments
 (FR-08), Bangla UI, staging deploy. Order and estimates: [06-plan.md](06-plan.md).
 

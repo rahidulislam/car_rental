@@ -1,0 +1,44 @@
+{% load static i18n %}<!doctype html>
+{% get_current_language as LANGUAGE_CODE %}
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="robots" content="noindex">
+  {% if pending %}<meta http-equiv="refresh" content="{{ poll_seconds }}">{% endif %}
+  <title>{% translate "Payment" %} · {{ p.booking_ref }}</title>
+  <link rel="stylesheet" href="{% static 'css/renten.css' %}">
+</head>
+<body>
+<main class="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-6 p-6">
+  <section class="panel" aria-labelledby="result-title">
+    <div class="flex flex-col items-center gap-3 p-8 text-center">
+      {% if p.status == "SUCCEEDED" %}
+        <span class="grid size-14 place-items-center rounded-full bg-ok-soft text-2xl text-ok" aria-hidden="true">✓</span>
+        <h1 id="result-title" class="text-[24px] font-semibold">{% translate "Payment received" %}</h1>
+        <p class="text-ink-soft">{% blocktranslate with ref=p.booking_ref %}Your booking {{ ref }} is confirmed. We will send the details by SMS.{% endblocktranslate %}</p>
+      {% elif p.status == "REFUND_DUE" %}
+        <span class="grid size-14 place-items-center rounded-full bg-warn-soft text-2xl text-warn" aria-hidden="true">!</span>
+        <h1 id="result-title" class="text-[24px] font-semibold">{% translate "Payment received, booking not confirmed" %}</h1>
+        <p class="text-ink-soft">{% translate "The car was no longer free when your payment arrived. Our staff will call you and refund the full amount." %}</p>
+      {% elif pending %}
+        <span class="grid size-14 place-items-center rounded-full bg-info-soft text-2xl text-info" aria-hidden="true">…</span>
+        <h1 id="result-title" class="text-[24px] font-semibold">{% translate "Checking your payment" %}</h1>
+        <p class="text-ink-soft" role="status">{% translate "This page updates by itself. Please do not pay again." %}</p>
+      {% else %}
+        <span class="grid size-14 place-items-center rounded-full bg-danger-soft text-2xl text-danger" aria-hidden="true">✕</span>
+        <h1 id="result-title" class="text-[24px] font-semibold">{% if p.status == "CANCELLED" %}{% translate "Payment cancelled" %}{% else %}{% translate "Payment failed" %}{% endif %}</h1>
+        <p class="text-ink-soft">{% translate "No money was taken. Ask our staff for a new payment link while your car is still held." %}</p>
+      {% endif %}
+    </div>
+    <dl class="grid grid-cols-2 gap-x-6 gap-y-3 border-t border-line px-8 py-5 text-sm">
+      <dt class="text-muted">{% translate "Booking" %}</dt><dd class="text-right font-semibold">{{ p.booking_ref }}</dd>
+      <dt class="text-muted">{% translate "Amount" %}</dt><dd class="text-right font-semibold">{{ amount }}</dd>
+      {% if p.method %}<dt class="text-muted">{% translate "Paid with" %}</dt><dd class="text-right">{{ p.method }}</dd>{% endif %}
+    </dl>
+  </section>
+  <p class="text-center text-xs text-muted">{% translate "Secure payment by EPS" %}</p>
+</main>
+</body>
+</html>

@@ -76,6 +76,7 @@ class BookingDetail:
     channel: Channel
     created_at: datetime
     lines: tuple[PriceLine, ...]
+    hold_expires_at: datetime | None = None
 
     @property
     def revenue(self) -> Money:
@@ -322,6 +323,7 @@ class BookingQueries:
             channel=Channel(booking.channel),
             created_at=booking.created_at,
             lines=_lines(booking.price_snapshot),
+            hold_expires_at=booking.hold_expires_at,
         )
 
     def booked_value(self, actor: Actor, window: DateRange) -> Money:

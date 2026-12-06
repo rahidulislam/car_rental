@@ -26,6 +26,10 @@ DEBUG = False
 
 ALLOWED_HOSTS: list[str] = env.list("DJANGO_ALLOWED_HOSTS", default=[])
 
+# Fernet key that seals payment gateway credentials in the database
+# (``renten.shared.secrets``). Empty means none can be stored or read.
+RENTEN_SECRETS_KEY = env.str("RENTEN_SECRETS_KEY", default="")
+
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",
@@ -43,6 +47,7 @@ INSTALLED_APPS = [
     "renten.rental.customers.apps.CustomersConfig",
     "renten.rental.bookings.apps.BookingsConfig",
     "renten.rental.staff.apps.StaffConfig",
+    "renten.rental.payments.apps.PaymentsConfig",
     "renten.rental.manage.apps.ManageConfig",
     # Legacy apps, replaced context by context (ADR-011).
     "home",

@@ -17,6 +17,7 @@ PROD_ENV = {
     "DJANGO_ALLOWED_HOSTS": "renten.example",
     "DATABASE_URL": "postgres://u:p@db.example:5432/renten",
     "KYC_STORAGE_ROOT": "/srv/renten/kyc",
+    "RENTEN_SECRETS_KEY": "dGVzdC1vbmx5LWtleS1uZXZlci11c2Utb3V0c2lkZXM=",
 }
 
 
