@@ -105,7 +105,7 @@ class StaffService:
 
     @transaction.atomic
     def add_member(self, actor: Actor, *, login: str, role: Role) -> Membership:
-        """Give an existing user account, found by phone or email, a role at
+        """Give an existing user account, found by email or phone, a role at
         this company."""
         authorize(actor, STAFF_MANAGE)
         return self._add(actor.ref, login=login, role=role)
@@ -153,7 +153,7 @@ class StaffService:
     def _add(self, by: ActorRef, *, login: str, role: Role) -> Membership:
         user = find_user(login)
         if user is None:
-            raise NotFound("no user account with this phone or email")
+            raise NotFound("no user account with this email or phone")
         try:
             with transaction.atomic():
                 member = Membership.objects.create(

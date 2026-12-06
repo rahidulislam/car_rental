@@ -38,8 +38,9 @@ A leak between tenants ends the business. Source: `docs/system-design.md` →
 | Payment credentials, domains, billing, staff | ✓ | — | — | — | — |
 
 - Users and staff roles live in `renten.rental.accounts` (ADR-014). `User`
-  signs in with its unique E.164 phone (`shared.phones.normalise_phone`) or
-  its optional, case-insensitively unique email (`PhoneOrEmailBackend`).
+  signs in with its required, case-insensitively unique email or its
+  optional E.164 phone, unique when set (`shared.phones.normalise_phone`,
+  `PhoneOrEmailBackend`). Email first: no SMS provider needed for sign-up.
   `Membership`: user, role, status. Phase 1 roles are fixed
   (`accounts.domain.Role` → permission set in
   `shared.permissions`); `StaffService.actor_for(user)` builds the `Actor`

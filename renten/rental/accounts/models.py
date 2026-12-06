@@ -20,15 +20,18 @@ from renten.shared.phones import normalise_phone
 class UserManager(BaseUserManager["User"]):
     def create_user(
         self,
-        phone: str,
+        email: str,
         password: str | None = None,
         *,
-        email: str = "",
+        phone: str = "",
         **extra: Any,
     ) -> User:
+        email = self.normalize_email(email).strip().lower()
+        if not email:
+            raise ValueError("an email address is required")
         user = self.model(
-            phone=normalise_phone(phone),
-            email=self.normalize_email(email).lower() if email else "",
+            email=email,
+            phone=normalise_phone(phone) if phone.strip() else "",
             **extra,
         )
         user.set_password(password)
@@ -36,25 +39,27 @@ class UserManager(BaseUserManager["User"]):
         return user
 
     def create_superuser(
-        self, phone: str, password: str | None = None, **extra: Any
+        self, email: str, password: str | None = None, **extra: Any
     ) -> User:
         extra.setdefault("is_staff", True)
         extra.setdefault("is_superuser", True)
-        return self.create_user(phone, password, **extra)
+        return self.create_user(email, password, **extra)
 
 
 class User(AbstractBaseUser, PermissionsMixin):
     """Someone who can sign in: staff now, customers once online booking has
-    accounts. The phone number (E.164) is the login and must be unique; the
-    email is optional and also signs in when set.
+    accounts. The email is the login and must be unique (ignoring case); the
+    phone number (E.164) is optional, unique when set, and also signs in.
+    Email first means no SMS provider is needed to verify sign-ups
+    (owner decision, 2026-12-06).
 
     ``is_staff`` and ``is_superuser`` only open the Django admin. Access to
     ``/manage/`` comes from a ``Membership`` and its role, never from Django
     groups or permissions (decisions.md, 2026-12-05)."""
 
     public_id = models.UUIDField(default=uuid4, unique=True, editable=False)
-    phone = models.CharField(max_length=20, unique=True)
-    email = models.EmailField(blank=True, default="")
+    email = models.EmailField(unique=True)
+    phone = models.CharField(max_length=20, blank=True, default="")
     name = models.CharField(max_length=150, blank=True, default="")
     preferred_language = models.CharField(
         max_length=2,
@@ -67,7 +72,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     )
     date_joined = models.DateTimeField(default=timezone.now)
 
-    USERNAME_FIELD = "phone"
+    USERNAME_FIELD = "email"
     EMAIL_FIELD = "email"
     REQUIRED_FIELDS: ClassVar[list[str]] = []
 
@@ -75,10 +80,14 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     class Meta:
         constraints = [
+            models.UniqueConstraint(Lower("email"), name="accounts_user_unique_email"),
+            models.CheckConstraint(
+                condition=~models.Q(email=""), name="accounts_user_email_required"
+            ),
             models.UniqueConstraint(
-                Lower("email"),
-                condition=~models.Q(email=""),
-                name="accounts_user_unique_email",
+                fields=["phone"],
+                condition=~models.Q(phone=""),
+                name="accounts_user_unique_phone",
             ),
             models.CheckConstraint(
                 condition=models.Q(
@@ -92,17 +101,16 @@ class User(AbstractBaseUser, PermissionsMixin):
         return str(self.public_id)
 
     def get_full_name(self) -> str:
-        """What staff screens and audit labels show: name, else email, else
-        phone."""
-        return self.name or self.email or self.phone
+        """What staff screens and audit labels show: name, else email."""
+        return self.name or self.email
 
     def get_short_name(self) -> str:
         return self.get_full_name()
 
     def clean(self) -> None:
         super().clean()
-        self.phone = normalise_phone(self.phone)
         self.email = self.email.strip().lower()
+        self.phone = normalise_phone(self.phone) if self.phone.strip() else ""
 
 
 class Membership(models.Model):
