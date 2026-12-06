@@ -131,7 +131,8 @@ def test_a_paid_booking_shows_how_it_was_paid(
     views.payment_service().settle(payment.public_id)
 
     page = desk.get(booking_url(booking)).content.decode()
-    assert "Paid" in page
+    assert "Paid online" in page
+    assert "To collect at pickup" not in page
     assert "bKash" in page
     assert "Create payment link" not in page
 

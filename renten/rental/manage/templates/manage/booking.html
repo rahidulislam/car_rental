@@ -28,7 +28,7 @@
   </section>
   <aside class="panel" aria-labelledby="price-title">
     <div class="panel-head"><h2 id="price-title" class="panel-title">{% translate "Price" %}</h2></div>
-    {% include "manage/partials/price_lines.html" with lines=b.lines revenue=b.revenue deposit=b.deposit payable=b.payable %}
+    {% include "manage/partials/price_lines.html" with lines=b.lines revenue=b.revenue deposit=b.deposit payable=b.payable payable_label=payable_label %}
   </aside>
 
   <section class="panel lg:col-start-1" aria-labelledby="payments-title">

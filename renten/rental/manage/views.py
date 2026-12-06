@@ -255,6 +255,11 @@ def booking(request: HttpRequest, actor: StaffActor, booking_id: UUID) -> HttpRe
             "b": detail,
             "payments": rows,
             "pending_payment": pending,
+            "payable_label": (
+                _("Paid online")
+                if any(p.status is PaymentStatus.SUCCEEDED for p in rows)
+                else _("To pay online") if detail.booking.status == "HELD" else ""
+            ),
             "can_send_link": (
                 detail.booking.status == "HELD"
                 and hold_running
