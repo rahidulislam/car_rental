@@ -1,0 +1,24 @@
+{% load i18n %}
+<form method="get" action="{% url 'storefront:cars' %}" class="flex flex-col gap-4 rounded-2xl bg-panel p-5 text-ink shadow-sm sm:p-6" novalidate>
+  <fieldset>
+    <legend class="sr-only">{{ trip.service.label }}</legend>
+    <div class="grid grid-cols-2 gap-2">
+      {% for choice in trip.service %}
+        <label class="flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-line px-3 font-semibold has-[:checked]:border-ink has-[:checked]:bg-ink has-[:checked]:text-on-ink has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-accent/40">
+          {{ choice.tag }}<span class="ml-0">{{ choice.choice_label }}</span>
+        </label>
+      {% endfor %}
+    </div>
+  </fieldset>
+  <div class="grid gap-3 sm:grid-cols-2">
+    {% for field in trip %}{% if field.name != "service" %}
+      <div class="flex flex-col gap-1.5">
+        <label for="{{ field.id_for_label }}" class="text-[13px] font-semibold text-ink-soft">{{ field.label }}</label>
+        {{ field }}
+        {% for error in field.errors %}<p class="text-[13px] font-medium text-danger" role="alert">{{ error }}</p>{% endfor %}
+      </div>
+    {% endif %}{% endfor %}
+  </div>
+  <button type="submit" class="inline-flex min-h-13 cursor-pointer items-center justify-center rounded-xl bg-accent px-5 text-[17px] font-bold text-[#0e1116] hover:brightness-95">{% translate "Find free cars" %}</button>
+  <p class="text-[13px] text-muted">{% translate "Prices include everything shown. No hidden charges." %}</p>
+</form>

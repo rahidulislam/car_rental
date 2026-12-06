@@ -49,6 +49,7 @@ INSTALLED_APPS = [
     "renten.rental.staff.apps.StaffConfig",
     "renten.rental.payments.apps.PaymentsConfig",
     "renten.rental.manage.apps.ManageConfig",
+    "renten.rental.storefront.apps.StorefrontConfig",
     # Legacy 2020 user model; replaced by renten.rental.accounts (ADR-014).
     "accounts",
 ]
@@ -58,6 +59,7 @@ AUTH_USER_MODEL = "accounts.User"
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
@@ -98,6 +100,9 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 LANGUAGE_CODE = "en-us"
+# The customer site is served under /bn/ and /en/ (i18n_patterns).
+LANGUAGES = [("bn", "বাংলা"), ("en", "English")]
+LOCALE_PATHS = [BASE_DIR / "locale"]
 TIME_ZONE = "UTC"
 USE_I18N = True
 USE_TZ = True
@@ -127,3 +132,13 @@ STORAGES = {
 
 # Keep integer primary keys so existing tables need no migration.
 DEFAULT_AUTO_FIELD = "django.db.models.AutoField"
+
+
+# The rental company the customer site belongs to. One company in Phase 1;
+# tenancy moves these to each company's settings. Left empty, the site
+# leaves them out rather than showing made-up details.
+RENTEN_COMPANY_NAME = env.str("RENTEN_COMPANY_NAME", default="Renten")
+RENTEN_COMPANY_PHONE = env.str("RENTEN_COMPANY_PHONE", default="")
+RENTEN_COMPANY_ADDRESS = env.str("RENTEN_COMPANY_ADDRESS", default="")
+# The language "/" opens the customer site in.
+RENTEN_SITE_LANGUAGE = env.str("RENTEN_SITE_LANGUAGE", default="bn")

@@ -1,0 +1,185 @@
+# Bengali translations for the Renten customer site.
+msgid ""
+msgstr ""
+"Project-Id-Version: Renten\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-06 11:24+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: bn\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: renten/rental/storefront/forms.py:29
+msgid "Service"
+msgstr "সার্ভিস"
+
+#: renten/rental/storefront/forms.py:31
+msgid "With driver"
+msgstr "চালকসহ"
+
+#: renten/rental/storefront/forms.py:32
+msgid "Self drive"
+msgstr "নিজে চালাব"
+
+#: renten/rental/storefront/forms.py:38
+msgid "Pickup"
+msgstr "পিকআপ"
+
+#: renten/rental/storefront/forms.py:41
+msgid "Return"
+msgstr "ফেরত"
+
+#: renten/rental/storefront/forms.py:48
+msgid "Return must be after pickup."
+msgstr "ফেরতের সময় পিকআপের পরে হতে হবে।"
+
+#: renten/rental/storefront/templates/storefront/base.html:15
+msgid "Skip to content"
+msgstr "মূল অংশে যান"
+
+#: renten/rental/storefront/templates/storefront/base.html:22
+msgid "Main"
+msgstr "প্রধান মেনু"
+
+#: renten/rental/storefront/templates/storefront/base.html:24
+msgid "Cars"
+msgstr "গাড়ি"
+
+#: renten/rental/storefront/templates/storefront/base.html:34
+msgid "Call"
+msgstr "কল করুন"
+
+#: renten/rental/storefront/templates/storefront/base.html:47
+msgid "Pay with bKash, Nagad or card"
+msgstr "বিকাশ, নগদ বা কার্ডে পেমেন্ট"
+
+#: renten/rental/storefront/templates/storefront/cars.html:3
+msgid "Find a car"
+msgstr "গাড়ি খুঁজুন"
+
+#: renten/rental/storefront/templates/storefront/cars.html:8
+msgid "Pick your dates, see free cars, book now"
+msgstr "তারিখ দিন, খালি গাড়ি দেখুন, এখনই বুক করুন"
+
+#: renten/rental/storefront/templates/storefront/cars.html:9
+msgid "With a driver or self drive. See the full price before you book."
+msgstr "চালকসহ বা নিজে চালিয়ে। বুক করার আগেই পুরো দাম দেখুন।"
+
+#: renten/rental/storefront/templates/storefront/cars.html:19
+msgid "Our cars"
+msgstr "আমাদের গাড়ি"
+
+#: renten/rental/storefront/templates/storefront/cars.html:20
+msgid ""
+"Enter your pickup and return times to see which cars are free and what the "
+"trip costs."
+msgstr "পিকআপ ও ফেরতের সময় দিন, কোন গাড়ি খালি আর যাত্রায় কত খরচ তা দেখবেন।"
+
+#: renten/rental/storefront/templates/storefront/cars.html:22
+msgid "Cars for your trip"
+msgstr "আপনার যাত্রার জন্য গাড়ি"
+
+#: renten/rental/storefront/templates/storefront/cars.html:29
+msgid "Online booking is coming soon."
+msgstr "অনলাইন বুকিং শিগগিরই আসছে।"
+
+#: renten/rental/storefront/templates/storefront/cars.html:32
+msgid "No cars are listed yet."
+msgstr "এখনো কোনো গাড়ি যোগ করা হয়নি।"
+
+#: renten/rental/storefront/templates/storefront/partials/car_card.html:10
+#, python-format
+msgid "%(free)s free"
+msgid_plural "%(free)s free"
+msgstr[0] "%(free)s টি খালি"
+msgstr[1] "%(free)s টি খালি"
+
+#: renten/rental/storefront/templates/storefront/partials/car_card.html:12
+msgid "Not available"
+msgstr "খালি নেই"
+
+#: renten/rental/storefront/templates/storefront/partials/car_card.html:15
+#, python-format
+msgid "%(seats)s seat"
+msgid_plural "%(seats)s seats"
+msgstr[0] "%(seats)s আসন"
+msgstr[1] "%(seats)s আসন"
+
+#: renten/rental/storefront/templates/storefront/partials/car_card.html:20
+#, python-format
+msgid "%(days)s day · refundable deposit %(deposit)s"
+msgid_plural "%(days)s days · refundable deposit %(deposit)s"
+msgstr[0] "%(days)s দিন · ফেরতযোগ্য জামানত %(deposit)s"
+msgstr[1] "%(days)s দিন · ফেরতযোগ্য জামানত %(deposit)s"
+
+#: renten/rental/storefront/templates/storefront/partials/car_card.html:23
+msgid "No price for these times"
+msgstr "এই সময়ের জন্য দাম ঠিক করা নেই"
+
+#: renten/rental/storefront/templates/storefront/partials/car_card.html:26
+msgid "Call to book"
+msgstr "কল করে বুক করুন"
+
+#: renten/rental/storefront/templates/storefront/partials/trip_form.html:22
+msgid "Find free cars"
+msgstr "খালি গাড়ি খুঁজুন"
+
+#: renten/rental/storefront/templates/storefront/partials/trip_form.html:23
+msgid "Prices include everything shown. No hidden charges."
+msgstr "দেখানো দামেই সব ধরা আছে, লুকানো খরচ নেই।"
+
+#: renten/rental/storefront/templatetags/storefront_tags.py:18
+msgid "Sedan"
+msgstr "সেডান"
+
+#: renten/rental/storefront/templatetags/storefront_tags.py:19
+msgid "SUV"
+msgstr "এসইউভি"
+
+#: renten/rental/storefront/templatetags/storefront_tags.py:20
+msgid "Microbus"
+msgstr "মাইক্রোবাস"
+
+#: renten/rental/storefront/templatetags/storefront_tags.py:21
+msgid "Premium"
+msgstr "প্রিমিয়াম"
+
+#: renten/rental/storefront/templatetags/storefront_tags.py:22
+msgid "Manual"
+msgstr "ম্যানুয়াল"
+
+#: renten/rental/storefront/templatetags/storefront_tags.py:23
+msgid "Automatic"
+msgstr "অটো"
+
+#: renten/rental/storefront/templatetags/storefront_tags.py:24
+msgid "Petrol"
+msgstr "পেট্রল"
+
+#: renten/rental/storefront/templatetags/storefront_tags.py:25
+msgid "Octane"
+msgstr "অকটেন"
+
+#: renten/rental/storefront/templatetags/storefront_tags.py:26
+msgid "Diesel"
+msgstr "ডিজেল"
+
+#: renten/rental/storefront/templatetags/storefront_tags.py:27
+msgid "CNG"
+msgstr "সিএনজি"
+
+#: renten/rental/storefront/templatetags/storefront_tags.py:28
+msgid "Hybrid"
+msgstr "হাইব্রিড"
+
+#: renten/rental/storefront/templatetags/storefront_tags.py:29
+msgid "Electric"
+msgstr "ইলেকট্রিক"
+
+#: renten/rental/storefront/views.py:82
+msgid "Pick a time later than now."
+msgstr "এখনকার চেয়ে পরের কোনো সময় দিন।"

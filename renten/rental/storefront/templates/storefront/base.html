@@ -1,0 +1,51 @@
+{% load static i18n storefront_tags %}<!doctype html>
+{% get_current_language as LANGUAGE_CODE %}
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>{% block title %}{% endblock %} · {{ company.name }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="{% static 'css/renten.css' %}">
+</head>
+<body class="flex min-h-screen flex-col">
+<a class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-10 focus:bg-panel focus:px-4 focus:py-3" href="#main">{% translate "Skip to content" %}</a>
+<header class="border-b border-line bg-panel">
+  <div class="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3 sm:px-6">
+    <a href="{% url 'storefront:cars' %}" class="flex items-center gap-2.5 text-ink no-underline">
+      <span aria-hidden="true" class="flex size-9 items-center justify-center rounded-lg bg-accent font-display font-bold text-[#0e1116]">{{ company.name|first|upper }}</span>
+      <span class="font-display text-lg font-bold">{{ company.name }}</span>
+    </a>
+    <nav aria-label="{% translate 'Main' %}" class="hidden sm:block sm:flex-1">
+      <ul class="flex gap-5 text-[15px]">
+        <li><a href="{% url 'storefront:cars' %}" class="inline-flex min-h-11 items-center text-ink-soft no-underline">{% translate "Cars" %}</a></li>
+      </ul>
+    </nav>
+    <div class="ml-auto flex items-center gap-2">
+      {% if LANGUAGE_CODE == "bn" %}
+        <a href="{% in_language 'en' %}" lang="en" hreflang="en" class="btn">English</a>
+      {% else %}
+        <a href="{% in_language 'bn' %}" lang="bn" hreflang="bn" class="btn">বাংলা</a>
+      {% endif %}
+      {% if company.phone %}
+        <a href="{{ company.phone_link }}" class="btn btn-primary">{% translate "Call" %}<span class="hidden sm:inline"> {{ company.phone }}</span></a>
+      {% endif %}
+    </div>
+  </div>
+</header>
+
+<main id="main" class="flex-1">
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="border-t border-line bg-panel">
+  <div class="mx-auto flex w-full max-w-6xl flex-wrap justify-between gap-4 px-4 py-8 text-sm text-muted sm:px-6">
+    <p>© {% now "Y" %} {{ company.name }}{% if company.address %} · {{ company.address }}{% endif %}</p>
+    <p>{% translate "Pay with bKash, Nagad or card" %}</p>
+  </div>
+</footer>
+</body>
+</html>

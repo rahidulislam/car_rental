@@ -28,10 +28,11 @@ Last updated: 2026-12-06
 
 ## In progress
 
-- Retiring the legacy 2020 apps (ADR-014), in this PR: `blog`, `home`,
-  `car`, `booking`, legacy templates and static files, crispy forms and
-  `db.sqlite3` removed; `/` redirects to `/manage/` until the storefront
-  lands. Next PR: new phone-based user in `renten.rental.accounts`.
+- Retiring the legacy 2020 apps (ADR-014): public apps removed (PR 29).
+  Next PR: new phone-based user in `renten.rental.accounts`.
+- Customer site (`renten.rental.storefront`, design option A): this PR adds
+  `/bn/` and `/en/` URLs, Bengali translations and trip search at
+  `/<lang>/cars/` (C1); `/` opens it. Next: home page, car page, checkout.
 - EPS follow-up: IPN once EPS confirms its format.
 - `/manage/` dashboard (plan task 5): next are
   customers and KYC review, cars, pricing; "Collected" on the dashboard now
@@ -39,9 +40,8 @@ Last updated: 2026-12-06
 
 ## Not started (Phase 1)
 
-Public booking site,
-pickup/return (FR-07), calendar (FR-11), notifications (FR-12), amendments
-(FR-08), Bangla UI, staging deploy. Order and estimates: [06-plan.md](06-plan.md).
+Pickup/return (FR-07), calendar (FR-11), notifications (FR-12), amendments
+(FR-08), Bangla UI for `/manage/`, staging deploy. Order and estimates: [06-plan.md](06-plan.md).
 
 ## Waiting on the owner
 
