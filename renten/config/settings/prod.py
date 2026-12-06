@@ -7,6 +7,7 @@ from .base import env
 SECRET_KEY = env.str("DJANGO_SECRET_KEY")
 ALLOWED_HOSTS = env.list("DJANGO_ALLOWED_HOSTS")
 DATABASES = {"default": env.db_url("DATABASE_URL")}
+RENTEN_SECRETS_KEY = env.str("RENTEN_SECRETS_KEY")
 STORAGES = {
     **STORAGES,  # noqa: F405
     "kyc": {

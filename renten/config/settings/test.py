@@ -10,6 +10,9 @@ SECRET_KEY = SECRET_KEY or "insecure-test-only-key-never-use-outside-tests"
 
 DEBUG = False
 
+# Seals test gateway credentials only; a real key comes from the environment.
+RENTEN_SECRETS_KEY = "dGVzdC1vbmx5LWtleS1uZXZlci11c2Utb3V0c2lkZXM="
+
 # Fast hashing keeps user-creating tests quick.
 PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 
