@@ -6,8 +6,7 @@ from typing import Any
 import pytest
 from django.contrib.auth.models import AnonymousUser
 
-from accounts.models import User
-from renten.rental.staff.domain import (
+from renten.rental.accounts.domain import (
     AlreadyMember,
     LastOwner,
     MemberStatus,
@@ -15,8 +14,9 @@ from renten.rental.staff.domain import (
     Role,
     permissions_for,
 )
-from renten.rental.staff.models import Membership
-from renten.rental.staff.services import StaffService
+from renten.rental.accounts.models import Membership, User
+from renten.rental.accounts.services import StaffService
+from renten.rental.accounts.tests.factories import make_account
 from renten.shared.actors import ActorKind
 from renten.shared.audit.models import AuditLog
 from renten.shared.clock import FixedClock
@@ -29,10 +29,7 @@ NOW = datetime(2026, 12, 5, 3, tzinfo=UTC)
 
 
 def user(email: str) -> Any:
-    account = User(email=email, username=email.split("@")[0], phone="01700000000")
-    account.set_password("x-long-password")
-    account.save()
-    return account
+    return make_account(email)
 
 
 @pytest.fixture
@@ -43,13 +40,13 @@ def service() -> StaffService:
 @pytest.fixture
 def owner(service: StaffService) -> Any:
     account = user("owner@example.com")
-    service.grant_from_console(email=account.email, role=Role.OWNER)
+    service.grant_from_console(login=account.email, role=Role.OWNER)
     return service.actor_for(account)
 
 
 def test_the_first_owner_is_granted_from_the_console(service: StaffService) -> None:
     account = user("boss@example.com")
-    member = service.grant_from_console(email="BOSS@example.com ", role=Role.OWNER)
+    member = service.grant_from_console(login="BOSS@example.com ", role=Role.OWNER)
 
     assert member.role == Role.OWNER
     assert member.created_at == NOW
@@ -64,7 +61,7 @@ def test_actor_carries_the_roles_permissions_and_who_it_is(
     service: StaffService,
 ) -> None:
     account = user("m@example.com")
-    member = service.grant_from_console(email=account.email, role=Role.MANAGER)
+    member = service.grant_from_console(login=account.email, role=Role.MANAGER)
 
     actor = service.actor_for(account)
 
@@ -78,10 +75,10 @@ def test_actor_carries_the_roles_permissions_and_who_it_is(
 def test_no_actor_without_an_active_membership(service: StaffService) -> None:
     outsider = user("x@example.com")
     suspended = user("s@example.com")
-    service.grant_from_console(email=suspended.email, role=Role.STAFF)
+    service.grant_from_console(login=suspended.email, role=Role.STAFF)
     Membership.objects.filter(user=suspended).update(status=MemberStatus.SUSPENDED)
     inactive = user("i@example.com")
-    service.grant_from_console(email=inactive.email, role=Role.STAFF)
+    service.grant_from_console(login=inactive.email, role=Role.STAFF)
     inactive.is_active = False
 
     assert service.actor_for(outsider) is None
@@ -99,7 +96,7 @@ def test_django_superuser_flags_grant_nothing(service: StaffService) -> None:
 
 def test_owner_adds_a_member(service: StaffService, owner: Any) -> None:
     user("new@example.com")
-    member = service.add_member(owner, email="new@example.com", role=Role.STAFF)
+    member = service.add_member(owner, login="new@example.com", role=Role.STAFF)
     assert member.role == Role.STAFF
     assert AuditLog.objects.filter(
         action="staff.member_added", actor_kind=ActorKind.USER
@@ -108,28 +105,28 @@ def test_owner_adds_a_member(service: StaffService, owner: Any) -> None:
 
 def test_adding_needs_staff_manage(service: StaffService) -> None:
     account = user("m@example.com")
-    service.grant_from_console(email=account.email, role=Role.MANAGER)
+    service.grant_from_console(login=account.email, role=Role.MANAGER)
     manager = service.actor_for(account)
     assert manager is not None
     user("new@example.com")
     with pytest.raises(PermissionDenied):
-        service.add_member(manager, email="new@example.com", role=Role.STAFF)
+        service.add_member(manager, login="new@example.com", role=Role.STAFF)
 
 
 def test_adding_twice_or_an_unknown_email_is_refused(
     service: StaffService, owner: Any
 ) -> None:
     with pytest.raises(AlreadyMember):
-        service.add_member(owner, email="owner@example.com", role=Role.STAFF)
+        service.add_member(owner, login="owner@example.com", role=Role.STAFF)
     with pytest.raises(NotFound):
-        service.add_member(owner, email="nobody@example.com", role=Role.STAFF)
+        service.add_member(owner, login="nobody@example.com", role=Role.STAFF)
 
 
 def test_changing_a_role_changes_permissions_and_is_audited(
     service: StaffService, owner: Any
 ) -> None:
     account = user("s@example.com")
-    member = service.add_member(owner, email=account.email, role=Role.STAFF)
+    member = service.add_member(owner, login=account.email, role=Role.STAFF)
 
     service.change_role(owner, member.public_id, Role.MANAGER)
 
@@ -155,14 +152,14 @@ def test_a_second_owner_lets_the_first_step_down(
     service: StaffService, owner: Any
 ) -> None:
     user("two@example.com")
-    service.add_member(owner, email="two@example.com", role=Role.OWNER)
+    service.add_member(owner, login="two@example.com", role=Role.OWNER)
     service.change_role(owner, owner.member_id, Role.MANAGER)
     assert Membership.objects.get(public_id=owner.member_id).role == Role.MANAGER
 
 
 def test_suspending_and_reactivating(service: StaffService, owner: Any) -> None:
     account = user("s@example.com")
-    member = service.add_member(owner, email=account.email, role=Role.STAFF)
+    member = service.add_member(owner, login=account.email, role=Role.STAFF)
 
     service.set_status(owner, member.public_id, MemberStatus.SUSPENDED)
     assert service.actor_for(account) is None
@@ -177,7 +174,7 @@ def test_members_lists_the_team_for_owners_only(
     service: StaffService, owner: Any
 ) -> None:
     user("s@example.com")
-    service.add_member(owner, email="s@example.com", role=Role.STAFF)
+    service.add_member(owner, login="s@example.com", role=Role.STAFF)
     rows = service.members(owner)
     assert [(r.email, r.role) for r in rows] == [
         ("owner@example.com", Role.OWNER),

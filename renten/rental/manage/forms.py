@@ -9,6 +9,7 @@ from typing import Any, cast
 from uuid import UUID
 
 from django import forms
+from django.contrib.auth.forms import AuthenticationForm
 from django.utils.translation import gettext_lazy as _
 
 from renten.rental.bookings.domain import BookingStatus
@@ -20,6 +21,13 @@ from renten.rental.pricing.domain.terms import ExtraOffer, ServiceKind
 from renten.shared.periods import DateRange
 
 LOCAL_INPUT = "%Y-%m-%dT%H:%M"
+
+
+class StaffLoginForm(AuthenticationForm):
+    """Phone number or email in one box; the accounts backend resolves it.
+    The default field would take the length limit of the phone column."""
+
+    username = forms.CharField(max_length=254, strip=True)
 
 
 class LocalDateTimeInput(forms.DateTimeInput):

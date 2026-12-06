@@ -74,6 +74,7 @@ source_modules = [
     "renten.shared.permissions",
     "renten.shared.testing",
     "renten.shared.formatting",
+    "renten.shared.phones",
     "renten.rental.*.domain",
 ]
 forbidden_modules = ["django"]
@@ -137,7 +138,7 @@ forbidden_modules = [
     "renten.rental.customers.models",
     "renten.rental.fleet.models",
     "renten.rental.pricing.models",
-    "renten.rental.staff.models",
+    "renten.rental.accounts.models",
 ]
 allow_indirect_imports = true
 # Tests build rows directly to set up a scenario.
@@ -164,7 +165,7 @@ source_modules = [
     "renten.rental.customers",
     "renten.rental.fleet",
     "renten.rental.pricing",
-    "renten.rental.staff",
+    "renten.rental.accounts",
 ]
 forbidden_modules = ["renten.rental.payments"]
 
@@ -185,15 +186,15 @@ source_modules = [
     "renten.rental.customers",
     "renten.rental.fleet",
     "renten.rental.pricing",
-    "renten.rental.staff",
+    "renten.rental.accounts",
     "renten.rental.payments",
 ]
 forbidden_modules = ["renten.rental.manage"]
 
 [[tool.importlinter.contracts]]
-name = "Staff membership depends on no other rental context"
+name = "Accounts (users and staff membership) depend on no other rental context"
 type = "forbidden"
-source_modules = ["renten.rental.staff"]
+source_modules = ["renten.rental.accounts"]
 forbidden_modules = [
     "renten.rental.bookings",
     "renten.rental.customers",

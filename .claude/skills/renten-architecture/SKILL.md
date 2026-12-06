@@ -31,9 +31,9 @@ renten/
 ```
 
 Always `renten.platform`; a top-level `platform` package shadows the standard
-library. The legacy 2020 apps are retired (ADR-014); only the legacy `accounts` app
-remains, as the user model, until `renten.rental.accounts` replaces it. The
-public booking site is `renten.rental.storefront` (views and templates only).
+library. The legacy 2020 apps are retired (ADR-014). `AUTH_USER_MODEL` is
+`accounts.User` in `renten.rental.accounts`. The public booking site is
+`renten.rental.storefront` (views and templates only).
 
 ## Import rules (checked by import-linter in CI)
 

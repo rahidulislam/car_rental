@@ -25,13 +25,14 @@ Last updated: 2026-12-06
 | 26 | `/manage/` counter booking and booking page | FR-06 |
 | 27 | `/manage/` booking list and search | T7 |
 | 28 | Online payment through EPS (ADR-013) | FR-05 |
+| 29 | Retire legacy public apps, templates, static, `db.sqlite3` (ADR-014) | — |
 
 ## In progress
 
-- Retiring the legacy 2020 apps (ADR-014), in this PR: `blog`, `home`,
-  `car`, `booking`, legacy templates and static files, crispy forms and
-  `db.sqlite3` removed; `/` redirects to `/manage/` until the storefront
-  lands. Next PR: new phone-based user in `renten.rental.accounts`.
+- New phone-based user model (ADR-014), in this PR: `renten.rental.accounts`
+  (the `staff` context renamed) holds `User` and `Membership`; staff sign in
+  with phone or email; legacy `accounts` app deleted; migrations restart, so
+  development databases must be recreated.
 - EPS follow-up: IPN once EPS confirms its format.
 - `/manage/` dashboard (plan task 5): next are
   customers and KYC review, cars, pricing; "Collected" on the dashboard now

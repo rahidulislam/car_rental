@@ -8,11 +8,11 @@
     <div class="font-display text-[22px] font-bold">Renten<span class="text-accent">.</span></div>
     <h1 class="text-2xl font-semibold">{% translate "Staff sign in" %}</h1>
     {% if form.errors %}
-      <p class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger" role="alert">{% translate "That email and password do not match a staff account. Check them and try again." %}</p>
+      <p class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger" role="alert">{% translate "That phone number or email and password do not match a staff account. Check them and try again." %}</p>
     {% endif %}
     <div class="flex flex-col gap-1">
-      <label class="text-sm font-semibold" for="{{ form.username.id_for_label }}">{% translate "Email" %}</label>
-      <input class="field-input" type="email" name="{{ form.username.html_name }}" id="{{ form.username.id_for_label }}" value="{{ form.username.value|default:'' }}" autocomplete="username" required autofocus>
+      <label class="text-sm font-semibold" for="{{ form.username.id_for_label }}">{% translate "Phone number or email" %}</label>
+      <input class="field-input" type="text" name="{{ form.username.html_name }}" id="{{ form.username.id_for_label }}" value="{{ form.username.value|default:'' }}" autocomplete="username" required autofocus>
     </div>
     <div class="flex flex-col gap-1">
       <label class="text-sm font-semibold" for="{{ form.password.id_for_label }}">{% translate "Password" %}</label>
