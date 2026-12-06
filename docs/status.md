@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-05
+Last updated: 2026-12-06
 
 **Phase:** 1, Core rental (single tenant). About half done on `dev`.
 **Health:** CI green on `dev` (7093c07, 2026-12-01).
@@ -22,17 +22,22 @@ Last updated: 2026-12-05
 | 23 | Team adoption: tracking docs, PR template | — |
 | 24 | `/manage/` staff sign-in, shell and dashboard home; Tailwind v4 build | T11 |
 | 25 | Staff membership: a role per company | SR |
+| 26 | Counter booking screen | FR-06 |
 
 ## In progress
 
-- `/manage/` dashboard (plan task 5): counter booking (FR-06) in this PR: search
-  free cars by trip, price with extras, find or register the customer by
-  phone, confirm, and a booking page. Next: booking list, customers and KYC
-  review, cars, pricing.
+- Online payment through EPS (plan task 4, ADR-013) in this PR: payments
+  context, EPS adapter, verified settlement, late-payment rule, reconciliation
+  command, payment link at the counter and on the booking page, customer
+  result page. Still to do: a live run against the EPS sandbox (the cloud CI
+  cannot reach it), then IPN once EPS confirms its format.
+- `/manage/` dashboard (plan task 5): booking list and search (PR 27). Next:
+  customers and KYC review, cars, pricing; "Collected" on the dashboard now
+  that payments exist.
 
 ## Not started (Phase 1)
 
-Payments (bKash, SSLCommerz), public booking site,
+Public booking site,
 pickup/return (FR-07), calendar (FR-11), notifications (FR-12), amendments
 (FR-08), Bangla UI, staging deploy. Order and estimates: [06-plan.md](06-plan.md).
 
