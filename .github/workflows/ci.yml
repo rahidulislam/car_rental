@@ -77,6 +77,7 @@ jobs:
           KYC_STORAGE_ROOT: /tmp/renten-kyc
         run: |
           DJANGO_SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(50))')" \
+          RENTEN_SECRETS_KEY="$(python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())')" \
             python manage.py check --deploy --fail-level WARNING
       - name: Missing migrations
         run: python manage.py makemigrations --check --dry-run
