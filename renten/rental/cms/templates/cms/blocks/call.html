@@ -1,0 +1,14 @@
+{% load i18n %}
+<section class="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6">
+  <div class="flex flex-wrap items-center justify-between gap-5 rounded-2xl bg-accent/12 p-8">
+    <div>
+      <h2 class="text-[26px] font-bold">{{ value.heading }}</h2>
+      {% if value.text %}<p class="mt-2 text-ink-soft">{{ value.text }}</p>{% endif %}
+    </div>
+    {% if company.phone %}
+      <a href="{{ company.phone_link }}" class="btn btn-primary min-h-12 px-6 text-base">{% translate "Call" %} {{ company.phone }}</a>
+    {% else %}
+      <a href="{% url 'storefront:cars' %}" class="btn btn-primary min-h-12 px-6 text-base">{% translate "Find free cars" %}</a>
+    {% endif %}
+  </div>
+</section>

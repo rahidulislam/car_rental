@@ -32,7 +32,8 @@ Last updated: 2026-12-06
   Next PR: new phone-based user in `renten.rental.accounts`.
 - Customer site (`renten.rental.storefront`, design option A): this PR adds
   `/bn/` and `/en/` URLs, Bengali translations and trip search at
-  `/<lang>/cars/` (C1); `/` opens it. Next: home page, car page, checkout.
+  `/<lang>/cars/` (C1). Then the Wagtail home page (`renten.rental.cms`,
+  FR-13) in its own PR; `/` opens it. Next: car page, checkout.
 - EPS follow-up: IPN once EPS confirms its format.
 - `/manage/` dashboard (plan task 5): next are
   customers and KYC review, cars, pricing; "Collected" on the dashboard now

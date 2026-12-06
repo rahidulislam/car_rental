@@ -145,6 +145,24 @@ def test_no_plan_means_no_quote(
         pricing.quote(request_for(category, at(4, 1)))
 
 
+def test_daily_rates_use_the_plan_that_would_price_a_pickup_then(
+    make_plan: Any, pricing: PricingService, category: VehicleCategory
+) -> None:
+    make_plan()
+    make_plan(name="Eid", daily=Money(7_000_00), valid_period=EID, priority=1)
+
+    assert pricing.daily_rates(at(3, 1)) == {category.public_id: Money(5_000_00)}
+    assert pricing.daily_rates(at(3, 16)) == {category.public_id: Money(7_000_00)}
+
+
+def test_daily_rates_leave_out_categories_without_a_plan(
+    pricing: PricingService, category: VehicleCategory, make_plan: Any
+) -> None:
+    make_plan(valid_period=EID)
+
+    assert pricing.daily_rates(at(4, 1)) == {}
+
+
 # --- the quote -------------------------------------------------------------------
 
 

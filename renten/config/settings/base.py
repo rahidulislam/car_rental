@@ -38,6 +38,17 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "django.contrib.postgres",
+    # Wagtail: editor content of the customer site (renten.rental.cms)
+    "wagtail.sites",
+    "wagtail.users",
+    "wagtail.snippets",
+    "wagtail.images",
+    "wagtail.documents",
+    "wagtail.search",
+    "wagtail.admin",
+    "wagtail",
+    "modelcluster",
+    "taggit",
     # Shared kernel
     "renten.shared.outbox.apps.OutboxConfig",
     "renten.shared.audit.apps.AuditConfig",
@@ -50,6 +61,7 @@ INSTALLED_APPS = [
     "renten.rental.payments.apps.PaymentsConfig",
     "renten.rental.manage.apps.ManageConfig",
     "renten.rental.storefront.apps.StorefrontConfig",
+    "renten.rental.cms.apps.CmsConfig",
     # Legacy 2020 user model; replaced by renten.rental.accounts (ADR-014).
     "accounts",
 ]
@@ -59,7 +71,7 @@ AUTH_USER_MODEL = "accounts.User"
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
-    "django.middleware.locale.LocaleMiddleware",
+    "renten.config.middleware.SiteLocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
@@ -142,3 +154,11 @@ RENTEN_COMPANY_PHONE = env.str("RENTEN_COMPANY_PHONE", default="")
 RENTEN_COMPANY_ADDRESS = env.str("RENTEN_COMPANY_ADDRESS", default="")
 # The language "/" opens the customer site in.
 RENTEN_SITE_LANGUAGE = env.str("RENTEN_SITE_LANGUAGE", default="bn")
+
+# Wagtail (FR-13). Editors use /cms/; pages exist once per site language.
+WAGTAIL_SITE_NAME = RENTEN_COMPANY_NAME
+WAGTAILADMIN_BASE_URL = env.str(
+    "WAGTAILADMIN_BASE_URL", default="http://localhost:8000"
+)
+WAGTAIL_I18N_ENABLED = True
+WAGTAIL_CONTENT_LANGUAGES = LANGUAGES

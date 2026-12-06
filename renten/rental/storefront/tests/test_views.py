@@ -30,7 +30,7 @@ def test_the_site_root_opens_in_the_company_language(
     settings.RENTEN_SITE_LANGUAGE = "bn"
     response = client.get("/")
     assert response.status_code == 302
-    assert response["Location"] == "/bn/cars/"
+    assert response["Location"] == "/bn/"
 
 
 def test_pages_are_served_in_bengali_and_english(client: Client, db: None) -> None:
