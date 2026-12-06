@@ -5,6 +5,8 @@ from uuid import uuid4
 
 import pytest
 
+from renten.rental.accounts.domain import Role, permissions_for
+from renten.rental.accounts.services import StaffActor
 from renten.rental.bookings.domain import BookingStatus
 from renten.rental.bookings.models import Booking
 from renten.rental.bookings.tests.conftest import World, at
@@ -17,8 +19,6 @@ from renten.rental.manage.dashboard import (
     day_window,
     month_window,
 )
-from renten.rental.staff.domain import Role, permissions_for
-from renten.rental.staff.services import StaffActor
 from renten.shared.actors import ActorRef
 from renten.shared.money import Money
 from renten.shared.periods import DateRange

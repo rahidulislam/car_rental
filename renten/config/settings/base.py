@@ -42,19 +42,19 @@ INSTALLED_APPS = [
     "renten.shared.outbox.apps.OutboxConfig",
     "renten.shared.audit.apps.AuditConfig",
     # Rental contexts
+    "renten.rental.accounts.apps.AccountsConfig",
     "renten.rental.fleet.apps.FleetConfig",
     "renten.rental.pricing.apps.PricingConfig",
     "renten.rental.customers.apps.CustomersConfig",
     "renten.rental.bookings.apps.BookingsConfig",
-    "renten.rental.staff.apps.StaffConfig",
     "renten.rental.payments.apps.PaymentsConfig",
     "renten.rental.manage.apps.ManageConfig",
     "renten.rental.storefront.apps.StorefrontConfig",
-    # Legacy 2020 user model; replaced by renten.rental.accounts (ADR-014).
-    "accounts",
 ]
 
 AUTH_USER_MODEL = "accounts.User"
+# Staff sign in with their phone number or email (ADR-014).
+AUTHENTICATION_BACKENDS = ["renten.rental.accounts.backends.PhoneOrEmailBackend"]
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",

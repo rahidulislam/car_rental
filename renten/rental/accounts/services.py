@@ -2,7 +2,7 @@
 
 Django authenticates (login, password, session); this context decides what
 the signed-in user may do, as an ``Actor`` for every other service. Audit
-entries carry IDs and roles only, never names or emails.
+entries carry IDs and roles only, never names, phones or emails.
 """
 
 from __future__ import annotations
@@ -11,10 +11,9 @@ from dataclasses import dataclass
 from typing import Any
 from uuid import UUID
 
-from django.contrib.auth import get_user_model
 from django.db import IntegrityError, transaction
 
-from renten.rental.staff.domain import (
+from renten.rental.accounts.domain import (
     AlreadyMember,
     MemberStatus,
     NoChange,
@@ -22,7 +21,8 @@ from renten.rental.staff.domain import (
     check_keeps_an_owner,
     permissions_for,
 )
-from renten.rental.staff.models import Membership
+from renten.rental.accounts.models import Membership
+from renten.rental.accounts.selectors import find_user
 from renten.shared.actors import ActorKind, ActorRef
 from renten.shared.audit.services import record_audit
 from renten.shared.clock import Clock
@@ -46,6 +46,7 @@ class StaffActor:
 @dataclass(frozen=True, slots=True)
 class MemberRow:
     public_id: UUID
+    phone: str
     email: str
     name: str
     role: Role
@@ -59,6 +60,7 @@ def _label(user: Any) -> str:
 def _row(member: Membership) -> MemberRow:
     return MemberRow(
         public_id=member.public_id,
+        phone=member.user.phone,
         email=member.user.email,
         name=_label(member.user),
         role=Role(member.role),
@@ -97,21 +99,22 @@ class StaffService:
         return [
             _row(m)
             for m in Membership.objects.select_related("user").order_by(
-                "role", "user__email"
+                "role", "user__phone"
             )
         ]
 
     @transaction.atomic
-    def add_member(self, actor: Actor, *, email: str, role: Role) -> Membership:
-        """Give an existing user account a role at this company."""
+    def add_member(self, actor: Actor, *, login: str, role: Role) -> Membership:
+        """Give an existing user account, found by phone or email, a role at
+        this company."""
         authorize(actor, STAFF_MANAGE)
-        return self._add(actor.ref, email=email, role=role)
+        return self._add(actor.ref, login=login, role=role)
 
     @transaction.atomic
-    def grant_from_console(self, *, email: str, role: Role) -> Membership:
+    def grant_from_console(self, *, login: str, role: Role) -> Membership:
         """For ``manage.py grant_role``: the first owner has nobody to add
         them, so the server operator does. Audited as a system action."""
-        return self._add(ActorRef.system("grant_role"), email=email, role=role)
+        return self._add(ActorRef.system("grant_role"), login=login, role=role)
 
     @transaction.atomic
     def change_role(self, actor: Actor, member_id: UUID, role: Role) -> Membership:
@@ -147,10 +150,10 @@ class StaffService:
 
     # --- helpers -----------------------------------------------------------
 
-    def _add(self, by: ActorRef, *, email: str, role: Role) -> Membership:
-        user = get_user_model().objects.filter(email__iexact=email.strip()).first()
+    def _add(self, by: ActorRef, *, login: str, role: Role) -> Membership:
+        user = find_user(login)
         if user is None:
-            raise NotFound("no user account with this email")
+            raise NotFound("no user account with this phone or email")
         try:
             with transaction.atomic():
                 member = Membership.objects.create(
