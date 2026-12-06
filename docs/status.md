@@ -25,11 +25,12 @@ Last updated: 2026-12-06
 | 26 | `/manage/` counter booking and booking page | FR-06 |
 | 27 | `/manage/` booking list and search | T7 |
 | 28 | Online payment through EPS (ADR-013) | FR-05 |
+| 29 | Retire the legacy public apps (ADR-014) | — |
 
 ## In progress
 
-- Retiring the legacy 2020 apps (ADR-014): public apps removed (PR 29).
-  Next PR: new phone-based user in `renten.rental.accounts`.
+- Retiring the legacy 2020 apps (ADR-014): public apps removed (PR 29);
+  new phone-based user in `renten.rental.accounts` in review (PR 30).
 - Customer site (`renten.rental.storefront`, design option A): this PR adds
   `/bn/` and `/en/` URLs, Bengali translations and trip search at
   `/<lang>/cars/` (C1); `/` opens it. Next: home page, car page, checkout.
