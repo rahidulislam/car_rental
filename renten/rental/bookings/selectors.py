@@ -1,4 +1,5 @@
-"""Read-only booking selectors for the staff dashboard (T11).
+"""Read-only booking selectors for the staff dashboard (T11) and booking
+list (T7).
 
 Each query authorizes first and returns plain rows, so views and templates
 never touch the ORM. Day and month windows are given by the caller in the
@@ -7,12 +8,14 @@ company's local time; this module does not decide what "today" means.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 from uuid import UUID
 
+from django.core.paginator import Paginator
 from django.db.models import Q, QuerySet
 
 from renten.rental.bookings.domain import BookingStatus, Channel
@@ -107,23 +110,111 @@ def _lines(snapshot: Mapping[str, Any]) -> tuple[PriceLine, ...]:
     )
 
 
-def _rows(bookings: QuerySet[Booking], order: str) -> list[BookingRow]:
-    selected = bookings.select_related("customer", "category", "vehicle").order_by(
-        order, "ref"
+def _row(booking: Booking) -> BookingRow:
+    return BookingRow(
+        public_id=booking.public_id,
+        ref=booking.ref,
+        status=BookingStatus(booking.status),
+        period=from_tstzrange(booking.period),
+        customer_name=booking.customer.name,
+        customer_phone=booking.customer.phone,
+        category_name=booking.category.name,
+        registration_no=booking.vehicle.registration_no,
     )
-    return [
-        BookingRow(
-            public_id=booking.public_id,
-            ref=booking.ref,
-            status=BookingStatus(booking.status),
-            period=from_tstzrange(booking.period),
-            customer_name=booking.customer.name,
-            customer_phone=booking.customer.phone,
-            category_name=booking.category.name,
-            registration_no=booking.vehicle.registration_no,
+
+
+def _with_parties(bookings: QuerySet[Booking]) -> QuerySet[Booking]:
+    return bookings.select_related("customer", "category", "vehicle")
+
+
+def _rows(bookings: QuerySet[Booking], order: str) -> list[BookingRow]:
+    return [_row(b) for b in _with_parties(bookings).order_by(order, "ref")]
+
+
+# --- the booking list (T7) ---------------------------------------------------
+
+PAGE_SIZE = 25
+# A phone search needs a few digits, so "1" does not match every customer.
+MIN_PHONE_DIGITS = 3
+_BENGALI_DIGITS = str.maketrans("০১২৩৪৫৬৭৮৯", "0123456789")
+
+
+@dataclass(frozen=True, slots=True)
+class BookingFilter:
+    """What staff narrow the booking list by. Empty fields do not filter.
+
+    ``trip_from`` and ``trip_to`` keep bookings whose rental period overlaps
+    ``[trip_from, trip_to)``; either may be open."""
+
+    text: str = ""
+    status: BookingStatus | None = None
+    trip_from: datetime | None = None
+    trip_to: datetime | None = None
+    category_id: UUID | None = None
+    location_id: UUID | None = None
+
+    @property
+    def is_empty(self) -> bool:
+        return self == BookingFilter()
+
+
+@dataclass(frozen=True, slots=True)
+class BookingPage:
+    rows: tuple[BookingRow, ...]
+    total: int
+    number: int
+    pages: int
+
+    @property
+    def has_previous(self) -> bool:
+        return self.number > 1
+
+    @property
+    def has_next(self) -> bool:
+        return self.number < self.pages
+
+
+def _phone_digits(text: str) -> str | None:
+    """The digits of a typed phone number as they appear in a stored
+    ``+880…`` number, or ``None`` if the text is not a phone number."""
+    compact = re.sub(r"[\s\-+()]", "", text.translate(_BENGALI_DIGITS))
+    if not compact.isdigit() or len(compact) < MIN_PHONE_DIGITS:
+        return None
+    return compact.removeprefix("88") if compact.startswith("880") else compact
+
+
+def _text_match(text: str) -> Q:
+    """Reference, customer name, car registration, or customer phone."""
+    match = (
+        Q(ref__icontains=text)
+        | Q(customer__name__icontains=text)
+        | Q(vehicle__registration_no__icontains=text)
+    )
+    digits = _phone_digits(text)
+    if digits is not None:
+        match |= Q(customer__phone__contains=digits)
+    return match
+
+
+def _filtered(criteria: BookingFilter) -> QuerySet[Booking]:
+    bookings = Booking.objects.all()
+    text = criteria.text.strip()
+    if text:
+        bookings = bookings.filter(_text_match(text))
+    if criteria.status is not None:
+        bookings = bookings.filter(status=criteria.status)
+    if criteria.trip_from is not None:
+        bookings = bookings.filter(period__endswith__gt=criteria.trip_from)
+    if criteria.trip_to is not None:
+        bookings = bookings.filter(period__startswith__lt=criteria.trip_to)
+    if criteria.category_id is not None:
+        bookings = bookings.filter(category__public_id=criteria.category_id)
+    if criteria.location_id is not None:
+        # Bookings carry no branch yet; a car's home location stands in.
+        bookings = bookings.filter(
+            vehicle__home_location__public_id=criteria.location_id
         )
-        for booking in selected
-    ]
+    return bookings
 
 
 def _starts_in(window: DateRange) -> Q:
@@ -201,6 +292,23 @@ class BookingQueries:
         return Booking.objects.filter(
             status=BookingStatus.HELD, hold_expires_at__gt=self.clock.now()
         ).count()
+
+    def search(
+        self, actor: Actor, criteria: BookingFilter, page: int = 1
+    ) -> BookingPage:
+        """Bookings matching ``criteria``, latest pickup first, one page at a
+        time. A page number past the end gives the last page."""
+        authorize(actor, BOOKINGS_VIEW)
+        ordered = _with_parties(_filtered(criteria)).order_by(
+            "-period__startswith", "-ref"
+        )
+        found = Paginator(ordered, PAGE_SIZE).get_page(page)
+        return BookingPage(
+            rows=tuple(_row(booking) for booking in found),
+            total=found.paginator.count,
+            number=found.number,
+            pages=found.paginator.num_pages,
+        )
 
     def detail(self, actor: Actor, booking_id: UUID) -> BookingDetail:
         authorize(actor, BOOKINGS_VIEW)
