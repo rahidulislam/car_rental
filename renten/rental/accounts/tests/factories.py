@@ -1,4 +1,4 @@
-"""Test accounts with unique phone numbers."""
+"""Test accounts with unique emails and phone numbers."""
 
 from __future__ import annotations
 
@@ -18,4 +18,7 @@ def next_phone() -> str:
 def make_account(
     email: str = "", *, password: str = "x-long-password", **extra: Any
 ) -> User:
-    return User.objects.create_user(next_phone(), password, email=email, **extra)
+    """An account; a unique email and phone are made up when not given."""
+    n = next(_numbers)
+    extra.setdefault("phone", f"017{n:08d}")
+    return User.objects.create_user(email or f"user{n}@example.test", password, **extra)

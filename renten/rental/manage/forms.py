@@ -24,8 +24,7 @@ LOCAL_INPUT = "%Y-%m-%dT%H:%M"
 
 
 class StaffLoginForm(AuthenticationForm):
-    """Phone number or email in one box; the accounts backend resolves it.
-    The default field would take the length limit of the phone column."""
+    """Email or phone number in one box; the accounts backend resolves it."""
 
     username = forms.CharField(max_length=254, strip=True)
 

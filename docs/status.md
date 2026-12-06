@@ -26,7 +26,8 @@ Last updated: 2026-12-06
 | 27 | `/manage/` booking list and search | T7 |
 | 28 | Online payment through EPS (ADR-013) | FR-05 |
 | 29 | Retire legacy public apps, templates, static, `db.sqlite3` (ADR-014) | — |
-| 30 | Phone-based user model in `renten.rental.accounts` (ADR-014) | — |
+| 30 | New user model in `renten.rental.accounts`; legacy `accounts` deleted (ADR-014) | — |
+| 32 | Email-first user: email required, phone optional | — |
 
 ## In progress
 
