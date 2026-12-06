@@ -11,7 +11,8 @@ subscription. Renten is built **in this repo**
 All code lives under `renten/` on Django 6.1 and PostgreSQL; project
 configuration is in `renten/config/`. The 2020 apps are retired
 ([ADR-014](docs/adr/014-retire-legacy-apps.md)); the user model is the
-phone-based `renten.rental.accounts.User` (sign in with phone or email).
+email-first `renten.rental.accounts.User` (email required, phone optional;
+sign in with either).
 
 Current phase: **Phase 1, Core rental** (single tenant). See
 [docs/roadmap.md](docs/roadmap.md).

@@ -30,24 +30,29 @@ def test_grant_role_reports_an_unknown_login() -> None:
 def test_create_user_makes_an_account_that_can_sign_in() -> None:
     with mock.patch("getpass.getpass", return_value=PASSWORD):
         call_command(
-            "create_user", "01811-223344", "--email", "Boss@Example.com", "--name", "B"
+            "create_user", "Boss@Example.com", "--phone", "01811-223344", "--name", "B"
         )
     user = User.objects.get()
-    assert (user.phone, user.email, user.name) == (
-        "+8801811223344",
-        "boss@example.com",
-        "B",
-    )
+    assert user.phone == "+8801811223344"
+    assert (user.email, user.name) == ("boss@example.com", "B")
     assert user.check_password(PASSWORD)
+
+
+def test_create_user_without_a_phone() -> None:
+    with mock.patch("getpass.getpass", return_value=PASSWORD):
+        call_command("create_user", "solo@example.com")
+    assert User.objects.get().phone == ""
 
 
 def test_create_user_refuses_bad_input() -> None:
     with mock.patch("getpass.getpass", return_value=PASSWORD):
+        with pytest.raises(CommandError, match="email"):
+            call_command("create_user", "not-an-email")
         with pytest.raises(CommandError, match="Bangladeshi"):
-            call_command("create_user", "12345")
-        call_command("create_user", "01811223344")
+            call_command("create_user", "a@example.com", "--phone", "12345")
+        call_command("create_user", "a@example.com")
         with pytest.raises(CommandError, match="exists"):
-            call_command("create_user", "+8801811223344")
+            call_command("create_user", "A@example.com")
     with mock.patch("getpass.getpass", side_effect=[PASSWORD, "different"]):
         with pytest.raises(CommandError, match="do not match"):
-            call_command("create_user", "01911223344")
+            call_command("create_user", "b@example.com")

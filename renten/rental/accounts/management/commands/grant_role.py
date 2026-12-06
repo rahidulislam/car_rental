@@ -11,11 +11,11 @@ from renten.shared.errors import DomainError
 class Command(BaseCommand):
     help = (
         "Give an existing user account a staff role, e.g. the company's first "
-        "owner: manage.py grant_role 01711223344 owner (phone or email)"
+        "owner: manage.py grant_role owner@example.com owner (email or phone)"
     )
 
     def add_arguments(self, parser: CommandParser) -> None:
-        parser.add_argument("login", help="phone number or email")
+        parser.add_argument("login", help="email or phone number")
         parser.add_argument("role", choices=[r.value for r in Role])
 
     def handle(self, *args: Any, **options: Any) -> None:

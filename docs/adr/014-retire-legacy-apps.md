@@ -56,9 +56,12 @@ sharing the Tailwind tokens in `assets/css/renten.css` with `/manage/`.
   fresh `accounts` `0001_initial`, so every development database is dropped
   and recreated once (`migrate`, then `create_user` and `grant_role`, then
   any seed or gateway commands such as `set_gateway_account eps`).
-- The user model: phone required and unique (E.164), email optional and
-  unique ignoring case, `name`, `preferred_language` (default Bangla). Staff
-  sign in with phone or email. Without the legacy signup page, accounts are
+- The user model (owner decision, 2026-12-06, migration `0002_email_login`):
+  email required and unique ignoring case, phone optional and unique when
+  set (E.164), `name`, `preferred_language` (default Bangla). Staff sign in
+  with email or phone. Email first because a required phone would need an
+  SMS provider to verify sign-ups, which costs money; walk-in customers stay
+  phone-keyed `customers.Customer` records and need no account. Without the legacy signup page, accounts are
   made with `manage.py create_user` until a team screen exists in
   `/manage/`.
 - `db.sqlite3` is no longer tracked but remains in git history. Scrubbing
