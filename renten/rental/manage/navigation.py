@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from django.utils.functional import Promise
 from django.utils.translation import gettext_lazy as _
 
-from renten.rental.staff.services import StaffActor
+from renten.rental.accounts.services import StaffActor
 from renten.shared.permissions import (
     BILLING_MANAGE,
     BOOKINGS_CREATE,

@@ -1,6 +1,6 @@
 import pytest
 
-from renten.rental.staff.domain import (
+from renten.rental.accounts.domain import (
     LastOwner,
     MemberStatus,
     Role,

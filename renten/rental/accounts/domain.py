@@ -30,6 +30,13 @@ def permissions_for(role: Role) -> frozenset[str]:
     return DEFAULT_ROLE_PERMISSIONS[role.value]
 
 
+class Language(StrEnum):
+    """Interface language a user prefers (Bangla first)."""
+
+    BN = "bn"
+    EN = "en"
+
+
 class LastOwner(DomainError):
     """The company must keep at least one active owner."""
 
