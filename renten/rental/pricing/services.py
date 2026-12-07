@@ -3,6 +3,7 @@ is public (the design's ``POST /quotes/``) and takes no actor."""
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Any
 from uuid import UUID
 
@@ -261,22 +262,41 @@ class PricingService:
             ),
         )
 
+    def daily_rates(self, at: datetime) -> dict[UUID, Money]:
+        """Each category's daily self-drive rate, from the plan that would
+        price a pickup at ``at``; categories with no plan are left out.
+        Public: the booking site shows "from ৳X a day"."""
+        rates: dict[UUID, Money] = {}
+        for plan in _plans_valid_at(at).select_related("category"):
+            rates.setdefault(plan.category.public_id, Money(plan.daily_paisa))
+        return rates
+
     def _plan_at_pickup(self, request: QuoteRequest) -> RatePlan:
         pickup = request.period.start
         plan = (
-            RatePlan.objects.select_related("policy")
+            _plans_valid_at(pickup)
+            .select_related("policy")
             .filter(category__public_id=request.category_id)
-            .filter(Q(valid_period__isnull=True) | Q(valid_period__contains=pickup))
-            .annotate(
-                dated=Case(
-                    When(valid_period__isnull=True, then=Value(0)),
-                    default=Value(1),
-                    output_field=models.IntegerField(),
-                )
-            )
-            .order_by("-priority", "-dated")
             .first()
         )
         if plan is None:
             raise NoRatePlan(f"no rate plan for {request.category_id} at {pickup}")
         return plan
+
+
+def _plans_valid_at(at: datetime) -> models.QuerySet[RatePlan]:
+    """Plans that apply to a pickup at ``at``, the winning plan first for
+    each category: highest priority, then dated (seasonal) over undated."""
+    return (
+        RatePlan.objects.filter(
+            Q(valid_period__isnull=True) | Q(valid_period__contains=at)
+        )
+        .annotate(
+            dated=Case(
+                When(valid_period__isnull=True, then=Value(0)),
+                default=Value(1),
+                output_field=models.IntegerField(),
+            )
+        )
+        .order_by("-priority", "-dated")
+    )

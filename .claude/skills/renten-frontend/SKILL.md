@@ -46,6 +46,16 @@ map and design tokens).
 - **Content.** Use `[PLACEHOLDER]` values, never invented prices or contact
   details.
 
+## Customer site
+
+- `renten.rental.storefront`: booking pages (search, car list, later car
+  page and checkout) as plain views under `i18n_patterns` (`/bn/`, `/en/`).
+- `renten.rental.cms` (Wagtail): editor content. `HomePage` is a
+  StreamField of fixed-design blocks in `cms/blocks.py`; a block that shows
+  live data reads it through services in `get_context`. Editors use
+  `/cms/`. New strings: `makemessages -l bn` (ignore `.venv`), fill
+  `locale/bn/LC_MESSAGES/django.po`, `compilemessages`, commit both files.
+
 ## Tailwind build
 
 `assets/css/renten.css` is the source: tokens as CSS variables in `:root`

@@ -11,7 +11,7 @@ def test_site_root_opens_the_customer_site(client: Client) -> None:
     response = client.get("/")
 
     assert response.status_code == 302
-    assert response["Location"] == "/bn/cars/"
+    assert response["Location"] == "/bn/"
 
 
 def test_the_staff_dashboard_keeps_its_unprefixed_url() -> None:

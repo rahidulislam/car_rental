@@ -12,6 +12,7 @@ questions" section of [system-design.md](system-design.md).
 | Parallel threads touching booking code | Merge conflicts, regressions | Medium | One booking task in flight at a time | Claude |
 | Legacy `db.sqlite3` untracked (ADR-014) but still in git history | Privacy exposure if the repo is shared | Low | Scrub history only with the owner's yes (needs a force-push) | Owner decides |
 | Stale dependabot PRs 9 and 12 against `main` | Noise, confusion | Low | Close them | Owner |
+| `/cms/` (Wagtail admin) uses Django superuser and Wagtail's own permissions, not Renten roles | An editor role cannot be granted from `/manage/` yet; only a superuser can edit the site | Medium | Map Renten's owner and editor roles to Wagtail access in the accounts PR (ADR-014 step 2) | Claude |
 | `.idea/` and `.vscode/` tracked | Noise in diffs | Low | Untrack and ignore | Claude, with yes |
 
 ## Open questions for the owner

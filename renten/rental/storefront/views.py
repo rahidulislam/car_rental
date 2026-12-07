@@ -5,7 +5,6 @@ is still an open owner decision."""
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass
 from functools import wraps
 from zoneinfo import ZoneInfo
 
@@ -17,6 +16,7 @@ from django.utils import timezone, translation
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET
 
+from renten.rental.storefront.company import company
 from renten.rental.storefront.forms import TripSearchForm
 from renten.rental.storefront.search import PickupNotInFuture, TripSearch
 from renten.shared.clock import Clock, SystemClock
@@ -31,28 +31,6 @@ def clock() -> Clock:
     return SystemClock()
 
 
-@dataclass(frozen=True, slots=True)
-class Company:
-    """What the site shows about the rental company. Empty values are
-    left off the page, never filled with made-up details."""
-
-    name: str
-    phone: str
-    address: str
-
-    @property
-    def phone_link(self) -> str:
-        return "tel:" + "".join(c for c in self.phone if c.isdigit() or c == "+")
-
-
-def company() -> Company:
-    return Company(
-        name=settings.RENTEN_COMPANY_NAME,
-        phone=settings.RENTEN_COMPANY_PHONE,
-        address=settings.RENTEN_COMPANY_ADDRESS,
-    )
-
-
 def in_business_time(view: View) -> View:
     @wraps(view)
     def wrapper(request: HttpRequest) -> HttpResponse:
@@ -64,9 +42,9 @@ def in_business_time(view: View) -> View:
 
 @require_GET
 def root(request: HttpRequest) -> HttpResponse:
-    """``/`` opens the site in the company's language."""
+    """``/`` opens the home page in the company's language."""
     with translation.override(settings.RENTEN_SITE_LANGUAGE):
-        return redirect(reverse("storefront:cars"))
+        return redirect(reverse("wagtail_serve", args=[""]))
 
 
 @require_GET

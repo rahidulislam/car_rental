@@ -1,0 +1,12 @@
+<section class="bg-[#0e1116] text-white dark:bg-panel">
+  <div class="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-10 px-4 py-10 sm:px-6 lg:py-16">
+    <div class="min-w-0 flex-[1_1_380px]">
+      {% if value.eyebrow %}<p class="mb-3 text-sm font-semibold tracking-wide text-[#ffb59c]">{{ value.eyebrow }}</p>{% endif %}
+      <h1 class="font-display text-[clamp(32px,4.2vw,52px)] leading-tight font-bold">{{ value.heading }}</h1>
+      {% if value.text %}<p class="mt-4 max-w-xl text-lg leading-relaxed text-[#c7cdd4]">{{ value.text }}</p>{% endif %}
+    </div>
+    <div class="min-w-0 flex-[1_1_420px]">
+      {% include "storefront/partials/trip_form.html" %}
+    </div>
+  </div>
+</section>

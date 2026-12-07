@@ -14,7 +14,7 @@ arrive early. One branch per task group, PR into `dev`.
 | 4c | Retire legacy apps (ADR-014): public apps, templates, static, `db.sqlite3`; then new phone-based user in `renten.rental.accounts` | — | 2.5 days | Owner's yes (2026-12-06) | Done (PRs 29, 30, 32) |
 | 4 | Payments: gateway interface, EPS (ADR-013), return pages, reconciliation | FR-05 | 5 days | EPS sandbox account | Done (PR 28); IPN waits on EPS |
 | 5 | `/manage/` dashboard: fleet, pricing, counter booking, KYC check | FR-01, FR-03, FR-06, FR-09 | 8 days | — | In progress: shell, home page, Tailwind (PR 24); counter booking (PR 26); booking list (PR 27) |
-| 6 | Public booking site: search, car page, checkout, customer account | FR-02, FR-05 | 7 days | 3, 4 | In progress: design option A picked; trip search with Bengali/English URLs in review |
+| 6 | Public booking site: search, car page, checkout, customer account | FR-02, FR-05 | 7 days | 3, 4 | In progress: trip search done (PR 31); Wagtail home page in review |
 | 7 | Pickup and return check with final bill | FR-07 | 4 days | 5 | Not started |
 | 8 | Calendar view of busy cars | FR-11 | 2 days | 5 | Not started |
 | 9 | SMS and email notifications | FR-12 | 3 days | SMS gateway choice | Not started |

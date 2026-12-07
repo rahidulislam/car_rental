@@ -1,0 +1,30 @@
+{% load i18n storefront_tags %}
+<section class="mx-auto w-full max-w-6xl px-4 pt-14 pb-6 sm:px-6">
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h2 class="text-[clamp(24px,2.5vw,32px)] font-bold">{{ value.heading }}</h2>
+      {% if value.text %}<p class="mt-2 text-muted">{{ value.text }}</p>{% endif %}
+    </div>
+    <a href="{% url 'storefront:cars' %}" class="font-semibold">{% translate "Check free cars for your dates" %}</a>
+  </div>
+  {% if cars %}
+  <ul class="mt-6 grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-5">
+    {% for car in cars %}
+    <li class="flex flex-col overflow-hidden rounded-xl border border-line bg-panel">
+      <div class="flex h-36 items-center justify-center bg-panel-soft" aria-hidden="true">
+        <svg width="150" height="60" viewBox="0 0 150 60" fill="none" stroke="currentColor" stroke-width="2" class="text-muted"><path d="M10 42h130M18 42l6-14c2-5 6-8 12-8h52c6 0 10 2 14 6l12 10 16 2c4 1 6 3 6 6v4H10z"/><circle cx="40" cy="44" r="8"/><circle cx="112" cy="44" r="8"/></svg>
+      </div>
+      <div class="flex flex-1 flex-col gap-2 p-4">
+        <h3 class="text-[17px] font-semibold">{{ car.category.name }}</h3>
+        <p class="text-sm text-muted">{{ car.category.kind|label }} · {{ car.category.transmission|label }} · {% blocktranslate count seats=car.category.seats %}{{ seats }} seat{% plural %}{{ seats }} seats{% endblocktranslate %}</p>
+        {% if car.daily %}
+          <p class="mt-auto pt-2 text-sm text-muted">{% blocktranslate with price=car.daily|taka %}from <b class="font-display text-xl text-ink tabular-nums">{{ price }}</b> a day{% endblocktranslate %}</p>
+        {% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+    <p class="mt-6 rounded-xl border border-line bg-panel p-6 text-muted">{% translate "No cars are listed yet." %}</p>
+  {% endif %}
+</section>
