@@ -30,12 +30,15 @@ Last updated: 2026-12-12
 | 31 | Customer trip search in Bengali and English | C1 |
 | 32 | Email-first user: email required, phone optional | — |
 | 33 | Wagtail home page in Bengali and English (`renten.rental.cms`) | FR-13 |
+| 34 | Car page with trip price and rules | C2 |
+| 35 | Guest checkout with online payment | C3, FR-05 |
 
 ## In progress
 
 - Customer site, design option A: trip search (PR 31) and the Wagtail home
-  page (PR 33) and the car page (PR 34) done. This PR: guest checkout
-  (C3). Next: booking email with notifications (FR-12), customer account.
+  page (PR 33), car page (PR 34) and guest checkout (PR 35) done. This PR:
+  booking confirmation email (FR-12) and the customer's booking page. Next:
+  "My bookings".
 - EPS follow-up: IPN once EPS confirms its format.
 - `/manage/` dashboard (plan task 5): next are
   customers and KYC review, cars, pricing; "Collected" on the dashboard now
@@ -43,7 +46,7 @@ Last updated: 2026-12-12
 
 ## Not started (Phase 1)
 
-Pickup/return (FR-07), calendar (FR-11), notifications (FR-12), amendments
+Pickup/return (FR-07), calendar (FR-11), SMS notifications (FR-12), amendments
 (FR-08), Bangla UI for `/manage/`, staging deploy. Order and estimates: [06-plan.md](06-plan.md).
 
 ## Waiting on the owner

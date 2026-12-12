@@ -9,6 +9,7 @@ from django.utils.functional import Promise
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext
 
+from renten.rental.bookings.domain import BookingStatus
 from renten.rental.fleet.domain import Fuel, Transmission, VehicleKind
 from renten.rental.pricing.domain.quote import LineKind, QuoteLine
 from renten.rental.pricing.domain.terms import CancellationRule
@@ -91,3 +92,26 @@ def cancellation(rule: CancellationRule) -> str:
         rule.hours_before,
     )
     return hours % {"n": rule.hours_before, "pct": rule.refund_pct}
+
+
+# A customer's view of their booking: (label, badge classes written out in
+# full so Tailwind finds them).
+BOOKING_STATUSES: dict[str, tuple[Promise, str]] = {
+    BookingStatus.HELD: (_("Waiting for payment"), "bg-info-soft text-info"),
+    BookingStatus.CONFIRMED: (_("Confirmed"), "bg-ok-soft text-ok"),
+    BookingStatus.EXPIRED: (_("Not paid in time"), "bg-panel-soft text-muted"),
+    BookingStatus.CANCELLED: (_("Cancelled"), "bg-danger-soft text-danger"),
+    BookingStatus.PICKED_UP: (_("On the road"), "bg-warn-soft text-warn"),
+    BookingStatus.RETURNED: (_("Returned"), "bg-ok-soft text-ok"),
+    BookingStatus.CLOSED: (_("Completed"), "bg-ok-soft text-ok"),
+}
+
+
+@register.filter
+def status_label(status: str) -> str:
+    return str(BOOKING_STATUSES[status][0])
+
+
+@register.filter
+def status_badge(status: str) -> str:
+    return BOOKING_STATUSES[status][1]

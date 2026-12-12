@@ -1,0 +1,85 @@
+"""Sending customer emails. Templates come in the customer's language;
+links go to the public site at ``RENTEN_SITE_URL``."""
+
+from __future__ import annotations
+
+import logging
+from uuid import UUID
+
+from django.conf import settings
+from django.core.mail import EmailMultiAlternatives
+from django.db import IntegrityError, transaction
+from django.template.loader import render_to_string
+from django.urls import reverse
+from django.utils import timezone, translation
+
+from renten.rental.bookings.links import booking_token
+from renten.rental.bookings.services import booking_notice
+from renten.shared.clock import Clock
+from renten.shared.formatting import format_taka
+
+from .models import SentEmail
+
+logger = logging.getLogger(__name__)
+
+BOOKING_CONFIRMED = "booking_confirmed"
+
+
+def booking_url(booking_id: UUID, language: str) -> str:
+    """The customer's own booking page, opened by a signed link."""
+    with translation.override(language):
+        path = reverse("storefront:booking", args=[booking_token(booking_id)])
+    site: str = settings.RENTEN_SITE_URL
+    return site.rstrip("/") + path
+
+
+class NotificationService:
+    def __init__(self, clock: Clock) -> None:
+        self.clock = clock
+
+    @transaction.atomic
+    def booking_confirmed(self, event_id: UUID, booking_id: UUID) -> bool:
+        """Email the customer that their booking is confirmed. Returns
+        whether an email went out: not for a repeated event or a customer
+        without an email address. If sending fails the row is rolled back
+        and the outbox retries."""
+        notice = booking_notice(booking_id)
+        if not notice.customer_email:
+            return False
+        try:
+            with transaction.atomic():
+                SentEmail.objects.create(
+                    event_id=event_id,
+                    kind=BOOKING_CONFIRMED,
+                    booking_id=booking_id,
+                    sent_at=self.clock.now(),
+                )
+        except IntegrityError:
+            return False  # already sent for this event
+        language = notice.customer_language or settings.RENTEN_SITE_LANGUAGE
+        context = {
+            "notice": notice,
+            "company_name": settings.RENTEN_COMPANY_NAME,
+            "company_phone": settings.RENTEN_COMPANY_PHONE,
+            "url": booking_url(booking_id, language),
+            "payable": format_taka(notice.quote.payable),
+            "deposit": format_taka(notice.quote.deposit),
+        }
+        with (
+            translation.override(language),
+            timezone.override(settings.RENTEN_TIME_ZONE),
+        ):
+            subject = render_to_string(
+                "notifications/email/booking_confirmed_subject.txt", context
+            ).strip()
+            text = render_to_string(
+                "notifications/email/booking_confirmed.txt", context
+            )
+            html = render_to_string(
+                "notifications/email/booking_confirmed.html", context
+            )
+        message = EmailMultiAlternatives(subject, text, to=[notice.customer_email])
+        message.attach_alternative(html, "text/html")
+        message.send()
+        logger.info("sent %s for booking %s", BOOKING_CONFIRMED, notice.ref)
+        return True

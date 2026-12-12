@@ -65,8 +65,11 @@ class Tokenizable(Protocol):
 3. `idempotency_key` = gateway + txn_id; a repeated event is a no-op.
 4. In **one** DB transaction: Payment `SUCCEEDED` + Booking `CONFIRMED` +
    `OutboxEvent(BookingConfirmed)`.
-5. An outbox relay (Celery) sends SMS, email, audit entries and webhooks,
-   with exponential backoff. Nothing external runs inside the transaction.
+5. An outbox relay sends SMS, email, audit entries and webhooks, with
+   exponential backoff. Nothing external runs inside the transaction. Today
+   it is `manage.py relay_outbox` from cron every minute (Celery later);
+   `renten.rental.notifications` emails the customer on `booking.confirmed`
+   (Amazon SES SMTP via Django `MAILERS`, one email per event).
 6. A reconciliation job calls `query_status` on `PENDING` payments every 10
    minutes, so a lost webhook never strands a booking.
 7. Payment after the hold expired: confirm if the vehicle is still free

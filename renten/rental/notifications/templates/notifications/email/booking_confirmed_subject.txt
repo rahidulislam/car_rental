@@ -1,0 +1,1 @@
+{% load i18n %}{% blocktranslate with ref=notice.ref company=company_name %}{{ company }}: booking {{ ref }} is confirmed{% endblocktranslate %}

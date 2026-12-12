@@ -18,6 +18,7 @@
         <span class="grid size-14 place-items-center rounded-full bg-ok-soft text-2xl text-ok" aria-hidden="true">✓</span>
         <h1 id="result-title" class="text-[24px] font-semibold">{% translate "Payment received" %}</h1>
         <p class="text-ink-soft">{% blocktranslate with ref=p.booking_ref %}Your booking {{ ref }} is confirmed. Keep this reference and show it at pickup.{% endblocktranslate %}</p>
+        {% if booking_url %}<a href="{{ booking_url }}" class="btn btn-primary mt-2">{% translate "See your booking" %}</a>{% endif %}
       {% elif p.status == "REFUND_DUE" %}
         <span class="grid size-14 place-items-center rounded-full bg-warn-soft text-2xl text-warn" aria-hidden="true">!</span>
         <h1 id="result-title" class="text-[24px] font-semibold">{% translate "Payment received, booking not confirmed" %}</h1>

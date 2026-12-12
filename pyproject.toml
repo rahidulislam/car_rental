@@ -265,3 +265,33 @@ forbidden_modules = [
     "renten.rental.fleet",
     "renten.rental.pricing",
 ]
+
+[[tool.importlinter.contracts]]
+name = "Notifications reach contexts only through services"
+type = "forbidden"
+source_modules = ["renten.rental.notifications"]
+forbidden_modules = [
+    "renten.rental.bookings.models",
+    "renten.rental.customers.models",
+    "renten.rental.fleet.models",
+    "renten.rental.payments.models",
+    "renten.rental.manage",
+    "renten.rental.storefront",
+]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "No context imports notifications"
+type = "forbidden"
+source_modules = [
+    "renten.rental.accounts",
+    "renten.rental.fleet",
+    "renten.rental.pricing",
+    "renten.rental.customers",
+    "renten.rental.bookings",
+    "renten.rental.payments",
+    "renten.rental.manage",
+    "renten.rental.storefront",
+    "renten.rental.cms",
+]
+forbidden_modules = ["renten.rental.notifications"]
