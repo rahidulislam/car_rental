@@ -23,6 +23,7 @@
       <ul class="flex gap-5 text-[15px]">
         <li><a href="{% url 'wagtail_serve' '' %}" class="inline-flex min-h-11 items-center text-ink-soft no-underline">{% translate "Home" %}</a></li>
         <li><a href="{% url 'storefront:cars' %}" class="inline-flex min-h-11 items-center text-ink-soft no-underline">{% translate "Cars" %}</a></li>
+        <li><a href="{% url 'storefront:my_bookings_start' %}" class="inline-flex min-h-11 items-center text-ink-soft no-underline">{% translate "My bookings" %}</a></li>
       </ul>
     </nav>
     <div class="ml-auto flex items-center gap-2">
@@ -45,7 +46,7 @@
 <footer class="border-t border-line bg-panel">
   <div class="mx-auto flex w-full max-w-6xl flex-wrap justify-between gap-4 px-4 py-8 text-sm text-muted sm:px-6">
     <p>© {% now "Y" %} {{ company.name }}{% if company.address %} · {{ company.address }}{% endif %}</p>
-    <p>{% translate "Pay with bKash, Nagad or card" %}</p>
+    <p><a href="{% url 'storefront:my_bookings_start' %}" class="text-muted">{% translate "My bookings" %}</a> · {% translate "Pay with bKash, Nagad or card" %}</p>
   </div>
 </footer>
 </body>

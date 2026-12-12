@@ -1,0 +1,32 @@
+{% extends "storefront/base.html" %}
+{% load i18n storefront_tags %}
+{% block title %}{% translate "My bookings" %}{% endblock %}
+{% block content %}
+<div class="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 lg:py-12">
+  <h1 class="font-display text-[clamp(26px,3vw,36px)] leading-tight font-bold">{% translate "My bookings" %}</h1>
+  {% if rows %}
+    <ul class="mt-6 flex flex-col gap-3">
+      {% for notice, token in rows %}
+        <li class="relative rounded-2xl border border-line bg-panel p-5 hover:border-ink/30">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="min-w-0">
+              <h2 class="text-lg font-semibold"><a href="{% url 'storefront:booking' token %}" class="text-ink no-underline after:absolute after:inset-0">{{ notice.category_name }}</a> <span class="text-[15px] font-normal text-muted">{% translate "or similar" %}</span></h2>
+              <p class="mt-1 text-[15px] text-ink-soft tabular-nums">{{ notice.quote.period.start|date:"j M Y, g:i A" }} – {{ notice.quote.period.end|date:"j M Y, g:i A" }}</p>
+              <p class="mt-1 text-[13px] text-muted">{{ notice.ref }} · {% if notice.quote.service == "CHAUFFEUR" %}{% translate "With driver" %}{% else %}{% translate "Self drive" %}{% endif %}</p>
+            </div>
+            <div class="flex flex-col items-end gap-2">
+              <span class="badge {{ notice.status|status_badge }}">{{ notice.status|status_label }}</span>
+              <span class="font-display text-lg font-bold tabular-nums">{{ notice.quote.payable|taka }}</span>
+            </div>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="mt-6 rounded-2xl border border-line bg-panel p-6">
+      <p class="text-ink-soft">{% translate "No bookings yet." %}</p>
+      <a href="{% url 'storefront:cars' %}" class="btn btn-primary mt-4">{% translate "Find a car" %}</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
