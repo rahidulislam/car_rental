@@ -7,8 +7,15 @@ class SentEmail(models.Model):
 
     event_id = models.UUIDField(unique=True)
     kind = models.CharField(max_length=40)
-    booking_id = models.UUIDField()
+    about_id = models.UUIDField()  # the booking's or customer's public ID
     sent_at = models.DateTimeField()
+
+    class Meta:
+        indexes = [
+            models.Index(
+                fields=["kind", "about_id", "sent_at"], name="notif_kind_about_sent"
+            )
+        ]
 
     def __str__(self) -> str:
         return f"{self.kind} {self.event_id}"

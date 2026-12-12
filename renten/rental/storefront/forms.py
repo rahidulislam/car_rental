@@ -87,3 +87,12 @@ class GuestForm(forms.Form):
             attrs={"class": "field-input w-full", "autocomplete": "email"}
         ),
     )
+
+
+class MyBookingsForm(forms.Form):
+    email = forms.EmailField(
+        label=_("Email you booked with"),
+        widget=forms.EmailInput(
+            attrs={"class": "field-input w-full", "autocomplete": "email"}
+        ),
+    )

@@ -1,0 +1,7 @@
+{% load i18n %}{% autoescape off %}{% translate "Here is the link to your bookings:" %}
+{{ url }}
+
+{% blocktranslate count days=days %}The link works for {{ days }} day.{% plural %}The link works for {{ days }} days.{% endblocktranslate %} {% translate "If you did not ask for it, you can ignore this email." %}
+
+{{ company_name }}
+{% endautoescape %}

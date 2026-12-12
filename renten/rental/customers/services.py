@@ -29,10 +29,12 @@ from renten.rental.customers.domain import (
     kyc_status,
     phone_key,
 )
+from renten.rental.customers.events import BookingsLinkRequestedV1
 from renten.rental.customers.models import Customer, Document
 from renten.shared.audit.services import record_audit
 from renten.shared.clock import Clock
 from renten.shared.errors import DomainError, NotFound
+from renten.shared.outbox.services import publish
 from renten.shared.permissions import (
     BOOKINGS_CREATE,
     BOOKINGS_HOLD_ONLINE,
@@ -41,6 +43,7 @@ from renten.shared.permissions import (
     Actor,
     authorize,
 )
+from renten.shared.tenancy import current_tenant
 from renten.shared.uploads import sanitise_document
 
 # The company's local time decides "today" for expiry dates. Per-tenant
@@ -195,6 +198,29 @@ class CustomerService:
                 "invalid " + ", ".join(sorted(exc.message_dict))
             ) from None
         return customer
+
+    @transaction.atomic
+    def request_bookings_link(self, email: str) -> None:
+        """My bookings without an account: if a customer has this email,
+        queue an email to that address with a link to their bookings. Says
+        nothing either way, so nobody learns who is a customer. Public."""
+        customer = (
+            Customer.objects.filter(email__iexact=email.strip())
+            .order_by("created_at")
+            .first()
+        )
+        if customer is None:
+            return
+        publish(
+            BookingsLinkRequestedV1(
+                uuid4(), self.clock.now(), current_tenant(), customer.public_id
+            )
+        )
+
+    def contact_email(self, customer_id: UUID) -> tuple[str, str]:
+        """For notifications: the customer's email and preferred language."""
+        customer = _get(Customer.objects.all(), customer_id)
+        return customer.email, customer.preferred_language
 
     def find_by_phone(self, actor: Actor, phone: str) -> Customer:
         authorize(actor, BOOKINGS_VIEW)
