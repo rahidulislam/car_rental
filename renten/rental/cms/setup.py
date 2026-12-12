@@ -11,9 +11,10 @@ from renten.rental.cms.models import HomePage
 
 
 @transaction.atomic
-def set_up_site(hostname: str = "localhost") -> HomePage:
+def set_up_site(hostname: str = "localhost", *, refresh: bool = False) -> HomePage:
     """Make a ``HomePage`` per language in ``settings.LANGUAGES``, the site
-    language's one as the default Site's root. Existing pages are kept."""
+    language's one as the default Site's root. Existing pages are kept, unless
+    ``refresh`` puts the starting sections back (editors' changes are lost)."""
     root = Page.get_first_root_node()
     main_language = settings.RENTEN_SITE_LANGUAGE
     languages = [main_language] + [
@@ -24,9 +25,13 @@ def set_up_site(hostname: str = "localhost") -> HomePage:
     ).first()
     for code in languages:
         locale, _ = Locale.objects.get_or_create(language_code=code)
-        if HomePage.objects.filter(locale=locale).exists():
-            continue
         content = HOME_CONTENT[code]
+        existing = HomePage.objects.filter(locale=locale).first()
+        if existing is not None:
+            if refresh:
+                existing.body = content["body"]
+                existing.save_revision().publish()
+            continue
         page = HomePage(
             title=content["title"],
             slug=f"home-{code}",

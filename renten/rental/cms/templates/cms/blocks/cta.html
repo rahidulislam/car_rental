@@ -1,0 +1,8 @@
+<section data-reveal class="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6">
+  <div class="relative overflow-hidden rounded-3xl bg-[#0e1116] px-6 py-12 text-center text-white sm:px-12 dark:bg-panel">
+    <div aria-hidden="true" class="pointer-events-none absolute -top-24 -right-16 size-72 rounded-full bg-accent/25 blur-3xl"></div>
+    <h2 class="relative text-[clamp(26px,3vw,38px)] font-bold">{{ value.heading }}</h2>
+    {% if value.text %}<p class="relative mx-auto mt-3 max-w-xl text-lg text-[#c7cdd4]">{{ value.text }}</p>{% endif %}
+    <a href="{% url 'storefront:cars' %}" class="relative mt-7 inline-flex min-h-13 items-center justify-center rounded-xl bg-accent px-7 text-[17px] font-bold text-[#0e1116] no-underline hover:text-[#0e1116] hover:brightness-95">{{ value.button }}</a>
+  </div>
+</section>

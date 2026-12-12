@@ -102,10 +102,104 @@ class CallBlock(blocks.StructBlock):
         return context
 
 
+ICONS = [
+    ("driver", _("Driver")),
+    ("car", _("Car")),
+    ("plane", _("Plane")),
+    ("heart", _("Wedding")),
+    ("briefcase", _("Business")),
+    ("calendar", _("Calendar")),
+    ("road", _("Road trip")),
+    ("shield", _("Safety")),
+    ("tag", _("Price")),
+    ("clock", _("Time")),
+    ("phone", _("Support")),
+    ("check", _("Check")),
+]
+
+
+class CardBlock(blocks.StructBlock):
+    icon = blocks.ChoiceBlock(choices=ICONS, label=_("Icon"))
+    title = blocks.CharBlock(label=_("Title"), max_length=80)
+    text = blocks.TextBlock(label=_("Text"), max_length=240)
+
+
+class ServicesBlock(blocks.StructBlock):
+    heading = blocks.CharBlock(label=_("Heading"), max_length=120)
+    text = blocks.TextBlock(label=_("Text"), required=False, max_length=300)
+    services = blocks.ListBlock(CardBlock(), min_num=2, max_num=8, label=_("Services"))
+
+    class Meta:
+        label = _("Services")
+        icon = "pick"
+        template = "cms/blocks/services.html"
+
+
+class FeaturesBlock(blocks.StructBlock):
+    heading = blocks.CharBlock(label=_("Heading"), max_length=120)
+    text = blocks.TextBlock(label=_("Text"), required=False, max_length=300)
+    features = blocks.ListBlock(CardBlock(), min_num=2, max_num=8, label=_("Reasons"))
+
+    class Meta:
+        label = _("Why book with us")
+        icon = "pick"
+        template = "cms/blocks/features.html"
+
+
+class LocationsBlock(blocks.StructBlock):
+    heading = blocks.CharBlock(label=_("Heading"), max_length=120)
+    text = blocks.TextBlock(label=_("Text"), required=False, max_length=300)
+
+    class Meta:
+        label = _("Pickup points (from the fleet)")
+        icon = "site"
+        template = "cms/blocks/locations.html"
+
+    def get_context(
+        self, value: Any, parent_context: dict[str, Any] | None = None
+    ) -> dict[str, Any]:
+        context = super().get_context(value, parent_context)
+        context["locations"] = FleetService(SystemClock()).locations()
+        return context
+
+
+class QuestionBlock(blocks.StructBlock):
+    question = blocks.CharBlock(label=_("Question"), max_length=160)
+    answer = blocks.TextBlock(label=_("Answer"), max_length=600)
+
+
+class FaqBlock(blocks.StructBlock):
+    heading = blocks.CharBlock(label=_("Heading"), max_length=120)
+    questions = blocks.ListBlock(
+        QuestionBlock(), min_num=1, max_num=12, label=_("Questions")
+    )
+
+    class Meta:
+        label = _("Questions and answers")
+        icon = "help"
+        template = "cms/blocks/faq.html"
+
+
+class CtaBlock(blocks.StructBlock):
+    heading = blocks.CharBlock(label=_("Heading"), max_length=120)
+    text = blocks.TextBlock(label=_("Text"), required=False, max_length=240)
+    button = blocks.CharBlock(label=_("Button text"), max_length=40)
+
+    class Meta:
+        label = _("Closing call to action (opens the search)")
+        icon = "arrow-right"
+        template = "cms/blocks/cta.html"
+
+
 HOME_BLOCKS = [
     ("hero_search", HeroSearchBlock()),
     ("fleet", FleetBlock()),
     ("steps", StepsBlock()),
     ("payments", PaymentsBlock()),
     ("call", CallBlock()),
+    ("services", ServicesBlock()),
+    ("features", FeaturesBlock()),
+    ("locations", LocationsBlock()),
+    ("faq", FaqBlock()),
+    ("cta", CtaBlock()),
 ]

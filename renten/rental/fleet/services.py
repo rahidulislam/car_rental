@@ -59,6 +59,7 @@ class CategoryRow:
 class LocationRow:
     public_id: UUID
     name: str
+    address: str = ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -376,7 +377,7 @@ class FleetService:
     def locations(self) -> list[LocationRow]:
         """Every pickup location by name. Public, like ``categories``."""
         return [
-            LocationRow(public_id=loc.public_id, name=loc.name)
+            LocationRow(public_id=loc.public_id, name=loc.name, address=loc.address)
             for loc in Location.objects.order_by("name")
         ]
 

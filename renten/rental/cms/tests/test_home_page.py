@@ -71,3 +71,28 @@ def test_editing_needs_a_sign_in(client: Client, site: HomePage) -> None:
 def test_unknown_paths_are_404_not_redirected(client: Client, site: HomePage) -> None:
     assert client.get("/en/no-such-page/").status_code == 404
     assert client.get("/no-such-page/").status_code == 404
+
+
+def test_the_starting_home_page_has_every_section(
+    client: Client, site: HomePage
+) -> None:
+    html = client.get("/en/").content.decode()
+
+    for text in (
+        "Travel the way you want",
+        "Why book with us",
+        "Common questions",
+        "When is your next trip?",
+    ):
+        assert text in html
+
+
+def test_refresh_puts_the_starting_sections_back(site: HomePage) -> None:
+    site.body = []
+    site.save_revision().publish()
+
+    set_up_site(refresh=True)
+
+    site.refresh_from_db()
+    assert [block.block_type for block in site.body][0] == "hero_search"
+    assert len(site.body) == 10
