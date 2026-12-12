@@ -75,6 +75,11 @@ jobs:
           DJANGO_SETTINGS_MODULE: renten.config.settings.prod
           DJANGO_ALLOWED_HOSTS: renten.example
           KYC_STORAGE_ROOT: /tmp/renten-kyc
+          RENTEN_SITE_URL: https://renten.example
+          DEFAULT_FROM_EMAIL: Renten <bookings@renten.example>
+          EMAIL_HOST: email-smtp.ap-south-1.amazonaws.com
+          EMAIL_HOST_USER: ci-placeholder
+          EMAIL_HOST_PASSWORD: ci-placeholder
         run: |
           DJANGO_SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(50))')" \
           RENTEN_SECRETS_KEY="$(python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())')" \
