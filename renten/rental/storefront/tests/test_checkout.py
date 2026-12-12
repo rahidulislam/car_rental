@@ -51,6 +51,14 @@ def test_the_car_page_offers_online_booking(
     assert "Book now" in html
 
 
+def test_search_results_offer_booking_straight_away(
+    client: Client, gateway: FakeGateway
+) -> None:
+    html = client.get(f"/en/cars/?{TRIP}").content.decode()
+    trip = TRIP.replace("&", "&amp;").replace(":", "%3A")
+    assert f'href="/en/cars/noah/book/?{trip}"' in html
+
+
 def test_shows_the_trip_and_asks_who_is_booking(
     client: Client, gateway: FakeGateway
 ) -> None:
