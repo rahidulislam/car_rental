@@ -32,13 +32,14 @@ Last updated: 2026-12-12
 | 33 | Wagtail home page in Bengali and English (`renten.rental.cms`) | FR-13 |
 | 34 | Car page with trip price and rules | C2 |
 | 35 | Guest checkout with online payment | C3, FR-05 |
+| 36 | Booking confirmation email (Amazon SES) and the customer's booking page | FR-12 |
 
 ## In progress
 
 - Customer site, design option A: trip search (PR 31) and the Wagtail home
-  page (PR 33), car page (PR 34) and guest checkout (PR 35) done. This PR:
-  booking confirmation email (FR-12) and the customer's booking page. Next:
-  "My bookings".
+  page (PR 33), car page (PR 34), guest checkout (PR 35) and booking email
+  (PR 36) done. This PR: "My bookings" by emailed link. Next: per-IP rate
+  limit on public forms.
 - EPS follow-up: IPN once EPS confirms its format.
 - `/manage/` dashboard (plan task 5): next are
   customers and KYC review, cars, pricing; "Collected" on the dashboard now

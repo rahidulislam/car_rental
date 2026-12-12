@@ -163,16 +163,7 @@ class BookingNotice:
     customer_language: str
 
 
-def booking_notice(booking_id: UUID) -> BookingNotice:
-    """For notifications and the customer site. Authorization is the
-    caller's: a signed link (``bookings.links``) or a system event."""
-    booking = (
-        Booking.objects.select_related("customer", "category")
-        .filter(public_id=booking_id)
-        .first()
-    )
-    if booking is None:
-        raise NotFound(f"Booking {booking_id}")
+def _notice(booking: Booking) -> BookingNotice:
     return BookingNotice(
         public_id=booking.public_id,
         ref=booking.ref,
@@ -183,6 +174,31 @@ def booking_notice(booking_id: UUID) -> BookingNotice:
         customer_email=booking.customer.email,
         customer_language=booking.customer.preferred_language,
     )
+
+
+def bookings_for_email(email: str) -> list[BookingNotice]:
+    """My bookings: every booking of the customers with this email, latest
+    pickup first. Authorization is the caller's (a signed link sent to that
+    address)."""
+    found = (
+        Booking.objects.select_related("customer", "category")
+        .filter(customer__email__iexact=email.strip())
+        .order_by("-period")
+    )
+    return [_notice(booking) for booking in found]
+
+
+def booking_notice(booking_id: UUID) -> BookingNotice:
+    """For notifications and the customer site. Authorization is the
+    caller's: a signed link (``bookings.links``) or a system event."""
+    booking = (
+        Booking.objects.select_related("customer", "category")
+        .filter(public_id=booking_id)
+        .first()
+    )
+    if booking is None:
+        raise NotFound(f"Booking {booking_id}")
+    return _notice(booking)
 
 
 @dataclass(frozen=True, slots=True)

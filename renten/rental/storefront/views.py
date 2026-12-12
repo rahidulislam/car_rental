@@ -18,19 +18,24 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_noop
 from django.views.decorators.http import require_GET, require_http_methods
 
-from renten.rental.bookings.links import booking_id_from_token
+from renten.rental.bookings.links import (
+    booking_id_from_token,
+    booking_token,
+    email_from_list_token,
+)
 from renten.rental.bookings.services import (
     NoVehicleAvailable,
     TooManyHolds,
     booking_notice,
+    bookings_for_email,
 )
 from renten.rental.customers.domain import InvalidCustomerData
-from renten.rental.customers.services import CustomerBlacklisted
+from renten.rental.customers.services import CustomerBlacklisted, CustomerService
 from renten.rental.payments.domain import GatewayError, ReturnUrls
 from renten.rental.payments.services import NoGatewayConfigured, PaymentService
 from renten.rental.storefront.checkout import Guest, GuestCheckout
 from renten.rental.storefront.company import company
-from renten.rental.storefront.forms import GuestForm, TripSearchForm
+from renten.rental.storefront.forms import GuestForm, MyBookingsForm, TripSearchForm
 from renten.rental.storefront.search import PickupNotInFuture, TripSearch
 from renten.shared.clock import Clock, SystemClock
 from renten.shared.errors import DomainError, NotFound
@@ -229,4 +234,44 @@ def booking(request: HttpRequest, token: str) -> HttpResponse:
         request,
         "storefront/booking.html",
         {"notice": notice, "company": company()},
+    )
+
+
+@require_http_methods(["GET", "POST"])
+def my_bookings_start(request: HttpRequest) -> HttpResponse:
+    """My bookings without an account: the visitor gives the email they
+    booked with, and a link to their bookings goes to that address. The page
+    says the same whether or not the email is known."""
+    form = MyBookingsForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        CustomerService(clock()).request_bookings_link(form.cleaned_data["email"])
+        return redirect(reverse("storefront:my_bookings_start") + "?sent=1")
+    return render(
+        request,
+        "storefront/my_bookings_start.html",
+        {"form": form, "sent": request.GET.get("sent") == "1", "company": company()},
+    )
+
+
+@require_GET
+@in_business_time
+def my_bookings(request: HttpRequest, token: str) -> HttpResponse:
+    """Every booking under the email the signed link was sent to."""
+    try:
+        email = email_from_list_token(token)
+    except NotFound:
+        return render(
+            request,
+            "storefront/my_bookings_start.html",
+            {"form": MyBookingsForm(), "expired": True, "company": company()},
+            status=410,
+        )
+    rows = [
+        (notice, booking_token(notice.public_id))
+        for notice in bookings_for_email(email)
+    ]
+    return render(
+        request,
+        "storefront/my_bookings.html",
+        {"rows": rows, "company": company()},
     )
