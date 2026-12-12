@@ -29,3 +29,4 @@ questions" section of [system-design.md](system-design.md).
 - [ ] Is the merchant account and trade licence ready for payments?
 - [ ] Does the data-protection law require KYC images to stay in Bangladesh?
 - [ ] Final product name and domain (`Renten` / `renten.app` assumed).
+- [ ] Before going live: replace the sample Terms, Refund and Privacy pages (and every [PLACEHOLDER]) with the company's own, ideally checked by a lawyer.

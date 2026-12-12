@@ -7,7 +7,7 @@ from django.test import Client
 from wagtail.models import Page, Site
 
 from renten.rental.bookings.tests.conftest import World, build_world
-from renten.rental.cms.models import HomePage
+from renten.rental.cms.models import ContentPage, HomePage
 from renten.rental.cms.setup import set_up_site
 
 
@@ -96,3 +96,41 @@ def test_refresh_puts_the_starting_sections_back(site: HomePage) -> None:
     site.refresh_from_db()
     assert [block.block_type for block in site.body][0] == "hero_search"
     assert len(site.body) == 10
+
+
+def test_set_up_adds_the_information_pages_in_both_languages(
+    client: Client, site: HomePage
+) -> None:
+    for path, text in (
+        ("/bn/about/", "আমাদের কথা"),
+        ("/en/privacy/", "Privacy policy"),
+        ("/en/refund-policy/", "Refund and cancellation policy"),
+        ("/bn/terms/", "শর্তাবলি"),
+        ("/en/faq/", "Booking and payment"),
+        ("/en/contact/", "Where to find us"),
+    ):
+        response = client.get(path)
+        assert response.status_code == 200, path
+        assert text in response.content.decode()
+
+
+def test_header_and_footer_link_the_information_pages(
+    client: Client, site: HomePage
+) -> None:
+    html = client.get("/en/cars/").content.decode()
+
+    assert 'href="/en/about/"' in html and 'href="/en/contact/"' in html
+    assert 'href="/en/privacy/"' in html and 'href="/en/terms/"' in html
+    assert "Policies" in html
+
+
+def test_the_language_switch_keeps_the_page(client: Client, site: HomePage) -> None:
+    html = client.get("/en/privacy/").content.decode()
+
+    assert 'href="/bn/privacy/"' in html
+
+
+def test_rerunning_set_up_does_not_duplicate_pages(site: HomePage) -> None:
+    set_up_site()
+
+    assert ContentPage.objects.count() == 12

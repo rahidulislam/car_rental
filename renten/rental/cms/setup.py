@@ -7,7 +7,8 @@ from django.db import transaction
 from wagtail.models import Locale, Page, Site
 
 from renten.rental.cms.content import HOME_CONTENT
-from renten.rental.cms.models import HomePage
+from renten.rental.cms.models import ContentPage, HomePage
+from renten.rental.cms.pages_content import PAGES
 
 
 @transaction.atomic
@@ -45,6 +46,7 @@ def set_up_site(hostname: str = "localhost", *, refresh: bool = False) -> HomePa
         if code == main_language:
             main = page
     assert main is not None
+    _set_up_pages(languages, refresh)
     site = Site.objects.filter(is_default_site=True).first()
     if site is None:
         site = Site(hostname=hostname, port=80, is_default_site=True)
@@ -56,3 +58,34 @@ def set_up_site(hostname: str = "localhost", *, refresh: bool = False) -> HomePa
         depth=2, content_type__app_label="wagtailcore", content_type__model="page"
     ).delete()
     return main
+
+
+def _set_up_pages(languages: list[str], refresh: bool) -> None:
+    """The starting information pages under each language's home page, with
+    the same slug in every language so the language switch finds them."""
+    keys: dict[str, object] = {}
+    for code in languages:
+        home = HomePage.objects.get(locale__language_code=code)
+        for spec in PAGES[code]:
+            page = ContentPage.objects.child_of(home).filter(slug=spec["slug"]).first()
+            if page is not None:
+                keys.setdefault(spec["slug"], page.translation_key)
+                if refresh:
+                    page.intro = spec["intro"]
+                    page.body = spec["body"]
+                    page.save_revision().publish()
+                continue
+            page = ContentPage(
+                title=spec["title"],
+                slug=spec["slug"],
+                locale=home.locale,
+                intro=spec["intro"],
+                body=spec["body"],
+                show_in_menus=spec["menu"],
+                footer_group=spec["footer"],
+            )
+            if spec["slug"] in keys:
+                page.translation_key = keys[spec["slug"]]
+            home.add_child(instance=page)
+            page.save_revision().publish()
+            keys.setdefault(spec["slug"], page.translation_key)

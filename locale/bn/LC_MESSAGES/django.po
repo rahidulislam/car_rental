@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Renten\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 12:13+0000\n"
+"POT-Creation-Date: 2026-12-12 12:17+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -22,6 +22,7 @@ msgstr "শিরোনামের উপরের লাইন"
 #: renten/rental/cms/blocks.py:89 renten/rental/cms/blocks.py:128
 #: renten/rental/cms/blocks.py:139 renten/rental/cms/blocks.py:150
 #: renten/rental/cms/blocks.py:172 renten/rental/cms/blocks.py:184
+#: renten/rental/cms/blocks.py:228
 msgid "Heading"
 msgstr "শিরোনাম"
 
@@ -29,7 +30,8 @@ msgstr "শিরোনাম"
 #: renten/rental/cms/blocks.py:63 renten/rental/cms/blocks.py:90
 #: renten/rental/cms/blocks.py:124 renten/rental/cms/blocks.py:129
 #: renten/rental/cms/blocks.py:140 renten/rental/cms/blocks.py:151
-#: renten/rental/cms/blocks.py:185
+#: renten/rental/cms/blocks.py:185 renten/rental/cms/blocks.py:222
+#: renten/rental/cms/blocks.py:229
 msgid "Text"
 msgstr "লেখা"
 
@@ -159,8 +161,38 @@ msgstr "বাটনের লেখা"
 msgid "Closing call to action (opens the search)"
 msgstr "শেষের আহ্বান (সার্চ খোলে)"
 
+#: renten/rental/cms/blocks.py:210
+msgid "Section heading"
+msgstr "অংশের শিরোনাম"
+
+#: renten/rental/cms/blocks.py:232
+msgid "Contact details (company phone, address, pickup points)"
+msgstr "যোগাযোগের তথ্য (কোম্পানির ফোন, ঠিকানা, পিকআপের জায়গা)"
+
+#: renten/rental/cms/models.py:35
+#: renten/rental/storefront/templates/storefront/base.html:83
+msgid "Company"
+msgstr "কোম্পানি"
+
+#: renten/rental/cms/models.py:36
+#: renten/rental/storefront/templates/storefront/base.html:84
+msgid "Policies"
+msgstr "নীতিমালা"
+
+#: renten/rental/cms/models.py:37
+msgid "Not in the footer"
+msgstr "ফুটারে নেই"
+
+#: renten/rental/cms/models.py:45
+msgid "Intro"
+msgstr "ভূমিকা"
+
+#: renten/rental/cms/models.py:48
+msgid "Footer column"
+msgstr "ফুটারের কলাম"
+
 #: renten/rental/cms/templates/cms/blocks/call.html:9
-#: renten/rental/storefront/templates/storefront/base.html:58
+#: renten/rental/storefront/templates/storefront/base.html:60
 msgid "Call"
 msgstr "কল করুন"
 
@@ -168,6 +200,33 @@ msgstr "কল করুন"
 #: renten/rental/storefront/templates/storefront/partials/trip_form.html:22
 msgid "Find free cars"
 msgstr "খালি গাড়ি খুঁজুন"
+
+#: renten/rental/cms/templates/cms/blocks/contact.html:7
+msgid "Phone"
+msgstr "ফোন"
+
+#: renten/rental/cms/templates/cms/blocks/contact.html:11
+msgid "Office"
+msgstr "অফিস"
+
+#: renten/rental/cms/templates/cms/blocks/contact.html:15
+msgid "Your booking"
+msgstr "আপনার বুকিং"
+
+#: renten/rental/cms/templates/cms/blocks/contact.html:16
+#: renten/rental/storefront/templates/storefront/base.html:36
+#: renten/rental/storefront/templates/storefront/base.html:55
+#: renten/rental/storefront/templates/storefront/my_bookings.html:3
+#: renten/rental/storefront/templates/storefront/my_bookings.html:6
+#: renten/rental/storefront/templates/storefront/my_bookings_start.html:3
+#: renten/rental/storefront/templates/storefront/my_bookings_start.html:6
+#: renten/rental/storefront/templates/storefront/partials/footer_links.html:7
+msgid "My bookings"
+msgstr "আমার বুকিং"
+
+#: renten/rental/cms/templates/cms/blocks/contact.html:20
+msgid "Pickup points"
+msgstr "পিকআপের জায়গা"
 
 #: renten/rental/cms/templates/cms/blocks/fleet.html:8
 #: renten/rental/cms/templates/cms/blocks/locations.html:8
@@ -416,64 +475,49 @@ msgid "Skip to content"
 msgstr "মূল অংশে যান"
 
 #: renten/rental/storefront/templates/storefront/base.html:31
-#: renten/rental/storefront/templates/storefront/base.html:49
+#: renten/rental/storefront/templates/storefront/base.html:50
 msgid "Main"
 msgstr "প্রধান মেনু"
 
 #: renten/rental/storefront/templates/storefront/base.html:33
-#: renten/rental/storefront/templates/storefront/base.html:51
-#: renten/rental/storefront/templates/storefront/base.html:82
+#: renten/rental/storefront/templates/storefront/base.html:52
+#: renten/rental/storefront/templates/storefront/partials/footer_links.html:5
 msgid "Home"
 msgstr "হোম"
 
 #: renten/rental/storefront/templates/storefront/base.html:34
-#: renten/rental/storefront/templates/storefront/base.html:52
-#: renten/rental/storefront/templates/storefront/base.html:83
+#: renten/rental/storefront/templates/storefront/base.html:53
+#: renten/rental/storefront/templates/storefront/partials/footer_links.html:6
 msgid "Cars"
 msgstr "গাড়ি"
 
-#: renten/rental/storefront/templates/storefront/base.html:35
-#: renten/rental/storefront/templates/storefront/base.html:53
-#: renten/rental/storefront/templates/storefront/base.html:84
-#: renten/rental/storefront/templates/storefront/my_bookings.html:3
-#: renten/rental/storefront/templates/storefront/my_bookings.html:6
-#: renten/rental/storefront/templates/storefront/my_bookings_start.html:3
-#: renten/rental/storefront/templates/storefront/my_bookings_start.html:6
-msgid "My bookings"
-msgstr "আমার বুকিং"
-
-#: renten/rental/storefront/templates/storefront/base.html:42
-#: renten/rental/storefront/templates/storefront/base.html:56
+#: renten/rental/storefront/templates/storefront/base.html:43
+#: renten/rental/storefront/templates/storefront/base.html:58
 #: renten/rental/storefront/templates/storefront/cars.html:3
 #: renten/rental/storefront/templates/storefront/my_bookings.html:28
 msgid "Find a car"
 msgstr "গাড়ি খুঁজুন"
 
-#: renten/rental/storefront/templates/storefront/base.html:45
+#: renten/rental/storefront/templates/storefront/base.html:46
 msgid "Menu"
 msgstr "মেনু"
 
-#: renten/rental/storefront/templates/storefront/base.html:77
+#: renten/rental/storefront/templates/storefront/base.html:79
 msgid ""
 "Rent a car with or without a driver. See the full price before you book."
 msgstr "চালকসহ বা নিজে চালিয়ে গাড়ি ভাড়া নিন। বুক করার আগেই পুরো দাম দেখুন।"
 
-#: renten/rental/storefront/templates/storefront/base.html:79
-#: renten/rental/storefront/templates/storefront/base.html:80
+#: renten/rental/storefront/templates/storefront/base.html:81
 msgid "Explore"
 msgstr "ঘুরে দেখুন"
 
-#: renten/rental/storefront/templates/storefront/base.html:88
+#: renten/rental/storefront/templates/storefront/base.html:86
 msgid "Contact"
 msgstr "যোগাযোগ"
 
-#: renten/rental/storefront/templates/storefront/base.html:92
+#: renten/rental/storefront/templates/storefront/base.html:90
 msgid "Pay with bKash, Nagad or card"
 msgstr "বিকাশ, নগদ বা কার্ডে পেমেন্ট"
-
-#: renten/rental/storefront/templates/storefront/base.html:96
-msgid "Settings"
-msgstr "সেটিংস"
 
 #: renten/rental/storefront/templates/storefront/book.html:3
 msgid "Book"
@@ -937,3 +981,6 @@ msgstr "পেমেন্ট সার্ভিস সাড়া দেয়
 #: renten/rental/storefront/views.py:201
 msgid "Enter a Bangladeshi mobile number."
 msgstr "বাংলাদেশের একটি মোবাইল নম্বর দিন।"
+
+#~ msgid "Settings"
+#~ msgstr "সেটিংস"

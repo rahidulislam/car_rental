@@ -203,3 +203,49 @@ HOME_BLOCKS = [
     ("faq", FaqBlock()),
     ("cta", CtaBlock()),
 ]
+
+
+class HeadingBlock(blocks.CharBlock):
+    class Meta:
+        label = _("Section heading")
+        icon = "title"
+        template = "cms/blocks/heading.html"
+
+
+class TextBlock(blocks.RichTextBlock):
+    def __init__(self, **kwargs: Any) -> None:
+        super().__init__(
+            features=["h3", "bold", "italic", "link", "ol", "ul"], **kwargs
+        )
+
+    class Meta:
+        label = _("Text")
+        icon = "doc-full"
+        template = "cms/blocks/text.html"
+
+
+class ContactBlock(blocks.StructBlock):
+    heading = blocks.CharBlock(label=_("Heading"), max_length=120)
+    text = blocks.TextBlock(label=_("Text"), required=False, max_length=300)
+
+    class Meta:
+        label = _("Contact details (company phone, address, pickup points)")
+        icon = "mail"
+        template = "cms/blocks/contact.html"
+
+    def get_context(
+        self, value: Any, parent_context: dict[str, Any] | None = None
+    ) -> dict[str, Any]:
+        context = super().get_context(value, parent_context)
+        context["company"] = company()
+        context["locations"] = FleetService(SystemClock()).locations()
+        return context
+
+
+CONTENT_BLOCKS = [
+    ("heading", HeadingBlock()),
+    ("text", TextBlock()),
+    ("faq", FaqBlock()),
+    ("contact", ContactBlock()),
+    ("cta", CtaBlock()),
+]

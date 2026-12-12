@@ -1,0 +1,27 @@
+{% load i18n %}
+<section data-reveal class="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6">
+  <h2 class="text-[clamp(22px,2.4vw,28px)] font-bold">{{ value.heading }}</h2>
+  {% if value.text %}<p class="mt-2 text-muted">{{ value.text }}</p>{% endif %}
+  <div class="mt-6 grid gap-5 md:grid-cols-3">
+    <div class="lift rounded-2xl border border-line bg-panel p-6">
+      <p class="text-sm font-semibold text-muted">{% translate "Phone" %}</p>
+      {% if company.phone %}<a href="{{ company.phone_link }}" class="mt-2 block font-display text-xl font-bold no-underline">{{ company.phone }}</a>{% else %}<p class="mt-2 font-display text-xl font-bold">[PLACEHOLDER]</p>{% endif %}
+    </div>
+    <div class="lift rounded-2xl border border-line bg-panel p-6">
+      <p class="text-sm font-semibold text-muted">{% translate "Office" %}</p>
+      <p class="mt-2 text-lg font-semibold">{{ company.address|default:"[PLACEHOLDER]" }}</p>
+    </div>
+    <div class="lift rounded-2xl border border-line bg-panel p-6">
+      <p class="text-sm font-semibold text-muted">{% translate "Your booking" %}</p>
+      <a href="{% url 'storefront:my_bookings_start' %}" class="mt-2 block text-lg font-semibold">{% translate "My bookings" %}</a>
+    </div>
+  </div>
+  {% if locations %}
+  <h3 class="mt-10 text-lg font-semibold">{% translate "Pickup points" %}</h3>
+  <ul class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    {% for location in locations %}
+    <li class="rounded-2xl border border-line bg-panel p-5"><p class="font-semibold">{{ location.name }}</p>{% if location.address %}<p class="mt-1 text-sm text-muted">{{ location.address }}</p>{% endif %}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</section>
