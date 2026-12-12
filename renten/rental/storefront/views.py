@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from functools import wraps
+from uuid import UUID
 from zoneinfo import ZoneInfo
 
 from django.conf import settings
@@ -14,13 +15,20 @@ from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone, translation
 from django.utils.translation import gettext as _
-from django.views.decorators.http import require_GET
+from django.utils.translation import gettext_noop
+from django.views.decorators.http import require_GET, require_http_methods
 
+from renten.rental.bookings.services import NoVehicleAvailable, TooManyHolds
+from renten.rental.customers.domain import InvalidCustomerData
+from renten.rental.customers.services import CustomerBlacklisted
+from renten.rental.payments.domain import GatewayError, ReturnUrls
+from renten.rental.payments.services import NoGatewayConfigured, PaymentService
+from renten.rental.storefront.checkout import Guest, GuestCheckout
 from renten.rental.storefront.company import company
-from renten.rental.storefront.forms import TripSearchForm
+from renten.rental.storefront.forms import GuestForm, TripSearchForm
 from renten.rental.storefront.search import PickupNotInFuture, TripSearch
 from renten.shared.clock import Clock, SystemClock
-from renten.shared.errors import NotFound
+from renten.shared.errors import DomainError, NotFound
 
 # One company for now (Phase 1); per-tenant settings come with tenancy.
 BUSINESS_TZ = ZoneInfo("Asia/Dhaka")
@@ -28,6 +36,26 @@ BUSINESS_TZ = ZoneInfo("Asia/Dhaka")
 
 def clock() -> Clock:
     return SystemClock()
+
+
+def payments() -> PaymentService:
+    """The payment service for checkout; tests patch in a fake gateway."""
+    return PaymentService(clock())
+
+
+def return_urls(request: HttpRequest) -> Callable[[UUID], ReturnUrls]:
+    """Where the gateway sends the guest back, on this site's host."""
+
+    def build(payment_id: UUID) -> ReturnUrls:
+        def url(via: str) -> str:
+            path = reverse(
+                "payments:return", kwargs={"payment_id": payment_id, "via": via}
+            )
+            return request.build_absolute_uri(path)
+
+        return ReturnUrls(url("success"), url("fail"), url("cancel"))
+
+    return build
 
 
 def in_business_time[**P](
@@ -91,6 +119,93 @@ def car(request: HttpRequest, slug: str) -> HttpResponse:
             "trip": trip,
             "offer": offer,
             "daily_rate": None if offer else search.daily_rate(category),
+            "online_booking": payments().gateway_ready(),
             "company": company(),
         },
     )
+
+
+CHECKOUT_ERRORS: dict[type[DomainError], str] = {
+    NoVehicleAvailable: gettext_noop(
+        "This car was just taken for these times. Try other dates or another car."
+    ),
+    TooManyHolds: gettext_noop(
+        "You already have unpaid bookings waiting. Pay for one, or wait 15 minutes."
+    ),
+    CustomerBlacklisted: gettext_noop(
+        "We cannot take this booking online. Please call us."
+    ),
+    NoGatewayConfigured: gettext_noop(
+        "Online payment is not available. Please call us."
+    ),
+    GatewayError: gettext_noop(
+        "The payment service did not answer. Please try again in a minute."
+    ),
+}
+
+
+@require_http_methods(["GET", "POST"])
+@in_business_time
+def book(request: HttpRequest, slug: str) -> HttpResponse:
+    """Guest checkout (C3): the trip, who is booking, then the payment page.
+    The trip stays in the query string; the guest's details are POSTed."""
+    search = TripSearch(clock())
+    try:
+        category = search.car(slug)
+    except NotFound:
+        raise Http404 from None
+    trip = TripSearchForm(request.GET)
+    if not trip.is_valid():
+        return redirect(_car_url(request, slug))
+    try:
+        offer = search.offer(category, trip.period, trip.service_kind)
+    except PickupNotInFuture:
+        return redirect(_car_url(request, slug))
+    checkout = GuestCheckout(clock(), payments())
+    guest = GuestForm(request.POST or None)
+    problem = None
+    if not checkout.online_payment_ready():
+        problem = _(CHECKOUT_ERRORS[NoGatewayConfigured])
+    elif request.method == "POST" and offer.bookable and guest.is_valid():
+        try:
+            return redirect(
+                checkout.start(
+                    Guest(
+                        name=guest.cleaned_data["name"],
+                        phone=guest.cleaned_data["phone"],
+                        email=guest.cleaned_data["email"],
+                        language=translation.get_language() or "bn",
+                    ),
+                    category,
+                    trip.period,
+                    trip.service_kind,
+                    return_urls(request),
+                )
+            )
+        except InvalidCustomerData:
+            guest.add_error("phone", _("Enter a Bangladeshi mobile number."))
+        except tuple(CHECKOUT_ERRORS) as error:
+            problem = _(CHECKOUT_ERRORS[_error_kind(error)])
+    return render(
+        request,
+        "storefront/book.html",
+        {
+            "category": category,
+            "trip": trip,
+            "offer": offer,
+            "guest": guest,
+            "problem": problem,
+            "online_ready": checkout.online_payment_ready(),
+            "company": company(),
+        },
+    )
+
+
+def _error_kind(error: DomainError) -> type[DomainError]:
+    return next(kind for kind in CHECKOUT_ERRORS if isinstance(error, kind))
+
+
+def _car_url(request: HttpRequest, slug: str) -> str:
+    url = reverse("storefront:car", args=[slug])
+    query = request.GET.urlencode()
+    return f"{url}?{query}" if query else url

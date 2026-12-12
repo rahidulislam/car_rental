@@ -13,13 +13,15 @@ questions" section of [system-design.md](system-design.md).
 | Legacy `db.sqlite3` untracked (ADR-014) but still in git history | Privacy exposure if the repo is shared | Low | Scrub history only with the owner's yes (needs a force-push) | Owner decides |
 | Stale dependabot PRs 9 and 12 against `main` | Noise, confusion | Low | Close them | Owner |
 | `/cms/` (Wagtail admin) uses Django superuser and Wagtail's own permissions, not Renten roles | An editor role cannot be granted from `/manage/` yet; only a superuser can edit the site | Medium | Map Renten's owner and editor roles to Wagtail access in the accounts PR (ADR-014 step 2) | Claude |
+| Guest checkout has no per-IP rate limit yet; anyone can hold cars without paying | Fake holds could block cars for 15 minutes at a time | Medium | At most 2 unpaid holds per phone number (`MAX_ACTIVE_HOLDS`); add per-IP limits with Redis before the pilot | Claude |
+| No booking email yet: guests see their booking reference only on the payment result page | A guest who closes the page must call to find their booking | Medium | Send the confirmation email with notifications (FR-12); needs an email provider | Owner (provider), then Claude |
 | `.idea/` and `.vscode/` tracked | Noise in diffs | Low | Untrack and ignore | Claude, with yes |
 
 ## Open questions for the owner
 
 - [ ] Goal for now: finish Phase 1 to Gate 1 (assumed yes).
 - [ ] Is anything running in production today, and where will staging be hosted?
-- [ ] PR 21: must customers log in to book online?
+- [x] PR 21: must customers log in to book online? No: guest checkout with name, phone and email (2026-12-12).
 - [x] PR 21: may a late payment confirm a hold that has already expired? Yes, if the car is still free (2026-12-06).
 - [ ] PR 21: should walk-in bookings with a pickup time in the past be refused?
 - [ ] Which SMS gateway first?

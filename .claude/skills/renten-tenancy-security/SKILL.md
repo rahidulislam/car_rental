@@ -29,6 +29,7 @@ A leak between tenants ends the business. Source: `docs/system-design.md` →
 | Permission | Owner | Manager | Staff | Editor | Chauffeur |
 | --- | --- | --- | --- | --- | --- |
 | View/create bookings | ✓ | ✓ | ✓ | — | own |
+| Hold a car for online payment (`bookings.hold_online`; also the public site's guest actor) | ✓ | ✓ | ✓ | — | — |
 | Pickup/return | ✓ | ✓ | ✓ | — | — |
 | Refunds | ✓ | ✓ (up to a limit) | — | — | — |
 | Vehicles and pricing | ✓ | ✓ | — | — | — |
@@ -44,7 +45,9 @@ A leak between tenants ends the business. Source: `docs/system-design.md` →
   `Membership`: user, role, status. Phase 1 roles are fixed
   (`accounts.domain.Role` → permission set in
   `shared.permissions`); `StaffService.actor_for(user)` builds the `Actor`
-  for the interface layer. Django auth only authenticates: superuser and
+  for the interface layer; `accounts.services.online_guest()` is the public
+  site's guest-checkout actor (`ONLINE_GUEST_PERMISSIONS`: hold and pay only).
+  Django auth only authenticates: superuser and
   `is_staff` grant nothing in `/manage/`. The company always keeps one active
   owner. Custom roles per company come later, by plan.
 - Roles are data (`Role` → permission set). Every public service method

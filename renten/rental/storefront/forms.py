@@ -55,3 +55,35 @@ class TripSearchForm(forms.Form):
     @property
     def service_kind(self) -> ServiceKind:
         return ServiceKind(self.cleaned_data["service"])
+
+
+class GuestForm(forms.Form):
+    """Who is booking (guest checkout): sent by POST with the trip in the
+    query string. Rules on phone numbers live in the customers service."""
+
+    name = forms.CharField(
+        label=_("Full name"),
+        max_length=150,
+        widget=forms.TextInput(
+            attrs={"class": "field-input w-full", "autocomplete": "name"}
+        ),
+    )
+    phone = forms.CharField(
+        label=_("Mobile number"),
+        max_length=20,
+        widget=forms.TextInput(
+            attrs={
+                "class": "field-input w-full",
+                "autocomplete": "tel",
+                "inputmode": "tel",
+                "placeholder": "01XXXXXXXXX",
+            }
+        ),
+    )
+    email = forms.EmailField(
+        label=_("Email"),
+        help_text=_("For your booking details."),
+        widget=forms.EmailInput(
+            attrs={"class": "field-input w-full", "autocomplete": "email"}
+        ),
+    )

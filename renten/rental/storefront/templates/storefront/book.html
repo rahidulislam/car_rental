@@ -1,0 +1,58 @@
+{% extends "storefront/base.html" %}
+{% load i18n storefront_tags %}
+{% block title %}{% translate "Book" %} {{ category.name }}{% endblock %}
+{% block content %}
+<div class="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:py-10">
+  <a href="{% url 'storefront:car' category.slug %}?{{ request.GET.urlencode }}" class="inline-flex min-h-11 items-center gap-1.5 text-[15px] font-semibold text-accent-ink">
+    <span aria-hidden="true">←</span> {% translate "Back to the car" %}
+  </a>
+  <h1 class="mt-3 font-display text-[clamp(26px,3vw,36px)] leading-tight font-bold">{% translate "Book your car" %}</h1>
+  <p class="mt-1 text-muted">{% translate "No account needed. Pay with bKash, Nagad or card." %}</p>
+
+  <div class="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
+    <section aria-labelledby="guest-title" class="rounded-2xl border border-line bg-panel p-5 sm:p-6">
+      <h2 id="guest-title" class="text-xl font-bold">{% translate "Your details" %}</h2>
+      {% if problem %}
+        <p class="mt-4 rounded-lg border border-danger/30 bg-danger-soft p-3 font-medium text-danger" role="alert">{{ problem }}{% if company.phone %} <a href="{{ company.phone_link }}" class="font-semibold underline">{{ company.phone }}</a>{% endif %}</p>
+      {% endif %}
+      {% if online_ready and offer.bookable %}
+        <form method="post" class="mt-4 flex flex-col gap-4" novalidate>
+          {% csrf_token %}
+          {% for field in guest %}
+            <div class="flex flex-col gap-1.5">
+              <label for="{{ field.id_for_label }}" class="text-[13px] font-semibold text-ink-soft">{{ field.label }}</label>
+              {{ field }}
+              {% if field.help_text %}<p class="text-[13px] text-muted">{{ field.help_text }}</p>{% endif %}
+              {% for error in field.errors %}<p class="text-[13px] font-medium text-danger" role="alert">{{ error }}</p>{% endfor %}
+            </div>
+          {% endfor %}
+          <button type="submit" class="mt-2 inline-flex min-h-13 cursor-pointer items-center justify-center rounded-xl bg-accent px-5 text-[17px] font-bold text-[#0e1116] hover:brightness-95">{% blocktranslate with amount=offer.quote.payable|taka %}Pay {{ amount }}{% endblocktranslate %}</button>
+          <p class="text-[13px] text-muted">{% translate "We hold the car for 15 minutes while you pay. The booking is confirmed when the payment arrives." %}</p>
+        </form>
+      {% elif online_ready %}
+        <p class="mt-4 text-[15px]">{% translate "This car is taken for these times. Try other dates or another car." %}</p>
+        <a href="{% url 'storefront:cars' %}?{{ request.GET.urlencode }}" class="btn mt-4">{% translate "See other cars" %}</a>
+      {% endif %}
+    </section>
+
+    <aside aria-labelledby="summary-title" class="rounded-2xl border border-line bg-panel p-5 sm:p-6 lg:sticky lg:top-6">
+      <h2 id="summary-title" class="text-xl font-bold">{% translate "Your trip" %}</h2>
+      <p class="mt-3 font-semibold">{{ category.name }} <span class="font-normal text-muted">{% translate "or similar" %}</span></p>
+      <dl class="mt-3 flex flex-col gap-2 text-[15px]">
+        <div class="flex justify-between gap-3"><dt class="text-muted">{% translate "Service" %}</dt><dd>{% if trip.service_kind == "CHAUFFEUR" %}{% translate "With driver" %}{% else %}{% translate "Self drive" %}{% endif %}</dd></div>
+        <div class="flex justify-between gap-3"><dt class="text-muted">{% translate "Pickup" %}</dt><dd class="tabular-nums">{{ trip.cleaned_data.pickup|date:"j M, g:i A" }}</dd></div>
+        <div class="flex justify-between gap-3"><dt class="text-muted">{% translate "Return" %}</dt><dd class="tabular-nums">{{ trip.cleaned_data.return_at|date:"j M, g:i A" }}</dd></div>
+      </dl>
+      {% if offer.quote %}
+        <dl class="mt-4 flex flex-col gap-2 border-t border-line pt-4 text-[15px]">
+          {% for line in offer.quote.lines %}
+            <div class="flex justify-between gap-3"><dt class="text-ink-soft">{{ line|line_label }}</dt><dd class="tabular-nums">{{ line.amount|taka }}</dd></div>
+          {% endfor %}
+          <div class="flex justify-between gap-3 border-t border-line pt-3 text-lg font-bold"><dt>{% translate "To pay now" %}</dt><dd class="tabular-nums">{{ offer.quote.payable|taka }}</dd></div>
+        </dl>
+        <p class="mt-3 text-[13px] text-muted">{% blocktranslate with deposit=offer.quote.deposit|taka %}The {{ deposit }} deposit comes back when you return the car.{% endblocktranslate %}</p>
+      {% endif %}
+    </aside>
+  </div>
+</div>
+{% endblock %}

@@ -27,7 +27,12 @@ from renten.shared.actors import ActorKind, ActorRef
 from renten.shared.audit.services import record_audit
 from renten.shared.clock import Clock
 from renten.shared.errors import NotFound
-from renten.shared.permissions import STAFF_MANAGE, Actor, authorize
+from renten.shared.permissions import (
+    ONLINE_GUEST_PERMISSIONS,
+    STAFF_MANAGE,
+    Actor,
+    authorize,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -41,6 +46,20 @@ class StaffActor:
 
     def can(self, permission: str) -> bool:
         return permission in self.permissions
+
+
+@dataclass(frozen=True, slots=True)
+class GuestActor:
+    """A visitor booking on the public site without an account."""
+
+    permissions: frozenset[str] = ONLINE_GUEST_PERMISSIONS
+    ref: ActorRef = ActorRef.system("online_guest")
+
+
+def online_guest() -> GuestActor:
+    """The actor for guest checkout (owner decision 2026-12-12): it may hold a
+    car and pay for that hold, nothing else."""
+    return GuestActor()
 
 
 @dataclass(frozen=True, slots=True)

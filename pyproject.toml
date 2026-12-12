@@ -201,7 +201,7 @@ type = "forbidden"
 source_modules = ["renten.rental.storefront"]
 forbidden_modules = [
     "renten.rental.bookings.models",
-    "renten.rental.customers",
+    "renten.rental.customers.models",
     "renten.rental.fleet.models",
     "renten.rental.pricing.models",
     "renten.rental.payments.models",

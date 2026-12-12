@@ -34,8 +34,8 @@ Last updated: 2026-12-12
 ## In progress
 
 - Customer site, design option A: trip search (PR 31) and the Wagtail home
-  page (PR 33) done. This PR: the car page (C2). Next: checkout, which
-  needs the owner's answer on customer sign-in.
+  page (PR 33) and the car page (PR 34) done. This PR: guest checkout
+  (C3). Next: booking email with notifications (FR-12), customer account.
 - EPS follow-up: IPN once EPS confirms its format.
 - `/manage/` dashboard (plan task 5): next are
   customers and KYC review, cars, pricing; "Collected" on the dashboard now
