@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Renten\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 06:07+0000\n"
+"POT-Creation-Date: 2026-12-12 11:57+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -81,11 +81,11 @@ msgstr[1] "%(seats)s আসন"
 #: renten/rental/cms/templates/cms/blocks/fleet.html:21
 #, python-format
 msgid ""
-"from <b class=\"font-display text-xl text-ink tabular-nums\">%(price)s</b> a "
-"day"
+"from <b class=\"font-display text-xl text-ink tabular-nums\">%(price)s</b> a"
+" day"
 msgstr ""
-"দিনপ্রতি <b class=\"font-display text-xl text-ink tabular-nums\">%(price)s</"
-"b> থেকে"
+"দিনপ্রতি <b class=\"font-display text-xl text-ink tabular-"
+"nums\">%(price)s</b> থেকে"
 
 #: renten/rental/cms/templates/cms/blocks/fleet.html:28
 #: renten/rental/storefront/templates/storefront/cars.html:32
@@ -170,8 +170,8 @@ msgid ""
 "Bring your NID or passport to pickup. Self drive also needs a driving "
 "licence."
 msgstr ""
-"পিকআপের সময় জাতীয় পরিচয়পত্র বা পাসপোর্ট আনবেন। নিজে চালালে ড্রাইভিং লাইসেন্সও "
-"লাগবে।"
+"পিকআপের সময় জাতীয় পরিচয়পত্র বা পাসপোর্ট আনবেন। নিজে চালালে ড্রাইভিং "
+"লাইসেন্সও লাগবে।"
 
 #: renten/rental/notifications/templates/notifications/email/booking_confirmed.html:21
 #: renten/rental/notifications/templates/notifications/email/booking_confirmed.txt:14
@@ -219,9 +219,11 @@ msgstr "পেমেন্ট পেয়েছি"
 #: renten/rental/payments/templates/payments/result.html:20
 #, python-format
 msgid ""
-"Your booking %(ref)s is confirmed. Keep this reference and show it at pickup."
+"Your booking %(ref)s is confirmed. Keep this reference and show it at "
+"pickup."
 msgstr ""
-"আপনার বুকিং %(ref)s নিশ্চিত হয়েছে। এই নম্বরটি রেখে দিন, পিকআপের সময় দেখাবেন।"
+"আপনার বুকিং %(ref)s নিশ্চিত হয়েছে। এই নম্বরটি রেখে দিন, পিকআপের সময় "
+"দেখাবেন।"
 
 #: renten/rental/payments/templates/payments/result.html:24
 msgid "Payment received, booking not confirmed"
@@ -232,8 +234,8 @@ msgid ""
 "The car was no longer free when your payment arrived. Our staff will call "
 "you and refund the full amount."
 msgstr ""
-"আপনার পেমেন্ট আসার আগেই গাড়িটি আর খালি ছিল না। আমাদের কর্মী আপনাকে ফোন করে পুরো "
-"টাকা ফেরত দেবেন।"
+"আপনার পেমেন্ট আসার আগেই গাড়িটি আর খালি ছিল না। আমাদের কর্মী আপনাকে ফোন করে "
+"পুরো টাকা ফেরত দেবেন।"
 
 #: renten/rental/payments/templates/payments/result.html:28
 msgid "Checking your payment"
@@ -371,8 +373,8 @@ msgid ""
 "We hold the car for 15 minutes while you pay. The booking is confirmed when "
 "the payment arrives."
 msgstr ""
-"পেমেন্ট করার জন্য গাড়িটি ১৫ মিনিট আপনার জন্য রাখা থাকবে। পেমেন্ট এলেই বুকিং "
-"নিশ্চিত হবে।"
+"পেমেন্ট করার জন্য গাড়িটি ১৫ মিনিট আপনার জন্য রাখা থাকবে। পেমেন্ট এলেই বুকিং"
+" নিশ্চিত হবে।"
 
 #: renten/rental/storefront/templates/storefront/book.html:33
 #: renten/rental/storefront/templates/storefront/car.html:88
@@ -650,6 +652,35 @@ msgstr "এই সময়ের জন্য দাম ঠিক করা ন
 msgid "Prices include everything shown. No hidden charges."
 msgstr "দেখানো দামেই সব ধরা আছে, লুকানো খরচ নেই।"
 
+#: renten/rental/storefront/templates/storefront/too_many.html:3
+#: renten/rental/storefront/templates/storefront/too_many.html:7
+msgid "Please wait a moment"
+msgstr "একটু অপেক্ষা করুন"
+
+#: renten/rental/storefront/templates/storefront/too_many.html:8
+#, python-format
+msgid ""
+"We received many requests from your connection. Please try again in "
+"%(minutes)s minute."
+msgid_plural ""
+"We received many requests from your connection. Please try again in "
+"%(minutes)s minutes."
+msgstr[0] ""
+"আপনার সংযোগ থেকে অনেক বেশি অনুরোধ এসেছে। %(minutes)s মিনিট পরে আবার চেষ্টা "
+"করুন।"
+msgstr[1] ""
+"আপনার সংযোগ থেকে অনেক বেশি অনুরোধ এসেছে। %(minutes)s মিনিট পরে আবার চেষ্টা "
+"করুন।"
+
+#: renten/rental/storefront/templates/storefront/too_many.html:9
+#, python-format
+msgid "In a hurry? Call %(phone)s."
+msgstr "তাড়া থাকলে ফোন করুন %(phone)s।"
+
+#: renten/rental/storefront/templates/storefront/too_many.html:10
+msgid "Back to search"
+msgstr "সার্চে ফিরুন"
+
 #: renten/rental/storefront/templatetags/storefront_tags.py:22
 msgid "Sedan"
 msgstr "সেডান"
@@ -773,34 +804,36 @@ msgstr "ফেরত এসেছে"
 msgid "Completed"
 msgstr "সম্পন্ন"
 
-#: renten/rental/storefront/views.py:99 renten/rental/storefront/views.py:123
+#: renten/rental/storefront/views.py:101 renten/rental/storefront/views.py:126
 msgid "Pick a time later than now."
 msgstr "এখনকার চেয়ে পরের কোনো সময় দিন।"
 
-#: renten/rental/storefront/views.py:140
+#: renten/rental/storefront/views.py:143
 msgid ""
 "This car was just taken for these times. Try other dates or another car."
-msgstr "এই সময়ের জন্য গাড়িটি এইমাত্র বুক হয়ে গেছে। অন্য তারিখ বা অন্য গাড়ি দেখুন।"
+msgstr ""
+"এই সময়ের জন্য গাড়িটি এইমাত্র বুক হয়ে গেছে। অন্য তারিখ বা অন্য গাড়ি "
+"দেখুন।"
 
-#: renten/rental/storefront/views.py:143
+#: renten/rental/storefront/views.py:146
 msgid ""
 "You already have unpaid bookings waiting. Pay for one, or wait 15 minutes."
 msgstr ""
-"আপনার কিছু বুকিংয়ের পেমেন্ট এখনও বাকি। একটির পেমেন্ট করুন, অথবা ১৫ মিনিট অপেক্ষা "
-"করুন।"
+"আপনার কিছু বুকিংয়ের পেমেন্ট এখনও বাকি। একটির পেমেন্ট করুন, অথবা ১৫ মিনিট "
+"অপেক্ষা করুন।"
 
-#: renten/rental/storefront/views.py:146
+#: renten/rental/storefront/views.py:149
 msgid "We cannot take this booking online. Please call us."
 msgstr "এই বুকিংটি অনলাইনে নেওয়া যাচ্ছে না। অনুগ্রহ করে আমাদের ফোন করুন।"
 
-#: renten/rental/storefront/views.py:149
+#: renten/rental/storefront/views.py:152
 msgid "Online payment is not available. Please call us."
 msgstr "অনলাইন পেমেন্ট এখন চালু নেই। অনুগ্রহ করে আমাদের ফোন করুন।"
 
-#: renten/rental/storefront/views.py:152
+#: renten/rental/storefront/views.py:155
 msgid "The payment service did not answer. Please try again in a minute."
 msgstr "পেমেন্ট সার্ভিস সাড়া দেয়নি। এক মিনিট পরে আবার চেষ্টা করুন।"
 
-#: renten/rental/storefront/views.py:196
+#: renten/rental/storefront/views.py:201
 msgid "Enter a Bangladeshi mobile number."
 msgstr "বাংলাদেশের একটি মোবাইল নম্বর দিন।"

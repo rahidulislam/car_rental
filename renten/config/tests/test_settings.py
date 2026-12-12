@@ -23,6 +23,7 @@ PROD_ENV = {
     "EMAIL_HOST": "email-smtp.ap-south-1.amazonaws.com",
     "EMAIL_HOST_USER": "smtp-user",
     "EMAIL_HOST_PASSWORD": "smtp-password",
+    "REDIS_URL": "redis://cache.example:6379/0",
 }
 
 

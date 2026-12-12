@@ -20,5 +20,11 @@ services:
       timeout: 3s
       retries: 10
 
+  cache:
+    # Optional locally: set REDIS_URL=redis://localhost:6379/0 to use it.
+    image: redis:8-alpine
+    ports:
+      - "${RENTEN_REDIS_PORT:-6379}:6379"
+
 volumes:
   renten-db:
