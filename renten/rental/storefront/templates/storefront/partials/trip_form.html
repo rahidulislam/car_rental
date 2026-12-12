@@ -1,5 +1,5 @@
-{% load i18n %}
-<form method="get" action="{% url 'storefront:cars' %}" class="flex flex-col gap-4 rounded-2xl bg-panel p-5 text-ink shadow-sm sm:p-6" novalidate>
+{% load i18n %}{% url 'storefront:cars' as cars_url %}
+<form method="get" action="{{ action|default:cars_url }}" class="flex flex-col gap-4 rounded-2xl bg-panel p-5 text-ink shadow-sm sm:p-6" novalidate>
   <fieldset>
     <legend class="sr-only">{{ trip.service.label }}</legend>
     <div class="grid grid-cols-2 gap-2">
@@ -19,6 +19,6 @@
       </div>
     {% endif %}{% endfor %}
   </div>
-  <button type="submit" class="inline-flex min-h-13 cursor-pointer items-center justify-center rounded-xl bg-accent px-5 text-[17px] font-bold text-[#0e1116] hover:brightness-95">{% translate "Find free cars" %}</button>
+  <button type="submit" class="inline-flex min-h-13 cursor-pointer items-center justify-center rounded-xl bg-accent px-5 text-[17px] font-bold text-[#0e1116] hover:brightness-95">{% if button %}{{ button }}{% else %}{% translate "Find free cars" %}{% endif %}</button>
   <p class="text-[13px] text-muted">{% translate "Prices include everything shown. No hidden charges." %}</p>
 </form>

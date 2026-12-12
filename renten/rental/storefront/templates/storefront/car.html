@@ -1,0 +1,118 @@
+{% extends "storefront/base.html" %}
+{% load i18n storefront_tags %}
+{% block title %}{{ category.name }}{% endblock %}
+{% block content %}
+<div class="mx-auto w-full max-w-6xl px-4 pt-6 pb-28 sm:px-6 lg:py-10">
+  <a href="{% url 'storefront:cars' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="inline-flex min-h-11 items-center gap-1.5 text-[15px] font-semibold text-accent-ink">
+    <span aria-hidden="true">←</span> {% if request.GET %}{% translate "Back to results" %}{% else %}{% translate "All cars" %}{% endif %}
+  </a>
+
+  <div class="mt-4 grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
+    <div class="flex min-w-0 flex-col gap-8">
+      <div class="flex aspect-[16/9] items-center justify-center rounded-2xl border border-line bg-panel-soft" aria-hidden="true">
+        <svg width="300" height="120" viewBox="0 0 150 60" fill="none" stroke="currentColor" stroke-width="1.5" class="w-1/2 max-w-[300px] text-muted"><path d="M10 42h130M18 42l6-14c2-5 6-8 12-8h52c6 0 10 2 14 6l12 10 16 2c4 1 6 3 6 6v4H10z"/><circle cx="40" cy="44" r="8"/><circle cx="112" cy="44" r="8"/></svg>
+      </div>
+
+      <section aria-labelledby="car-title">
+        <p class="text-sm font-semibold uppercase tracking-wide text-accent-ink">{{ category.kind|label }}</p>
+        <h1 id="car-title" class="mt-1 font-display text-[clamp(28px,3.5vw,40px)] leading-tight font-bold">{{ category.name }} <span class="text-[0.55em] font-medium text-muted">{% translate "or similar" %}</span></h1>
+        {% if offer %}
+          {% if offer.bookable %}
+            <p class="mt-2 font-semibold text-ok">{% translate "Free for your dates" %}</p>
+          {% else %}
+            <p class="mt-2 font-semibold text-danger">{% translate "Not free for your dates" %}</p>
+          {% endif %}
+        {% endif %}
+        <dl class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div class="rounded-xl border border-line bg-panel p-4"><dt class="text-[13px] text-muted">{% translate "Seats" %}</dt><dd class="mt-1 text-lg font-semibold tabular-nums">{{ category.seats }}</dd></div>
+          <div class="rounded-xl border border-line bg-panel p-4"><dt class="text-[13px] text-muted">{% translate "Bags" %}</dt><dd class="mt-1 text-lg font-semibold tabular-nums">{{ category.bags }}</dd></div>
+          <div class="rounded-xl border border-line bg-panel p-4"><dt class="text-[13px] text-muted">{% translate "Gearbox" %}</dt><dd class="mt-1 text-lg font-semibold">{{ category.transmission|label }}</dd></div>
+          <div class="rounded-xl border border-line bg-panel p-4"><dt class="text-[13px] text-muted">{% translate "Fuel" %}</dt><dd class="mt-1 text-lg font-semibold">{{ category.fuel|label }}</dd></div>
+        </dl>
+      </section>
+
+      {% if category.description %}
+        <section aria-labelledby="about-title">
+          <h2 id="about-title" class="text-xl font-bold">{% translate "About this car" %}</h2>
+          <p class="mt-2 leading-relaxed whitespace-pre-line text-ink-soft">{{ category.description }}</p>
+        </section>
+      {% endif %}
+
+      {% if offer.quote %}
+        {% with terms=offer.quote.terms %}
+        <section aria-labelledby="included-title">
+          <h2 id="included-title" class="text-xl font-bold">{% translate "What’s included" %}</h2>
+          <ul class="mt-3 grid gap-2 sm:grid-cols-2">
+            {% if offer.quote.service == "CHAUFFEUR" %}<li class="flex gap-2"><span aria-hidden="true" class="text-ok">✓</span>{% translate "A driver for the whole trip" %}</li>{% endif %}
+            <li class="flex gap-2"><span aria-hidden="true" class="text-ok">✓</span>{% if terms.km_allowance is None %}{% translate "Unlimited kilometres" %}{% else %}{% blocktranslate with km=terms.km_allowance extra=terms.extra_km|taka %}{{ km }} km included, then {{ extra }} per km{% endblocktranslate %}{% endif %}</li>
+            {% if terms.fuel_policy %}<li class="flex gap-2"><span aria-hidden="true" class="text-ok">✓</span>{{ terms.fuel_policy }}</li>{% endif %}
+          </ul>
+        </section>
+
+        <section aria-labelledby="policy-title">
+          <h2 id="policy-title" class="text-xl font-bold">{% translate "Rental rules" %}</h2>
+          <dl class="mt-3 divide-y divide-line rounded-xl border border-line bg-panel">
+            <div class="grid gap-1 p-4 sm:grid-cols-[180px_1fr]"><dt class="font-semibold">{% translate "Cancellation" %}</dt><dd><ul class="flex flex-col gap-1 text-ink-soft">{% for rule in terms.cancellation_rules %}<li>{{ rule|cancellation }}</li>{% endfor %}</ul></dd></div>
+            {% if offer.quote.deposit.paisa %}<div class="grid gap-1 p-4 sm:grid-cols-[180px_1fr]"><dt class="font-semibold">{% translate "Security deposit" %}</dt><dd class="text-ink-soft">{% blocktranslate with deposit=offer.quote.deposit|taka %}{{ deposit }}, refunded on return{% endblocktranslate %}</dd></div>{% endif %}
+            {% if terms.late_fee_per_hour.paisa %}<div class="grid gap-1 p-4 sm:grid-cols-[180px_1fr]"><dt class="font-semibold">{% translate "Late return" %}</dt><dd class="text-ink-soft">{% blocktranslate with fee=terms.late_fee_per_hour|taka %}{{ fee }} per hour{% endblocktranslate %}</dd></div>{% endif %}
+            <div class="grid gap-1 p-4 sm:grid-cols-[180px_1fr]"><dt class="font-semibold">{% translate "Documents" %}</dt><dd class="text-ink-soft">{% if offer.quote.service == "SELF_DRIVE" %}{% translate "NID or passport, and a driving licence" %}{% else %}{% translate "NID or passport" %}{% endif %}</dd></div>
+          </dl>
+        </section>
+        {% endwith %}
+      {% endif %}
+    </div>
+
+    <aside aria-labelledby="price-title" class="flex flex-col gap-4 lg:sticky lg:top-6">
+      <div class="rounded-2xl border border-line bg-panel p-5 sm:p-6">
+        <h2 id="price-title" class="sr-only">{% translate "Price" %}</h2>
+        {% if offer.quote %}
+          <p class="font-display text-3xl font-bold tabular-nums">{{ offer.quote.payable|taka }}</p>
+          <p class="text-sm text-muted">{% blocktranslate count days=offer.quote.rental_days %}Total for {{ days }} day, deposit included{% plural %}Total for {{ days }} days, deposit included{% endblocktranslate %}</p>
+          <dl class="mt-4 flex flex-col gap-2 border-t border-line pt-4 text-[15px]">
+            {% for line in offer.quote.lines %}
+              <div class="flex justify-between gap-3"><dt class="text-ink-soft">{{ line|line_label }}</dt><dd class="tabular-nums">{{ line.amount|taka }}</dd></div>
+            {% endfor %}
+            <div class="flex justify-between gap-3 border-t border-line pt-3 font-bold"><dt>{% translate "Total" %}</dt><dd class="tabular-nums">{{ offer.quote.payable|taka }}</dd></div>
+          </dl>
+          {% if offer.bookable %}
+            {% if company.phone %}
+              <a href="{{ company.phone_link }}" class="mt-5 inline-flex min-h-13 w-full items-center justify-center rounded-xl bg-accent px-5 text-[17px] font-bold text-[#0e1116] no-underline hover:brightness-95">{% translate "Call to book" %}</a>
+            {% endif %}
+            <p class="mt-3 text-[13px] text-muted">{% translate "Online booking is coming soon." %}</p>
+          {% else %}
+            <p class="mt-5 rounded-lg bg-panel-soft p-3 text-[15px]">{% translate "This car is taken for these times. Try other dates or another car." %}</p>
+          {% endif %}
+        {% elif offer %}
+          <p class="text-[15px]">{% translate "No price for these times. Please call us." %}</p>
+        {% elif daily_rate %}
+          <p><span class="font-display text-3xl font-bold tabular-nums">{{ daily_rate|taka }}</span> <span class="text-muted">/ {% translate "day" %}</span></p>
+          <p class="mt-1 text-sm text-muted">{% translate "Enter your dates to see the full price." %}</p>
+        {% else %}
+          <p class="text-[15px] text-muted">{% translate "Enter your dates to see the full price." %}</p>
+        {% endif %}
+      </div>
+      {% translate "See price" as see_price %}
+      <div id="trip">{% include "storefront/partials/trip_form.html" with action=request.path button=see_price %}</div>
+    </aside>
+  </div>
+</div>
+
+{# Phones: the price and the next step stay in reach while reading. #}
+<div class="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-panel px-4 py-3 shadow-[0_-4px_12px_rgb(0_0_0/0.06)] lg:hidden">
+  <div class="flex items-center justify-between gap-3">
+    <div class="min-w-0">
+      {% if offer.quote %}
+        <p class="font-display text-xl font-bold tabular-nums">{{ offer.quote.payable|taka }}</p>
+        <p class="text-[13px] text-muted">{% translate "Total, deposit included" %}</p>
+      {% elif daily_rate %}
+        <p><span class="font-display text-xl font-bold tabular-nums">{{ daily_rate|taka }}</span> <span class="text-[13px] text-muted">/ {% translate "day" %}</span></p>
+      {% endif %}
+    </div>
+    {% if offer.bookable and company.phone %}
+      <a href="{{ company.phone_link }}" class="inline-flex min-h-12 shrink-0 items-center rounded-xl bg-accent px-5 font-bold text-[#0e1116] no-underline">{% translate "Call to book" %}</a>
+    {% elif not offer %}
+      <a href="#trip" class="inline-flex min-h-12 shrink-0 items-center rounded-xl bg-accent px-5 font-bold text-[#0e1116] no-underline">{% translate "See price" %}</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
