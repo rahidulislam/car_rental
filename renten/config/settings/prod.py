@@ -8,6 +8,22 @@ SECRET_KEY = env.str("DJANGO_SECRET_KEY")
 ALLOWED_HOSTS = env.list("DJANGO_ALLOWED_HOSTS")
 DATABASES = {"default": env.db_url("DATABASE_URL")}
 RENTEN_SECRETS_KEY = env.str("RENTEN_SECRETS_KEY")
+RENTEN_SITE_URL = env.str("RENTEN_SITE_URL")
+DEFAULT_FROM_EMAIL = env.str("DEFAULT_FROM_EMAIL")
+# Booking emails go through Amazon SES SMTP (owner decision 2026-12-12).
+MAILERS = {
+    "default": {
+        "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+        "OPTIONS": {
+            "host": env.str("EMAIL_HOST"),
+            "port": env.int("EMAIL_PORT", default=587),
+            "username": env.str("EMAIL_HOST_USER"),
+            "password": env.str("EMAIL_HOST_PASSWORD"),
+            "use_tls": env.bool("EMAIL_USE_TLS", default=True),
+            "timeout": 20,
+        },
+    }
+}
 STORAGES = {
     **STORAGES,  # noqa: F405
     "kyc": {

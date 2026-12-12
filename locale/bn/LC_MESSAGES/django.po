@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Renten\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 00:40+0000\n"
+"POT-Creation-Date: 2026-12-12 05:55+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -92,6 +92,99 @@ msgstr ""
 msgid "No cars are listed yet."
 msgstr "এখনো কোনো গাড়ি যোগ করা হয়নি।"
 
+#: renten/rental/notifications/templates/notifications/email/booking_confirmed.html:9
+msgid "Your booking is confirmed"
+msgstr "আপনার বুকিং নিশ্চিত হয়েছে"
+
+#: renten/rental/notifications/templates/notifications/email/booking_confirmed.html:10
+#: renten/rental/notifications/templates/notifications/email/booking_confirmed.txt:1
+#, python-format
+msgid "Hello %(name)s,"
+msgstr "%(name)s, শুভেচ্ছা নিন।"
+
+#: renten/rental/notifications/templates/notifications/email/booking_confirmed.html:10
+#: renten/rental/notifications/templates/notifications/email/booking_confirmed.txt:3
+#, python-format
+msgid "Your booking %(ref)s is confirmed and paid."
+msgstr "আপনার বুকিং %(ref)s নিশ্চিত হয়েছে, পেমেন্টও পেয়েছি।"
+
+#: renten/rental/notifications/templates/notifications/email/booking_confirmed.html:12
+#: renten/rental/payments/templates/payments/result.html:37
+#: renten/rental/storefront/templates/storefront/booking.html:3
+#: renten/rental/storefront/templates/storefront/booking.html:7
+msgid "Booking"
+msgstr "বুকিং"
+
+#: renten/rental/notifications/templates/notifications/email/booking_confirmed.html:13
+#: renten/rental/notifications/templates/notifications/email/booking_confirmed.txt:5
+#: renten/rental/storefront/templates/storefront/booking.html:15
+msgid "Car"
+msgstr "গাড়ি"
+
+#: renten/rental/notifications/templates/notifications/email/booking_confirmed.html:13
+#: renten/rental/notifications/templates/notifications/email/booking_confirmed.txt:5
+#: renten/rental/storefront/templates/storefront/book.html:40
+#: renten/rental/storefront/templates/storefront/booking.html:15
+#: renten/rental/storefront/templates/storefront/car.html:18
+msgid "or similar"
+msgstr "বা একই ধরনের"
+
+#: renten/rental/notifications/templates/notifications/email/booking_confirmed.html:14
+#: renten/rental/notifications/templates/notifications/email/booking_confirmed.txt:6
+#: renten/rental/storefront/forms.py:38
+#: renten/rental/storefront/templates/storefront/book.html:43
+#: renten/rental/storefront/templates/storefront/booking.html:17
+msgid "Pickup"
+msgstr "পিকআপ"
+
+#: renten/rental/notifications/templates/notifications/email/booking_confirmed.html:15
+#: renten/rental/notifications/templates/notifications/email/booking_confirmed.txt:7
+#: renten/rental/storefront/forms.py:41
+#: renten/rental/storefront/templates/storefront/book.html:44
+#: renten/rental/storefront/templates/storefront/booking.html:18
+msgid "Return"
+msgstr "ফেরত"
+
+#: renten/rental/notifications/templates/notifications/email/booking_confirmed.html:16
+#: renten/rental/notifications/templates/notifications/email/booking_confirmed.txt:8
+msgid "Paid"
+msgstr "পরিশোধিত"
+
+#: renten/rental/notifications/templates/notifications/email/booking_confirmed.html:18
+#: renten/rental/notifications/templates/notifications/email/booking_confirmed.txt:8
+#, python-format
+msgid "includes a %(deposit)s deposit, refunded on return"
+msgstr "এর মধ্যে %(deposit)s জামানত, গাড়ি ফেরত দিলে ফেরত পাবেন"
+
+#: renten/rental/notifications/templates/notifications/email/booking_confirmed.html:19
+#: renten/rental/payments/templates/payments/result.html:21
+msgid "See your booking"
+msgstr "আপনার বুকিং দেখুন"
+
+#: renten/rental/notifications/templates/notifications/email/booking_confirmed.html:20
+#: renten/rental/notifications/templates/notifications/email/booking_confirmed.txt:13
+msgid ""
+"Bring your NID or passport to pickup. Self drive also needs a driving "
+"licence."
+msgstr ""
+"পিকআপের সময় জাতীয় পরিচয়পত্র বা পাসপোর্ট আনবেন। নিজে চালালে ড্রাইভিং "
+"লাইসেন্সও লাগবে।"
+
+#: renten/rental/notifications/templates/notifications/email/booking_confirmed.html:21
+#: renten/rental/notifications/templates/notifications/email/booking_confirmed.txt:14
+#, python-format
+msgid "Questions? Call %(phone)s."
+msgstr "কোনো প্রশ্ন থাকলে ফোন করুন %(phone)s।"
+
+#: renten/rental/notifications/templates/notifications/email/booking_confirmed.txt:10
+msgid "See your booking any time:"
+msgstr "যেকোনো সময় আপনার বুকিং দেখুন:"
+
+#: renten/rental/notifications/templates/notifications/email/booking_confirmed_subject.txt:1
+#, python-format
+msgid "%(company)s: booking %(ref)s is confirmed"
+msgstr "%(company)s: বুকিং %(ref)s নিশ্চিত হয়েছে"
+
 #: renten/rental/payments/templates/payments/result.html:10
 msgid "Payment"
 msgstr "পেমেন্ট"
@@ -109,11 +202,11 @@ msgstr ""
 "আপনার বুকিং %(ref)s নিশ্চিত হয়েছে। এই নম্বরটি রেখে দিন, পিকআপের সময় "
 "দেখাবেন।"
 
-#: renten/rental/payments/templates/payments/result.html:23
+#: renten/rental/payments/templates/payments/result.html:24
 msgid "Payment received, booking not confirmed"
 msgstr "পেমেন্ট পেয়েছি, কিন্তু বুকিং নিশ্চিত হয়নি"
 
-#: renten/rental/payments/templates/payments/result.html:24
+#: renten/rental/payments/templates/payments/result.html:25
 msgid ""
 "The car was no longer free when your payment arrived. Our staff will call "
 "you and refund the full amount."
@@ -121,66 +214,55 @@ msgstr ""
 "আপনার পেমেন্ট আসার আগেই গাড়িটি আর খালি ছিল না। আমাদের কর্মী আপনাকে ফোন করে "
 "পুরো টাকা ফেরত দেবেন।"
 
-#: renten/rental/payments/templates/payments/result.html:27
+#: renten/rental/payments/templates/payments/result.html:28
 msgid "Checking your payment"
 msgstr "আপনার পেমেন্ট যাচাই হচ্ছে"
 
-#: renten/rental/payments/templates/payments/result.html:28
+#: renten/rental/payments/templates/payments/result.html:29
 msgid "This page updates by itself. Please do not pay again."
 msgstr "পেজটি নিজে থেকেই আপডেট হবে। দয়া করে আবার পেমেন্ট করবেন না।"
 
-#: renten/rental/payments/templates/payments/result.html:31
+#: renten/rental/payments/templates/payments/result.html:32
 msgid "Payment cancelled"
 msgstr "পেমেন্ট বাতিল হয়েছে"
 
-#: renten/rental/payments/templates/payments/result.html:31
+#: renten/rental/payments/templates/payments/result.html:32
 msgid "Payment failed"
 msgstr "পেমেন্ট হয়নি"
 
-#: renten/rental/payments/templates/payments/result.html:32
+#: renten/rental/payments/templates/payments/result.html:33
 msgid "No money was taken. Book again, or call us if it keeps failing."
 msgstr "কোনো টাকা কাটা হয়নি। আবার বুক করুন, বারবার না হলে আমাদের ফোন করুন।"
 
-#: renten/rental/payments/templates/payments/result.html:36
-msgid "Booking"
-msgstr "বুকিং"
-
-#: renten/rental/payments/templates/payments/result.html:37
+#: renten/rental/payments/templates/payments/result.html:38
 msgid "Amount"
 msgstr "পরিমাণ"
 
-#: renten/rental/payments/templates/payments/result.html:38
+#: renten/rental/payments/templates/payments/result.html:39
 msgid "Paid with"
 msgstr "যেভাবে পেমেন্ট"
 
-#: renten/rental/payments/templates/payments/result.html:41
+#: renten/rental/payments/templates/payments/result.html:42
 msgid "Secure payment by EPS"
 msgstr "EPS এর মাধ্যমে নিরাপদ পেমেন্ট"
 
 #: renten/rental/storefront/forms.py:29
 #: renten/rental/storefront/templates/storefront/book.html:42
+#: renten/rental/storefront/templates/storefront/booking.html:16
 msgid "Service"
 msgstr "সার্ভিস"
 
 #: renten/rental/storefront/forms.py:31
 #: renten/rental/storefront/templates/storefront/book.html:42
+#: renten/rental/storefront/templates/storefront/booking.html:16
 msgid "With driver"
 msgstr "চালকসহ"
 
 #: renten/rental/storefront/forms.py:32
 #: renten/rental/storefront/templates/storefront/book.html:42
+#: renten/rental/storefront/templates/storefront/booking.html:16
 msgid "Self drive"
 msgstr "নিজে চালাব"
-
-#: renten/rental/storefront/forms.py:38
-#: renten/rental/storefront/templates/storefront/book.html:43
-msgid "Pickup"
-msgstr "পিকআপ"
-
-#: renten/rental/storefront/forms.py:41
-#: renten/rental/storefront/templates/storefront/book.html:44
-msgid "Return"
-msgstr "ফেরত"
 
 #: renten/rental/storefront/forms.py:48
 msgid "Return must be after pickup."
@@ -266,13 +348,9 @@ msgid "See other cars"
 msgstr "অন্য গাড়ি দেখুন"
 
 #: renten/rental/storefront/templates/storefront/book.html:39
+#: renten/rental/storefront/templates/storefront/booking.html:13
 msgid "Your trip"
 msgstr "আপনার যাত্রা"
-
-#: renten/rental/storefront/templates/storefront/book.html:40
-#: renten/rental/storefront/templates/storefront/car.html:18
-msgid "or similar"
-msgstr "বা একই ধরনের"
 
 #: renten/rental/storefront/templates/storefront/book.html:51
 msgid "To pay now"
@@ -282,6 +360,50 @@ msgstr "এখন দিতে হবে"
 #, python-format
 msgid "The %(deposit)s deposit comes back when you return the car."
 msgstr "গাড়ি ফেরত দিলে %(deposit)s জামানত ফেরত পাবেন।"
+
+#: renten/rental/storefront/templates/storefront/booking.html:10
+#, python-format
+msgid "For %(name)s"
+msgstr "%(name)s এর জন্য"
+
+#: renten/rental/storefront/templates/storefront/booking.html:23
+#: renten/rental/storefront/templates/storefront/car.html:67
+msgid "Price"
+msgstr "দাম"
+
+#: renten/rental/storefront/templates/storefront/booking.html:28
+#: renten/rental/storefront/templates/storefront/car.html:75
+msgid "Total"
+msgstr "মোট"
+
+#: renten/rental/storefront/templates/storefront/booking.html:33
+msgid "At pickup"
+msgstr "পিকআপের সময়"
+
+#: renten/rental/storefront/templates/storefront/booking.html:35
+#: renten/rental/storefront/templates/storefront/car.html:58
+msgid "NID or passport, and a driving licence"
+msgstr "জাতীয় পরিচয়পত্র বা পাসপোর্ট, এবং ড্রাইভিং লাইসেন্স"
+
+#: renten/rental/storefront/templates/storefront/booking.html:35
+#: renten/rental/storefront/templates/storefront/car.html:58
+msgid "NID or passport"
+msgstr "জাতীয় পরিচয়পত্র বা পাসপোর্ট"
+
+#: renten/rental/storefront/templates/storefront/booking.html:36
+#, python-format
+msgid "Your booking reference: %(ref)s"
+msgstr "আপনার বুকিং নম্বর: %(ref)s"
+
+#: renten/rental/storefront/templates/storefront/booking.html:39
+#: renten/rental/storefront/templates/storefront/car.html:55
+msgid "Cancellation"
+msgstr "বাতিল"
+
+#: renten/rental/storefront/templates/storefront/booking.html:41
+#, python-format
+msgid "To change or cancel, call %(phone)s."
+msgstr "বদলাতে বা বাতিল করতে ফোন করুন %(phone)s।"
 
 #: renten/rental/storefront/templates/storefront/car.html:7
 msgid "Back to results"
@@ -340,10 +462,6 @@ msgstr "%(km)s কিমি পর্যন্ত, এরপর প্রতি 
 msgid "Rental rules"
 msgstr "ভাড়ার নিয়ম"
 
-#: renten/rental/storefront/templates/storefront/car.html:55
-msgid "Cancellation"
-msgstr "বাতিল"
-
 #: renten/rental/storefront/templates/storefront/car.html:56
 msgid "Security deposit"
 msgstr "জামানত"
@@ -366,28 +484,12 @@ msgstr "প্রতি ঘণ্টা %(fee)s"
 msgid "Documents"
 msgstr "কাগজপত্র"
 
-#: renten/rental/storefront/templates/storefront/car.html:58
-msgid "NID or passport, and a driving licence"
-msgstr "জাতীয় পরিচয়পত্র বা পাসপোর্ট, এবং ড্রাইভিং লাইসেন্স"
-
-#: renten/rental/storefront/templates/storefront/car.html:58
-msgid "NID or passport"
-msgstr "জাতীয় পরিচয়পত্র বা পাসপোর্ট"
-
-#: renten/rental/storefront/templates/storefront/car.html:67
-msgid "Price"
-msgstr "দাম"
-
 #: renten/rental/storefront/templates/storefront/car.html:70
 #, python-format
 msgid "Total for %(days)s day, deposit included"
 msgid_plural "Total for %(days)s days, deposit included"
 msgstr[0] "%(days)s দিনের মোট, জামানতসহ"
 msgstr[1] "%(days)s দিনের মোট, জামানতসহ"
-
-#: renten/rental/storefront/templates/storefront/car.html:75
-msgid "Total"
-msgstr "মোট"
 
 #: renten/rental/storefront/templates/storefront/car.html:79
 #: renten/rental/storefront/templates/storefront/car.html:117
@@ -480,94 +582,94 @@ msgstr "এই সময়ের জন্য দাম ঠিক করা ন
 msgid "Prices include everything shown. No hidden charges."
 msgstr "দেখানো দামেই সব ধরা আছে, লুকানো খরচ নেই।"
 
-#: renten/rental/storefront/templatetags/storefront_tags.py:21
+#: renten/rental/storefront/templatetags/storefront_tags.py:22
 msgid "Sedan"
 msgstr "সেডান"
 
-#: renten/rental/storefront/templatetags/storefront_tags.py:22
+#: renten/rental/storefront/templatetags/storefront_tags.py:23
 msgid "SUV"
 msgstr "এসইউভি"
 
-#: renten/rental/storefront/templatetags/storefront_tags.py:23
+#: renten/rental/storefront/templatetags/storefront_tags.py:24
 msgid "Microbus"
 msgstr "মাইক্রোবাস"
 
-#: renten/rental/storefront/templatetags/storefront_tags.py:24
+#: renten/rental/storefront/templatetags/storefront_tags.py:25
 msgid "Premium"
 msgstr "প্রিমিয়াম"
 
-#: renten/rental/storefront/templatetags/storefront_tags.py:25
+#: renten/rental/storefront/templatetags/storefront_tags.py:26
 msgid "Manual"
 msgstr "ম্যানুয়াল"
 
-#: renten/rental/storefront/templatetags/storefront_tags.py:26
+#: renten/rental/storefront/templatetags/storefront_tags.py:27
 msgid "Automatic"
 msgstr "অটো"
 
-#: renten/rental/storefront/templatetags/storefront_tags.py:27
+#: renten/rental/storefront/templatetags/storefront_tags.py:28
 msgid "Petrol"
 msgstr "পেট্রল"
 
-#: renten/rental/storefront/templatetags/storefront_tags.py:28
+#: renten/rental/storefront/templatetags/storefront_tags.py:29
 msgid "Octane"
 msgstr "অকটেন"
 
-#: renten/rental/storefront/templatetags/storefront_tags.py:29
+#: renten/rental/storefront/templatetags/storefront_tags.py:30
 msgid "Diesel"
 msgstr "ডিজেল"
 
-#: renten/rental/storefront/templatetags/storefront_tags.py:30
+#: renten/rental/storefront/templatetags/storefront_tags.py:31
 msgid "CNG"
 msgstr "সিএনজি"
 
-#: renten/rental/storefront/templatetags/storefront_tags.py:31
+#: renten/rental/storefront/templatetags/storefront_tags.py:32
 msgid "Hybrid"
 msgstr "হাইব্রিড"
 
-#: renten/rental/storefront/templatetags/storefront_tags.py:32
+#: renten/rental/storefront/templatetags/storefront_tags.py:33
 msgid "Electric"
 msgstr "ইলেকট্রিক"
 
-#: renten/rental/storefront/templatetags/storefront_tags.py:63
-#: renten/rental/storefront/templatetags/storefront_tags.py:69
+#: renten/rental/storefront/templatetags/storefront_tags.py:64
+#: renten/rental/storefront/templatetags/storefront_tags.py:70
 #, python-format
 msgid "%(n)s day"
 msgid_plural "%(n)s days"
 msgstr[0] "%(n)s দিন"
 msgstr[1] "%(n)s দিন"
 
-#: renten/rental/storefront/templatetags/storefront_tags.py:64
+#: renten/rental/storefront/templatetags/storefront_tags.py:65
 #, python-format
 msgid "%(n)s week"
 msgid_plural "%(n)s weeks"
 msgstr[0] "%(n)s সপ্তাহ"
 msgstr[1] "%(n)s সপ্তাহ"
 
-#: renten/rental/storefront/templatetags/storefront_tags.py:65
+#: renten/rental/storefront/templatetags/storefront_tags.py:66
 #, python-format
 msgid "%(n)s month"
 msgid_plural "%(n)s months"
 msgstr[0] "%(n)s মাস"
 msgstr[1] "%(n)s মাস"
 
-#: renten/rental/storefront/templatetags/storefront_tags.py:70
+#: renten/rental/storefront/templatetags/storefront_tags.py:71
 msgid "Driver"
 msgstr "চালক"
 
-#: renten/rental/storefront/templatetags/storefront_tags.py:73
+#: renten/rental/storefront/templatetags/storefront_tags.py:74
 msgid "Refundable deposit"
 msgstr "ফেরতযোগ্য জামানত"
 
-#: renten/rental/storefront/templatetags/storefront_tags.py:83
+#: renten/rental/storefront/templatetags/storefront_tags.py:84
 msgid "Later than that: no refund"
 msgstr "এর পরে বাতিল করলে: কোনো টাকা ফেরত নেই"
 
-#: renten/rental/storefront/templatetags/storefront_tags.py:85
+#: renten/rental/storefront/templatetags/storefront_tags.py:86
 #, python-format
 msgid "Cancel before pickup: %(pct)s%% of the rental back"
 msgstr "পিকআপের আগে বাতিল করলে: ভাড়ার %(pct)s%% ফেরত"
 
-#: renten/rental/storefront/templatetags/storefront_tags.py:89
+#: renten/rental/storefront/templatetags/storefront_tags.py:90
 #, python-format
 msgid "Cancel %(n)s hour or more before pickup: %(pct)s%% of the rental back"
 msgid_plural ""
@@ -575,36 +677,64 @@ msgid_plural ""
 msgstr[0] "পিকআপের অন্তত %(n)s ঘণ্টা আগে বাতিল করলে: ভাড়ার %(pct)s%% ফেরত"
 msgstr[1] "পিকআপের অন্তত %(n)s ঘণ্টা আগে বাতিল করলে: ভাড়ার %(pct)s%% ফেরত"
 
-#: renten/rental/storefront/views.py:89 renten/rental/storefront/views.py:113
+#: renten/rental/storefront/templatetags/storefront_tags.py:100
+msgid "Waiting for payment"
+msgstr "পেমেন্টের অপেক্ষায়"
+
+#: renten/rental/storefront/templatetags/storefront_tags.py:101
+msgid "Confirmed"
+msgstr "নিশ্চিত"
+
+#: renten/rental/storefront/templatetags/storefront_tags.py:102
+msgid "Not paid in time"
+msgstr "সময়মতো পেমেন্ট হয়নি"
+
+#: renten/rental/storefront/templatetags/storefront_tags.py:103
+msgid "Cancelled"
+msgstr "বাতিল"
+
+#: renten/rental/storefront/templatetags/storefront_tags.py:104
+msgid "On the road"
+msgstr "যাত্রায় আছে"
+
+#: renten/rental/storefront/templatetags/storefront_tags.py:105
+msgid "Returned"
+msgstr "ফেরত এসেছে"
+
+#: renten/rental/storefront/templatetags/storefront_tags.py:106
+msgid "Completed"
+msgstr "সম্পন্ন"
+
+#: renten/rental/storefront/views.py:94 renten/rental/storefront/views.py:118
 msgid "Pick a time later than now."
 msgstr "এখনকার চেয়ে পরের কোনো সময় দিন।"
 
-#: renten/rental/storefront/views.py:130
+#: renten/rental/storefront/views.py:135
 msgid ""
 "This car was just taken for these times. Try other dates or another car."
 msgstr ""
 "এই সময়ের জন্য গাড়িটি এইমাত্র বুক হয়ে গেছে। অন্য তারিখ বা অন্য গাড়ি "
 "দেখুন।"
 
-#: renten/rental/storefront/views.py:133
+#: renten/rental/storefront/views.py:138
 msgid ""
 "You already have unpaid bookings waiting. Pay for one, or wait 15 minutes."
 msgstr ""
 "আপনার কিছু বুকিংয়ের পেমেন্ট এখনও বাকি। একটির পেমেন্ট করুন, অথবা ১৫ মিনিট "
 "অপেক্ষা করুন।"
 
-#: renten/rental/storefront/views.py:136
+#: renten/rental/storefront/views.py:141
 msgid "We cannot take this booking online. Please call us."
 msgstr "এই বুকিংটি অনলাইনে নেওয়া যাচ্ছে না। অনুগ্রহ করে আমাদের ফোন করুন।"
 
-#: renten/rental/storefront/views.py:139
+#: renten/rental/storefront/views.py:144
 msgid "Online payment is not available. Please call us."
 msgstr "অনলাইন পেমেন্ট এখন চালু নেই। অনুগ্রহ করে আমাদের ফোন করুন।"
 
-#: renten/rental/storefront/views.py:142
+#: renten/rental/storefront/views.py:147
 msgid "The payment service did not answer. Please try again in a minute."
 msgstr "পেমেন্ট সার্ভিস সাড়া দেয়নি। এক মিনিট পরে আবার চেষ্টা করুন।"
 
-#: renten/rental/storefront/views.py:186
+#: renten/rental/storefront/views.py:191
 msgid "Enter a Bangladeshi mobile number."
 msgstr "বাংলাদেশের একটি মোবাইল নম্বর দিন।"

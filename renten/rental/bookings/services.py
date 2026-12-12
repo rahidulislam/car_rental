@@ -149,6 +149,43 @@ def payable_booking(booking_id: UUID) -> PayableBooking:
 
 
 @dataclass(frozen=True, slots=True)
+class BookingNotice:
+    """What the customer is told about their booking: the confirmation email
+    and the booking page reached from it. Read through ``booking_notice``."""
+
+    public_id: UUID
+    ref: str
+    status: BookingStatus
+    category_name: str
+    quote: Quote
+    customer_name: str
+    customer_email: str
+    customer_language: str
+
+
+def booking_notice(booking_id: UUID) -> BookingNotice:
+    """For notifications and the customer site. Authorization is the
+    caller's: a signed link (``bookings.links``) or a system event."""
+    booking = (
+        Booking.objects.select_related("customer", "category")
+        .filter(public_id=booking_id)
+        .first()
+    )
+    if booking is None:
+        raise NotFound(f"Booking {booking_id}")
+    return BookingNotice(
+        public_id=booking.public_id,
+        ref=booking.ref,
+        status=BookingStatus(booking.status),
+        category_name=booking.category.name,
+        quote=Quote.from_snapshot(booking.price_snapshot),
+        customer_name=booking.customer.name,
+        customer_email=booking.customer.email,
+        customer_language=booking.customer.preferred_language,
+    )
+
+
+@dataclass(frozen=True, slots=True)
 class BookingRequest:
     customer_id: UUID
     category_id: UUID

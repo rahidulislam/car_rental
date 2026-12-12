@@ -18,6 +18,11 @@ PROD_ENV = {
     "DATABASE_URL": "postgres://u:p@db.example:5432/renten",
     "KYC_STORAGE_ROOT": "/srv/renten/kyc",
     "RENTEN_SECRETS_KEY": "dGVzdC1vbmx5LWtleS1uZXZlci11c2Utb3V0c2lkZXM=",
+    "RENTEN_SITE_URL": "https://renten.example",
+    "DEFAULT_FROM_EMAIL": "Renten <bookings@renten.example>",
+    "EMAIL_HOST": "email-smtp.ap-south-1.amazonaws.com",
+    "EMAIL_HOST_USER": "smtp-user",
+    "EMAIL_HOST_PASSWORD": "smtp-password",
 }
 
 

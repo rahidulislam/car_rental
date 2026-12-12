@@ -18,7 +18,12 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_noop
 from django.views.decorators.http import require_GET, require_http_methods
 
-from renten.rental.bookings.services import NoVehicleAvailable, TooManyHolds
+from renten.rental.bookings.links import booking_id_from_token
+from renten.rental.bookings.services import (
+    NoVehicleAvailable,
+    TooManyHolds,
+    booking_notice,
+)
 from renten.rental.customers.domain import InvalidCustomerData
 from renten.rental.customers.services import CustomerBlacklisted
 from renten.rental.payments.domain import GatewayError, ReturnUrls
@@ -209,3 +214,19 @@ def _car_url(request: HttpRequest, slug: str) -> str:
     url = reverse("storefront:car", args=[slug])
     query = request.GET.urlencode()
     return f"{url}?{query}" if query else url
+
+
+@require_GET
+@in_business_time
+def booking(request: HttpRequest, token: str) -> HttpResponse:
+    """A customer's own booking, opened from the signed link in their
+    confirmation email (no account needed)."""
+    try:
+        notice = booking_notice(booking_id_from_token(token))
+    except NotFound:
+        raise Http404 from None
+    return render(
+        request,
+        "storefront/booking.html",
+        {"notice": notice, "company": company()},
+    )

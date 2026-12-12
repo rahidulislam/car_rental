@@ -16,6 +16,7 @@ from django.urls import reverse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
+from renten.rental.bookings.links import booking_token
 from renten.rental.payments.domain import GatewayError, PaymentStatus, ReturnUrls
 from renten.rental.payments.services import PaymentService
 from renten.shared.clock import Clock, SystemClock
@@ -85,5 +86,10 @@ def result(request: HttpRequest, payment_id: UUID) -> HttpResponse:
             "amount": format_taka(row.amount),
             "pending": row.status is PaymentStatus.PENDING,
             "poll_seconds": POLL_SECONDS,
+            "booking_url": (
+                reverse("storefront:booking", args=[booking_token(row.booking_id)])
+                if row.status is PaymentStatus.SUCCEEDED
+                else ""
+            ),
         },
     )

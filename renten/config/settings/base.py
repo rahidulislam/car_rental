@@ -59,6 +59,7 @@ INSTALLED_APPS = [
     "renten.rental.customers.apps.CustomersConfig",
     "renten.rental.bookings.apps.BookingsConfig",
     "renten.rental.payments.apps.PaymentsConfig",
+    "renten.rental.notifications.apps.NotificationsConfig",
     "renten.rental.manage.apps.ManageConfig",
     "renten.rental.storefront.apps.StorefrontConfig",
     "renten.rental.cms.apps.CmsConfig",
@@ -154,6 +155,34 @@ RENTEN_COMPANY_PHONE = env.str("RENTEN_COMPANY_PHONE", default="")
 RENTEN_COMPANY_ADDRESS = env.str("RENTEN_COMPANY_ADDRESS", default="")
 # The language "/" opens the customer site in.
 RENTEN_SITE_LANGUAGE = env.str("RENTEN_SITE_LANGUAGE", default="bn")
+# The company's time zone, for times in emails (one company in Phase 1).
+RENTEN_TIME_ZONE = "Asia/Dhaka"
+# The public site's address, for links in emails (no request to build from).
+RENTEN_SITE_URL = env.str("RENTEN_SITE_URL", default="http://localhost:8000")
+
+# Email (booking confirmations), Django 6.1 MAILERS. Any SMTP provider;
+# without EMAIL_HOST the console backend prints emails instead of sending.
+_EMAIL_HOST = env.str("EMAIL_HOST", default="")
+MAILERS = {
+    "default": (
+        {
+            "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+            "OPTIONS": {
+                "host": _EMAIL_HOST,
+                "port": env.int("EMAIL_PORT", default=587),
+                "username": env.str("EMAIL_HOST_USER", default=""),
+                "password": env.str("EMAIL_HOST_PASSWORD", default=""),
+                "use_tls": env.bool("EMAIL_USE_TLS", default=True),
+                "timeout": 20,
+            },
+        }
+        if _EMAIL_HOST
+        else {"BACKEND": "django.core.mail.backends.console.EmailBackend"}
+    )
+}
+DEFAULT_FROM_EMAIL = env.str(
+    "DEFAULT_FROM_EMAIL", default="Renten <bookings@localhost>"
+)
 
 # Wagtail (FR-13). Editors use /cms/; pages exist once per site language.
 WAGTAIL_SITE_NAME = RENTEN_COMPANY_NAME

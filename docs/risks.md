@@ -14,7 +14,7 @@ questions" section of [system-design.md](system-design.md).
 | Stale dependabot PRs 9 and 12 against `main` | Noise, confusion | Low | Close them | Owner |
 | `/cms/` (Wagtail admin) uses Django superuser and Wagtail's own permissions, not Renten roles | An editor role cannot be granted from `/manage/` yet; only a superuser can edit the site | Medium | Map Renten's owner and editor roles to Wagtail access in the accounts PR (ADR-014 step 2) | Claude |
 | Guest checkout has no per-IP rate limit yet; anyone can hold cars without paying | Fake holds could block cars for 15 minutes at a time | Medium | At most 2 unpaid holds per phone number (`MAX_ACTIVE_HOLDS`); add per-IP limits with Redis before the pilot | Claude |
-| No booking email yet: guests see their booking reference only on the payment result page | A guest who closes the page must call to find their booking | Medium | Send the confirmation email with notifications (FR-12); needs an email provider | Owner (provider), then Claude |
+| Booking email needs Amazon SES set up (domain verified, out of the SES sandbox, SMTP credentials) and `relay_outbox` in cron | Without them no confirmation email goes out; the booking page link is only on the payment result page | Medium | Owner sets up SES; deploy adds the cron job | Owner, then Claude |
 | `.idea/` and `.vscode/` tracked | Noise in diffs | Low | Untrack and ignore | Claude, with yes |
 
 ## Open questions for the owner

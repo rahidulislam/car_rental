@@ -1,10 +1,12 @@
 """Guest checkout (C3): book without an account, then pay online."""
 
 from typing import Any
+from uuid import uuid4
 
 import pytest
 from django.test import Client
 
+from renten.rental.bookings.links import booking_token
 from renten.rental.bookings.tests.conftest import World, at
 from renten.rental.customers.services import CustomerService
 from renten.rental.payments.adapters.fake import FakeGateway
@@ -147,3 +149,19 @@ def test_a_trip_in_the_past_goes_back_to_the_car(
     )
     assert response.status_code == 302
     assert response["Location"].startswith("/en/cars/noah/?")
+
+
+def test_the_emailed_link_opens_the_booking(
+    client: Client, gateway: FakeGateway, world: World
+) -> None:
+    held = world.bookings.hold(world.owner, world.request(at(3), at(5)))
+    html = client.get(f"/en/booking/{booking_token(held.public_id)}/").content.decode()
+    assert held.ref in html
+    assert "Waiting for payment" in html
+    assert "৳20,000" in html
+
+
+def test_a_made_up_link_opens_nothing(client: Client, db: None) -> None:
+    assert client.get("/en/booking/not-a-token/").status_code == 404
+    forged = booking_token(uuid4()).replace(":", ";")
+    assert client.get(f"/en/booking/{forged}/").status_code == 404

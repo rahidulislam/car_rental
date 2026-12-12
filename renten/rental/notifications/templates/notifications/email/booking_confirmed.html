@@ -1,0 +1,26 @@
+{% load i18n %}{% get_current_language as LANGUAGE_CODE %}<!doctype html>
+<html lang="{{ LANGUAGE_CODE }}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
+<body style="margin:0;background:#f6f7f9;font-family:'Noto Sans Bengali',Inter,Arial,sans-serif;color:#0e1116">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6f7f9;padding:24px 12px"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border:1px solid #e3e7ec;border-radius:14px">
+  <tr><td style="padding:24px 28px 8px"><p style="margin:0;font-size:18px;font-weight:700">{{ company_name }}</p></td></tr>
+  <tr><td style="padding:8px 28px">
+    <p style="margin:0 0 8px;font-size:22px;font-weight:700">{% translate "Your booking is confirmed" %}</p>
+    <p style="margin:0 0 16px;font-size:15px;line-height:1.6">{% blocktranslate with name=notice.customer_name %}Hello {{ name }},{% endblocktranslate %} {% blocktranslate with ref=notice.ref %}Your booking {{ ref }} is confirmed and paid.{% endblocktranslate %}</p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:15px;border-top:1px solid #e3e7ec">
+      <tr><td style="padding:10px 0;color:#5b6470">{% translate "Booking" %}</td><td align="right" style="padding:10px 0;font-weight:700">{{ notice.ref }}</td></tr>
+      <tr><td style="padding:10px 0;color:#5b6470;border-top:1px solid #e3e7ec">{% translate "Car" %}</td><td align="right" style="padding:10px 0;border-top:1px solid #e3e7ec">{{ notice.category_name }} {% translate "or similar" %}</td></tr>
+      <tr><td style="padding:10px 0;color:#5b6470;border-top:1px solid #e3e7ec">{% translate "Pickup" %}</td><td align="right" style="padding:10px 0;border-top:1px solid #e3e7ec">{{ notice.quote.period.start|date:"j M Y, g:i A" }}</td></tr>
+      <tr><td style="padding:10px 0;color:#5b6470;border-top:1px solid #e3e7ec">{% translate "Return" %}</td><td align="right" style="padding:10px 0;border-top:1px solid #e3e7ec">{{ notice.quote.period.end|date:"j M Y, g:i A" }}</td></tr>
+      <tr><td style="padding:10px 0;color:#5b6470;border-top:1px solid #e3e7ec">{% translate "Paid" %}</td><td align="right" style="padding:10px 0;border-top:1px solid #e3e7ec;font-weight:700">{{ payable }}</td></tr>
+    </table>
+    <p style="margin:8px 0 20px;font-size:13px;color:#5b6470">{% blocktranslate %}includes a {{ deposit }} deposit, refunded on return{% endblocktranslate %}</p>
+    <p style="margin:0 0 20px"><a href="{{ url }}" style="display:inline-block;background:#ff6a3d;color:#0e1116;font-weight:700;text-decoration:none;padding:12px 20px;border-radius:10px">{% translate "See your booking" %}</a></p>
+    <p style="margin:0 0 8px;font-size:14px;line-height:1.6">{% translate "Bring your NID or passport to pickup. Self drive also needs a driving licence." %}</p>
+    {% if company_phone %}<p style="margin:0 0 20px;font-size:14px">{% blocktranslate with phone=company_phone %}Questions? Call {{ phone }}.{% endblocktranslate %}</p>{% endif %}
+  </td></tr>
+</table>
+</td></tr></table>
+</body>
+</html>
