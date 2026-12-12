@@ -35,6 +35,7 @@ from renten.shared.clock import Clock
 from renten.shared.errors import DomainError, NotFound
 from renten.shared.permissions import (
     BOOKINGS_CREATE,
+    BOOKINGS_HOLD_ONLINE,
     BOOKINGS_VIEW,
     CUSTOMERS_REVIEW_KYC,
     Actor,
@@ -138,6 +139,47 @@ class CustomerService:
     ) -> Customer:
         """Staff create a customer at the counter or on the phone (FR-06)."""
         authorize(actor, BOOKINGS_CREATE)
+        customer = self._new_customer(name, phone, email, preferred_language)
+        try:
+            with transaction.atomic():
+                customer.save(force_insert=True)
+        except IntegrityError:
+            raise DuplicatePhone("a customer with this phone already exists") from None
+        self._audit(actor, "customers.customer_registered", customer)
+        return customer
+
+    @transaction.atomic
+    def customer_for_online_booking(
+        self,
+        actor: Actor,
+        *,
+        name: str,
+        phone: str,
+        email: str,
+        preferred_language: str = "bn",
+    ) -> UUID:
+        """The customer a guest books for (guest checkout): the one with this
+        phone, or a new one. An existing customer's details are never changed
+        here and nothing about them is returned, because a guest proves
+        nothing about who they are."""
+        authorize(actor, BOOKINGS_HOLD_ONLINE)
+        existing = Customer.objects.filter(phone=phone_key(phone)).first()
+        if existing is not None:
+            return existing.public_id
+        customer = self._new_customer(name, phone, email, preferred_language)
+        try:
+            with transaction.atomic():
+                customer.save(force_insert=True)
+        except IntegrityError:
+            # Registered by a parallel request a moment ago.
+            return Customer.objects.get(phone=customer.phone).public_id
+        self._audit(actor, "customers.customer_registered_online", customer)
+        return customer.public_id
+
+    def _new_customer(
+        self, name: str, phone: str, email: str, preferred_language: str
+    ) -> Customer:
+        """A validated, unsaved customer."""
         customer = Customer(
             name=name.strip(),
             phone=phone_key(phone),
@@ -152,12 +194,6 @@ class CustomerService:
             raise InvalidCustomerData(
                 "invalid " + ", ".join(sorted(exc.message_dict))
             ) from None
-        try:
-            with transaction.atomic():
-                customer.save(force_insert=True)
-        except IntegrityError:
-            raise DuplicatePhone("a customer with this phone already exists") from None
-        self._audit(actor, "customers.customer_registered", customer)
         return customer
 
     def find_by_phone(self, actor: Actor, phone: str) -> Customer:

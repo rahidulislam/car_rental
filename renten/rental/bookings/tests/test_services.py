@@ -8,7 +8,7 @@ from django.core.management import call_command
 from django.db import IntegrityError
 
 from renten.rental.bookings import services as booking_services
-from renten.rental.bookings.domain import InvalidTransition
+from renten.rental.bookings.domain import HOLD_TTL, MAX_ACTIVE_HOLDS, InvalidTransition
 from renten.rental.bookings.models import Booking
 from renten.rental.bookings.services import (
     BookingService,
@@ -17,6 +17,7 @@ from renten.rental.bookings.services import (
     PickupInThePast,
     ReasonRequired,
     RefundChanged,
+    TooManyHolds,
 )
 from renten.rental.bookings.tests.conftest import NOW, World, at, build_world
 from renten.rental.customers.services import CustomerBlacklisted
@@ -36,10 +37,11 @@ from renten.shared.permissions import (
     BOOKINGS_CREATE,
     BOOKINGS_REFUND,
     BOOKINGS_VIEW,
+    ONLINE_GUEST_PERMISSIONS,
     PermissionDenied,
 )
 from renten.shared.ranges import from_tstzrange
-from renten.shared.testing import actor_with
+from renten.shared.testing import StaticActor, actor_with
 
 pytestmark = pytest.mark.django_db
 PAYMENTS = ActorRef.system("payments")
@@ -80,13 +82,14 @@ def test_a_hold_takes_a_vehicle_for_15_minutes_with_a_price_snapshot(
 
 
 def test_holds_use_each_vehicle_once_then_refuse_without_a_trace(world: World) -> None:
-    request = world.request(at(3), at(5))
-    first = world.bookings.hold(world.owner, request)
-    second = world.bookings.hold(world.owner, request)
+    first = world.bookings.hold(world.owner, world.request(at(3), at(5)))
+    other = world.add_customer("01711000002")
+    second = world.bookings.hold(world.owner, world.request(at(3), at(5), other))
+    third = world.add_customer("01711000003")
     before = counts()
 
     with pytest.raises(NoVehicleAvailable):
-        world.bookings.hold(world.owner, request)
+        world.bookings.hold(world.owner, world.request(at(3), at(5), third))
 
     assert {first.vehicle_id, second.vehicle_id} == {v.pk for v in world.vehicles}
     assert counts() == before
@@ -109,12 +112,14 @@ def test_availability_agrees_with_holds(world: World) -> None:
         (at(8, hour=11), at(9)),  # inside the counter booking's buffer
         (at(10), at(11)),
     ]
+    phones = (f"0171100{n:04d}" for n in range(100, 200))
     for start, end in scenarios:
-        request = world.request(start, end)
-        while world.bookings.available_count(category, request.period) > 0:
-            world.bookings.hold(world.owner, request)
+        while world.bookings.available_count(category, DateRange(start, end)) > 0:
+            customer = world.add_customer(next(phones))
+            world.bookings.hold(world.owner, world.request(start, end, customer))
         with pytest.raises(NoVehicleAvailable):
-            world.bookings.hold(world.owner, request)
+            customer = world.add_customer(next(phones))
+            world.bookings.hold(world.owner, world.request(start, end, customer))
 
 
 def test_blocked_vehicles_are_not_held(world: World) -> None:
@@ -513,3 +518,24 @@ def test_the_refund_uses_the_policy_at_booking_time(world: World) -> None:
     assert booking.price_snapshot == snapshot
     assert preview.rental_refund == Money(10_000_00)  # 48 h / 100 % still applies
     assert preview.deposit_refund == Money(10_000_00)
+
+
+def test_one_customer_may_hold_only_a_few_cars_at_once(world: World) -> None:
+    for day in range(3, 3 + MAX_ACTIVE_HOLDS):
+        world.bookings.hold(world.owner, world.request(at(day), at(day, hour=20)))
+    with pytest.raises(TooManyHolds):
+        world.bookings.hold(world.owner, world.request(at(9), at(10)))
+
+
+def test_a_lapsed_hold_does_not_count_towards_the_limit(world: World) -> None:
+    for day in range(3, 3 + MAX_ACTIVE_HOLDS):
+        world.bookings.hold(world.owner, world.request(at(day), at(day, hour=20)))
+    world.clock.advance(HOLD_TTL)
+    world.bookings.hold(world.owner, world.request(at(9), at(10)))
+
+
+def test_a_guest_may_hold_but_not_book_at_the_counter(world: World) -> None:
+    guest = StaticActor(ONLINE_GUEST_PERMISSIONS)
+    world.bookings.hold(guest, world.request(at(3), at(5)))
+    with pytest.raises(PermissionDenied):
+        world.bookings.book_at_counter(guest, world.request(at(6), at(8)))

@@ -31,7 +31,11 @@ from renten.rental.customers.tests.conftest import NAME, photo_with_gps
 from renten.shared.audit.models import AuditLog
 from renten.shared.clock import FixedClock
 from renten.shared.errors import NotFound
-from renten.shared.permissions import CONTENT_MANAGE, PermissionDenied
+from renten.shared.permissions import (
+    CONTENT_MANAGE,
+    ONLINE_GUEST_PERMISSIONS,
+    PermissionDenied,
+)
 from renten.shared.storage import PrivateFileSystemStorage
 from renten.shared.testing import StaticActor, actor_with
 from renten.shared.uploads import RejectedUpload
@@ -365,3 +369,42 @@ def test_every_call_needs_a_permission_and_leaves_no_trace(
         AuditLog.objects.count(),
         len(files_in(storage)),
     )
+
+
+GUEST = StaticActor(ONLINE_GUEST_PERMISSIONS)
+
+
+def test_a_guest_booking_adds_a_new_customer(customers: CustomerService) -> None:
+    customer_id = customers.customer_for_online_booking(
+        GUEST, name=" Nusrat ", phone="01811000999", email="n@example.com"
+    )
+    customer = Customer.objects.get(public_id=customer_id)
+    assert (customer.name, customer.phone) == ("Nusrat", "+8801811000999")
+    assert AuditLog.objects.filter(
+        action="customers.customer_registered_online"
+    ).exists()
+
+
+def test_a_guest_booking_never_changes_an_existing_customer(
+    customers: CustomerService, customer: Customer
+) -> None:
+    found = customers.customer_for_online_booking(
+        GUEST, name="Someone else", phone=customer.phone, email="x@example.com"
+    )
+    assert found == customer.public_id
+    customer.refresh_from_db()
+    assert (customer.name, customer.email) == (NAME, "")
+
+
+def test_a_guest_booking_checks_the_phone(customers: CustomerService) -> None:
+    with pytest.raises(InvalidCustomerData):
+        customers.customer_for_online_booking(
+            GUEST, name="N", phone="12345", email="n@example.com"
+        )
+
+
+def test_a_guest_may_not_register_customers_like_staff(
+    customers: CustomerService,
+) -> None:
+    with pytest.raises(PermissionDenied):
+        customers.register_customer(GUEST, name="N", phone="01811000999")

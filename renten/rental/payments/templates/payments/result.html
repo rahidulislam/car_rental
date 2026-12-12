@@ -17,7 +17,7 @@
       {% if p.status == "SUCCEEDED" %}
         <span class="grid size-14 place-items-center rounded-full bg-ok-soft text-2xl text-ok" aria-hidden="true">✓</span>
         <h1 id="result-title" class="text-[24px] font-semibold">{% translate "Payment received" %}</h1>
-        <p class="text-ink-soft">{% blocktranslate with ref=p.booking_ref %}Your booking {{ ref }} is confirmed. We will send the details by SMS.{% endblocktranslate %}</p>
+        <p class="text-ink-soft">{% blocktranslate with ref=p.booking_ref %}Your booking {{ ref }} is confirmed. Keep this reference and show it at pickup.{% endblocktranslate %}</p>
       {% elif p.status == "REFUND_DUE" %}
         <span class="grid size-14 place-items-center rounded-full bg-warn-soft text-2xl text-warn" aria-hidden="true">!</span>
         <h1 id="result-title" class="text-[24px] font-semibold">{% translate "Payment received, booking not confirmed" %}</h1>
@@ -29,7 +29,7 @@
       {% else %}
         <span class="grid size-14 place-items-center rounded-full bg-danger-soft text-2xl text-danger" aria-hidden="true">✕</span>
         <h1 id="result-title" class="text-[24px] font-semibold">{% if p.status == "CANCELLED" %}{% translate "Payment cancelled" %}{% else %}{% translate "Payment failed" %}{% endif %}</h1>
-        <p class="text-ink-soft">{% translate "No money was taken. Ask our staff for a new payment link while your car is still held." %}</p>
+        <p class="text-ink-soft">{% translate "No money was taken. Book again, or call us if it keeps failing." %}</p>
       {% endif %}
     </div>
     <dl class="grid grid-cols-2 gap-x-6 gap-y-3 border-t border-line px-8 py-5 text-sm">

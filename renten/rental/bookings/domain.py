@@ -14,6 +14,9 @@ from renten.shared.money import Money
 from renten.shared.periods import DateRange
 
 HOLD_TTL = timedelta(minutes=15)  # tenant setting later
+# Unpaid holds one customer may have at once, so nobody can lock the fleet
+# from the public site; tenant setting later.
+MAX_ACTIVE_HOLDS = 2
 CLEANING_BUFFER = timedelta(hours=2)  # after return; tenant setting later
 
 

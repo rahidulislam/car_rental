@@ -16,6 +16,7 @@ from renten.shared.errors import DomainError
 BOOKINGS_VIEW = "bookings.view"
 BOOKINGS_VIEW_OWN = "bookings.view_own"
 BOOKINGS_CREATE = "bookings.create"
+BOOKINGS_HOLD_ONLINE = "bookings.hold_online"  # hold a car until paid online
 BOOKINGS_HANDOVER = "bookings.handover"  # pickup and return checks
 BOOKINGS_REFUND = "bookings.refund"
 FLEET_MANAGE = "fleet.manage"
@@ -34,6 +35,7 @@ PERMISSIONS: frozenset[str] = frozenset(
         BOOKINGS_VIEW,
         BOOKINGS_VIEW_OWN,
         BOOKINGS_CREATE,
+        BOOKINGS_HOLD_ONLINE,
         BOOKINGS_HANDOVER,
         BOOKINGS_REFUND,
         FLEET_MANAGE,
@@ -53,6 +55,7 @@ _STAFF = frozenset(
     {
         BOOKINGS_VIEW,
         BOOKINGS_CREATE,
+        BOOKINGS_HOLD_ONLINE,
         BOOKINGS_HANDOVER,
         CUSTOMERS_REVIEW_KYC,
         PAYMENTS_COLLECT,
@@ -73,6 +76,12 @@ DEFAULT_ROLE_PERMISSIONS: dict[str, frozenset[str]] = {
     "editor": frozenset({CONTENT_MANAGE}),
     "chauffeur": frozenset({BOOKINGS_VIEW_OWN}),
 }
+
+# A visitor booking on the public site without an account (guest checkout,
+# owner 2026-12-12): may hold a car and pay for that hold, nothing else.
+ONLINE_GUEST_PERMISSIONS: frozenset[str] = frozenset(
+    {BOOKINGS_HOLD_ONLINE, PAYMENTS_COLLECT}
+)
 
 
 class Actor(Protocol):

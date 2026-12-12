@@ -21,6 +21,7 @@ from django.db.models import Q, QuerySet
 from renten.rental.bookings.domain import (
     ACTIVE_STATUSES,
     HOLD_TTL,
+    MAX_ACTIVE_HOLDS,
     BookingStatus,
     CancellationRefund,
     Channel,
@@ -54,6 +55,7 @@ from renten.shared.outbox.services import publish
 from renten.shared.periods import DateRange
 from renten.shared.permissions import (
     BOOKINGS_CREATE,
+    BOOKINGS_HOLD_ONLINE,
     BOOKINGS_REFUND,
     BOOKINGS_VIEW,
     Actor,
@@ -68,6 +70,10 @@ _REF_ATTEMPTS = 3
 
 class NoVehicleAvailable(DomainError):
     pass
+
+
+class TooManyHolds(DomainError):
+    """The customer already has ``MAX_ACTIVE_HOLDS`` unpaid holds."""
 
 
 class PickupInThePast(DomainError):
@@ -199,13 +205,16 @@ class BookingService:
     def hold(self, actor: Actor, request: BookingRequest) -> Booking:
         """Hold a vehicle for ``HOLD_TTL`` until payment confirms it (FR-05).
 
-        Online customers will call this once customer login exists; today
-        staff do, with ``bookings.create``.
+        Staff call this for a payment link, and guests on the public site
+        for checkout; both need ``bookings.hold_online``. A customer may have
+        at most ``MAX_ACTIVE_HOLDS`` unpaid holds at once.
         """
+        authorize(actor, BOOKINGS_HOLD_ONLINE)
         return self._book(actor, request, Channel.WEB, BookingStatus.HELD)
 
     def book_at_counter(self, actor: Actor, request: BookingRequest) -> Booking:
         """A staff booking paid in cash or later: confirmed at once (FR-06)."""
+        authorize(actor, BOOKINGS_CREATE)
         return self._book(actor, request, Channel.COUNTER, BookingStatus.CONFIRMED)
 
     @transaction.atomic
@@ -216,11 +225,19 @@ class BookingService:
         channel: Channel,
         status: BookingStatus,
     ) -> Booking:
-        authorize(actor, BOOKINGS_CREATE)
         now = self.clock.now()
         if request.period.start < now:
             raise PickupInThePast("pickup must be in the future")
         customer = check_may_book(request.customer_id)
+        if status is BookingStatus.HELD and (
+            Booking.objects.filter(
+                customer_id=customer,
+                status=BookingStatus.HELD,
+                hold_expires_at__gt=now,
+            ).count()
+            >= MAX_ACTIVE_HOLDS
+        ):
+            raise TooManyHolds("too many unpaid holds; pay or wait for one to end")
         category = category_pk(request.category_id)
         quote = self.pricing.quote(
             QuoteRequest(

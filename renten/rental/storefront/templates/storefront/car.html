@@ -75,10 +75,15 @@
             <div class="flex justify-between gap-3 border-t border-line pt-3 font-bold"><dt>{% translate "Total" %}</dt><dd class="tabular-nums">{{ offer.quote.payable|taka }}</dd></div>
           </dl>
           {% if offer.bookable %}
-            {% if company.phone %}
-              <a href="{{ company.phone_link }}" class="mt-5 inline-flex min-h-13 w-full items-center justify-center rounded-xl bg-accent px-5 text-[17px] font-bold text-[#0e1116] no-underline hover:brightness-95">{% translate "Call to book" %}</a>
+            {% if online_booking %}
+              <a href="{% url 'storefront:book' category.slug %}?{{ request.GET.urlencode }}" class="mt-5 inline-flex min-h-13 w-full items-center justify-center rounded-xl bg-accent px-5 text-[17px] font-bold text-[#0e1116] no-underline hover:brightness-95">{% translate "Book now" %}</a>
+              <p class="mt-3 text-[13px] text-muted">{% translate "No account needed. Pay with bKash, Nagad or card." %}</p>
+            {% else %}
+              {% if company.phone %}
+                <a href="{{ company.phone_link }}" class="mt-5 inline-flex min-h-13 w-full items-center justify-center rounded-xl bg-accent px-5 text-[17px] font-bold text-[#0e1116] no-underline hover:brightness-95">{% translate "Call to book" %}</a>
+              {% endif %}
+              <p class="mt-3 text-[13px] text-muted">{% translate "Online booking is coming soon." %}</p>
             {% endif %}
-            <p class="mt-3 text-[13px] text-muted">{% translate "Online booking is coming soon." %}</p>
           {% else %}
             <p class="mt-5 rounded-lg bg-panel-soft p-3 text-[15px]">{% translate "This car is taken for these times. Try other dates or another car." %}</p>
           {% endif %}
@@ -108,7 +113,9 @@
         <p><span class="font-display text-xl font-bold tabular-nums">{{ daily_rate|taka }}</span> <span class="text-[13px] text-muted">/ {% translate "day" %}</span></p>
       {% endif %}
     </div>
-    {% if offer.bookable and company.phone %}
+    {% if offer.bookable and online_booking %}
+      <a href="{% url 'storefront:book' category.slug %}?{{ request.GET.urlencode }}" class="inline-flex min-h-12 shrink-0 items-center rounded-xl bg-accent px-5 font-bold text-[#0e1116] no-underline">{% translate "Book now" %}</a>
+    {% elif offer.bookable and company.phone %}
       <a href="{{ company.phone_link }}" class="inline-flex min-h-12 shrink-0 items-center rounded-xl bg-accent px-5 font-bold text-[#0e1116] no-underline">{% translate "Call to book" %}</a>
     {% elif not offer %}
       <a href="#trip" class="inline-flex min-h-12 shrink-0 items-center rounded-xl bg-accent px-5 font-bold text-[#0e1116] no-underline">{% translate "See price" %}</a>
