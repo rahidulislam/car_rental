@@ -1,0 +1,1 @@
+{% load i18n storefront_tags %}{% get_current_language as LANGUAGE_CODE %}{% if LANGUAGE_CODE == "bn" %}<a href="{% in_language 'en' %}" lang="en" hreflang="en" class="btn {{ extra }}">English</a>{% else %}<a href="{% in_language 'bn' %}" lang="bn" hreflang="bn" class="btn {{ extra }}">বাংলা</a>{% endif %}
