@@ -1,11 +1,11 @@
 {% load i18n %}{% autoescape off %}{% blocktranslate with name=notice.customer_name %}Hello {{ name }},{% endblocktranslate %}
 
-{% blocktranslate with ref=notice.ref %}Your booking {{ ref }} is confirmed and paid.{% endblocktranslate %}
+{% blocktranslate with ref=notice.ref %}Your booking {{ ref }} is confirmed.{% endblocktranslate %}
 
 {% translate "Car" %}: {{ notice.category_name }} {% translate "or similar" %}
 {% translate "Pickup" %}: {{ notice.quote.period.start|date:"j M Y, g:i A" }}
 {% translate "Return" %}: {{ notice.quote.period.end|date:"j M Y, g:i A" }}
-{% translate "Paid" %}: {{ payable }} ({% blocktranslate %}includes a {{ deposit }} deposit, refunded on return{% endblocktranslate %})
+{% translate "Total" %}: {{ payable }} ({% blocktranslate %}includes a {{ deposit }} deposit, refunded on return{% endblocktranslate %})
 
 {% translate "See your booking any time:" %}
 {{ url }}
