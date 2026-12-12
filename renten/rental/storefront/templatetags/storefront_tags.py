@@ -2,8 +2,12 @@
 
 from __future__ import annotations
 
+from functools import lru_cache
+
 from django import template
+from django.contrib.staticfiles import finders
 from django.http import HttpRequest
+from django.templatetags.static import static
 from django.urls import translate_url
 from django.utils.functional import Promise
 from django.utils.translation import gettext_lazy as _
@@ -115,3 +119,48 @@ def status_label(status: str) -> str:
 @register.filter
 def status_badge(status: str) -> str:
     return BOOKING_STATUSES[status][1]
+
+
+@lru_cache(maxsize=256)
+def _static_photo(path: str) -> str:
+    return static(path) if finders.find(path) else ""
+
+
+@register.filter
+def car_photo(slug: str) -> str:
+    """URL of the photo for a car category, or "" when there is none.
+
+    Photos are files at ``static/img/cars/<slug>.webp`` (AI placeholders for
+    now, see docs/assets-manifest.md); replacing the file replaces the photo.
+    """
+    return _static_photo(f"img/cars/{slug}.webp")
+
+
+SERVICE_PHOTOS = {
+    "driver": "driver",
+    "car": "self-drive",
+    "plane": "airport",
+    "heart": "wedding",
+    "briefcase": "corporate",
+    "road": "road-trip",
+}
+
+HERO_SCENES = {
+    "city": "hero-city",
+    "hills": "hero-tea",
+    "airport": "hero-airport",
+    "wedding": "hero-wedding",
+}
+
+
+@register.filter
+def service_photo(icon: str) -> str:
+    """Starting photo for a service card, chosen by its icon; "" if none."""
+    name = SERVICE_PHOTOS.get(icon)
+    return _static_photo(f"img/services/{name}.webp") if name else ""
+
+
+@register.filter
+def hero_scene(scene: str) -> str:
+    """Starting photo for a home slideshow slide."""
+    return _static_photo(f"img/home/{HERO_SCENES.get(scene, 'hero-city')}.webp")

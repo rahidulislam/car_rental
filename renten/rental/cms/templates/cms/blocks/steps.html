@@ -1,11 +1,11 @@
-<section data-reveal class="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6">
-  <h2 class="text-[clamp(24px,2.5vw,32px)] font-bold">{{ value.heading }}</h2>
-  <ol class="mt-6 grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-5">
+<section data-reveal class="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6">
+  <h2 class="text-center text-[clamp(24px,2.5vw,34px)] font-bold">{{ value.heading }}</h2>
+  <ol class="steps relative mt-10 grid gap-8 md:grid-cols-[repeat(auto-fit,minmax(0,1fr))]">
     {% for step in value.steps %}
-    <li class="lift rounded-xl border border-line bg-panel p-6">
-      <p class="font-display text-[28px] font-bold text-accent-ink" aria-hidden="true">{{ forloop.counter }}</p>
-      <h3 class="mt-2 text-lg font-semibold">{{ step.title }}</h3>
-      <p class="mt-1.5 leading-relaxed text-muted">{{ step.text }}</p>
+    <li class="relative flex flex-col items-center text-center">
+      <span class="step-num relative z-[1] flex size-16 items-center justify-center rounded-full border-4 border-page bg-accent font-display text-2xl font-bold text-[#0e1116] shadow-lg shadow-accent/30" aria-hidden="true">{{ forloop.counter }}</span>
+      <h3 class="mt-4 text-lg font-semibold">{{ step.title }}</h3>
+      <p class="mt-1.5 max-w-xs leading-relaxed text-muted">{{ step.text }}</p>
     </li>
     {% endfor %}
   </ol>

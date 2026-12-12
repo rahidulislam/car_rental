@@ -94,7 +94,7 @@ def test_refresh_puts_the_starting_sections_back(site: HomePage) -> None:
     set_up_site(refresh=True)
 
     site.refresh_from_db()
-    assert [block.block_type for block in site.body][0] == "hero_search"
+    assert [block.block_type for block in site.body][0] == "hero_slides"
     assert len(site.body) == 10
 
 
