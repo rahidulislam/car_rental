@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-06
+Last updated: 2026-12-12
 
 **Phase:** 1, Core rental (single tenant). About half done on `dev`.
 **Health:** CI green on `dev` (7093c07, 2026-12-01).
@@ -29,12 +29,13 @@ Last updated: 2026-12-06
 | 30 | New user model in `renten.rental.accounts`; legacy `accounts` deleted (ADR-014) | — |
 | 31 | Customer trip search in Bengali and English | C1 |
 | 32 | Email-first user: email required, phone optional | — |
+| 33 | Wagtail home page in Bengali and English (`renten.rental.cms`) | FR-13 |
 
 ## In progress
 
-- Customer site, design option A: trip search with `/bn/` and `/en/` URLs
-  done (PR 31). This PR: the Wagtail home page (`renten.rental.cms`,
-  FR-13); `/` opens it. Next: car page, checkout.
+- Customer site, design option A: trip search (PR 31) and the Wagtail home
+  page (PR 33) done. This PR: the car page (C2). Next: checkout, which
+  needs the owner's answer on customer sign-in.
 - EPS follow-up: IPN once EPS confirms its format.
 - `/manage/` dashboard (plan task 5): next are
   customers and KYC review, cars, pricing; "Collected" on the dashboard now

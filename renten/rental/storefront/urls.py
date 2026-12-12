@@ -6,4 +6,5 @@ app_name = "storefront"
 
 urlpatterns = [
     path("cars/", views.cars, name="cars"),
+    path("cars/<slug:slug>/", views.car, name="car"),
 ]

@@ -52,6 +52,7 @@ class CategoryRow:
     transmission: Transmission
     fuel: Fuel
     bags: int
+    description: str
 
 
 @dataclass(frozen=True, slots=True)
@@ -362,18 +363,15 @@ class FleetService:
         """Every vehicle category, smallest first. Public: the booking site
         shows them too."""
         return [
-            CategoryRow(
-                public_id=c.public_id,
-                name=c.name,
-                slug=c.slug,
-                kind=VehicleKind(c.kind),
-                seats=c.seats,
-                transmission=Transmission(c.transmission),
-                fuel=Fuel(c.fuel),
-                bags=c.bags,
-            )
-            for c in VehicleCategory.objects.order_by("seats", "name")
+            _category_row(c) for c in VehicleCategory.objects.order_by("seats", "name")
         ]
+
+    def category(self, slug: str) -> CategoryRow:
+        """One category by its slug, for the booking site's car page. Public."""
+        try:
+            return _category_row(VehicleCategory.objects.get(slug=slug))
+        except VehicleCategory.DoesNotExist:
+            raise NotFound(f"no category {slug!r}") from None
 
     def locations(self) -> list[LocationRow]:
         """Every pickup location by name. Public, like ``categories``."""
@@ -425,6 +423,20 @@ def lock_unblocked_vehicle(vehicle_id: UUID, period: DateRange) -> int | None:
         vehicle=vehicle, period__overlap=to_tstzrange(period)
     ).exists()
     return None if blocked else vehicle.pk
+
+
+def _category_row(c: VehicleCategory) -> CategoryRow:
+    return CategoryRow(
+        public_id=c.public_id,
+        name=c.name,
+        slug=c.slug,
+        kind=VehicleKind(c.kind),
+        seats=c.seats,
+        transmission=Transmission(c.transmission),
+        fuel=Fuel(c.fuel),
+        bags=c.bags,
+        description=c.description,
+    )
 
 
 def _block_snapshot(block: VehicleBlock, period: DateRange) -> dict[str, Any]:

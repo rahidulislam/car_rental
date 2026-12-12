@@ -7,8 +7,11 @@ from django.http import HttpRequest
 from django.urls import translate_url
 from django.utils.functional import Promise
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import ngettext
 
 from renten.rental.fleet.domain import Fuel, Transmission, VehicleKind
+from renten.rental.pricing.domain.quote import LineKind, QuoteLine
+from renten.rental.pricing.domain.terms import CancellationRule
 from renten.shared.formatting import format_taka
 from renten.shared.money import Money
 
@@ -48,3 +51,43 @@ def in_language(context: template.Context, language: str) -> str:
     url = translate_url(request.path, language)
     query = request.GET.urlencode()
     return f"{url}?{query}" if query else url
+
+
+@register.filter
+def line_label(line: QuoteLine) -> str:
+    """A price line as the visitor reads it: "৳5,000 × 3 days"."""
+    unit = format_taka(line.unit_price)
+    count = line.quantity
+    if line.kind is LineKind.RENTAL:
+        periods = {
+            "day": ngettext("%(n)s day", "%(n)s days", count),
+            "week": ngettext("%(n)s week", "%(n)s weeks", count),
+            "month": ngettext("%(n)s month", "%(n)s months", count),
+        }
+        return f"{unit} × {periods.get(line.label, line.label) % {'n': count}}"
+    if line.kind is LineKind.CHAUFFEUR:
+        days = ngettext("%(n)s day", "%(n)s days", count) % {"n": count}
+        driver = _("Driver")
+        return f"{driver}, {unit} × {days}"
+    if line.kind is LineKind.DEPOSIT:
+        return str(_("Refundable deposit"))
+    return f"{line.label} × {count}"
+
+
+@register.filter
+def cancellation(rule: CancellationRule) -> str:
+    """ "Cancel 48 hours or more before pickup: 100% of the rental back".
+    Rules come longest notice first, so a 0% rule reads as "later than
+    that"."""
+    if rule.refund_pct == 0:
+        return str(_("Later than that: no refund"))
+    if rule.hours_before == 0:
+        return str(_("Cancel before pickup: %(pct)s%% of the rental back")) % {
+            "pct": rule.refund_pct
+        }
+    hours = ngettext(
+        "Cancel %(n)s hour or more before pickup: %(pct)s%% of the rental back",
+        "Cancel %(n)s hours or more before pickup: %(pct)s%% of the rental back",
+        rule.hours_before,
+    )
+    return hours % {"n": rule.hours_before, "pct": rule.refund_pct}

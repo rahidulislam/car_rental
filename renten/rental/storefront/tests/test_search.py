@@ -9,6 +9,7 @@ from renten.rental.bookings.tests.conftest import World
 from renten.rental.fleet.domain import Fuel, Transmission, VehicleKind
 from renten.rental.pricing.domain.terms import ServiceKind
 from renten.rental.storefront.search import PickupNotInFuture, TripSearch
+from renten.shared.errors import NotFound
 from renten.shared.money import Money
 from renten.shared.periods import DateRange
 
@@ -67,3 +68,32 @@ def test_refuses_a_pickup_that_is_not_in_the_future(world: World) -> None:
         TripSearch(world.clock).results(
             trip(world, start_in=timedelta(0)), ServiceKind.SELF_DRIVE
         )
+
+
+def test_one_car_type_is_found_by_its_slug(world: World) -> None:
+    search = TripSearch(world.clock)
+    car = search.car("noah")
+    assert car.name == "Noah"
+    with pytest.raises(NotFound):
+        search.car("missing")
+
+
+def test_one_car_type_is_priced_for_the_trip(world: World) -> None:
+    search = TripSearch(world.clock)
+    offer = search.offer(search.car("noah"), trip(world), ServiceKind.SELF_DRIVE)
+    assert offer.free == 3
+    assert offer.quote is not None
+    assert offer.quote.payable == Money(20_000_00)  # 2 days + deposit
+
+
+def test_one_car_type_refuses_a_past_pickup(world: World) -> None:
+    search = TripSearch(world.clock)
+    with pytest.raises(PickupNotInFuture):
+        search.offer(
+            search.car("noah"), trip(world, -timedelta(hours=1)), ServiceKind.SELF_DRIVE
+        )
+
+
+def test_the_day_price_shows_before_a_trip_is_given(world: World) -> None:
+    search = TripSearch(world.clock)
+    assert search.daily_rate(search.car("noah")) == Money(5_000_00)
