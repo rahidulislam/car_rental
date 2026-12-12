@@ -36,6 +36,7 @@ from renten.rental.payments.services import NoGatewayConfigured, PaymentService
 from renten.rental.storefront.checkout import Guest, GuestCheckout
 from renten.rental.storefront.company import company
 from renten.rental.storefront.forms import GuestForm, MyBookingsForm, TripSearchForm
+from renten.rental.storefront.limits import BOOKINGS_LINK, CHECKOUT, PAGES, limited
 from renten.rental.storefront.search import PickupNotInFuture, TripSearch
 from renten.shared.clock import Clock, SystemClock
 from renten.shared.errors import DomainError, NotFound
@@ -87,6 +88,7 @@ def root(request: HttpRequest) -> HttpResponse:
 
 
 @require_GET
+@limited(PAGES, method="GET")
 @in_business_time
 def cars(request: HttpRequest) -> HttpResponse:
     """Search form, and the cars free for the trip once one is given."""
@@ -105,6 +107,7 @@ def cars(request: HttpRequest) -> HttpResponse:
 
 
 @require_GET
+@limited(PAGES, method="GET")
 @in_business_time
 def car(request: HttpRequest, slug: str) -> HttpResponse:
     """One car type: what it is, its rules, and the price for the trip once
@@ -155,6 +158,8 @@ CHECKOUT_ERRORS: dict[type[DomainError], str] = {
 
 
 @require_http_methods(["GET", "POST"])
+@limited(PAGES, method="GET")
+@limited(CHECKOUT, method="POST")
 @in_business_time
 def book(request: HttpRequest, slug: str) -> HttpResponse:
     """Guest checkout (C3): the trip, who is booking, then the payment page.
@@ -222,6 +227,7 @@ def _car_url(request: HttpRequest, slug: str) -> str:
 
 
 @require_GET
+@limited(PAGES, method="GET")
 @in_business_time
 def booking(request: HttpRequest, token: str) -> HttpResponse:
     """A customer's own booking, opened from the signed link in their
@@ -238,6 +244,8 @@ def booking(request: HttpRequest, token: str) -> HttpResponse:
 
 
 @require_http_methods(["GET", "POST"])
+@limited(PAGES, method="GET")
+@limited(BOOKINGS_LINK, method="POST")
 def my_bookings_start(request: HttpRequest) -> HttpResponse:
     """My bookings without an account: the visitor gives the email they
     booked with, and a link to their bookings goes to that address. The page
@@ -254,6 +262,7 @@ def my_bookings_start(request: HttpRequest) -> HttpResponse:
 
 
 @require_GET
+@limited(PAGES, method="GET")
 @in_business_time
 def my_bookings(request: HttpRequest, token: str) -> HttpResponse:
     """Every booking under the email the signed link was sent to."""

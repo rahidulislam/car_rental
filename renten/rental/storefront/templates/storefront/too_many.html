@@ -1,0 +1,13 @@
+{% extends "storefront/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Please wait a moment" %}{% endblock %}
+{% block content %}
+<div class="mx-auto w-full max-w-lg px-4 py-10 sm:px-6 lg:py-16">
+  <div class="rounded-2xl border border-line bg-panel p-5 sm:p-6" role="alert">
+    <h1 class="font-display text-[clamp(24px,3vw,32px)] leading-tight font-bold">{% translate "Please wait a moment" %}</h1>
+    <p class="mt-3 text-ink-soft">{% blocktranslate count minutes=minutes %}We received many requests from your connection. Please try again in {{ minutes }} minute.{% plural %}We received many requests from your connection. Please try again in {{ minutes }} minutes.{% endblocktranslate %}</p>
+    {% if company.phone %}<p class="mt-3 text-ink-soft">{% blocktranslate with phone=company.phone %}In a hurry? Call {{ phone }}.{% endblocktranslate %}</p>{% endif %}
+    <a href="{% url 'storefront:cars' %}" class="btn mt-5">{% translate "Back to search" %}</a>
+  </div>
+</div>
+{% endblock %}

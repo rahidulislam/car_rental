@@ -80,6 +80,7 @@ jobs:
           EMAIL_HOST: email-smtp.ap-south-1.amazonaws.com
           EMAIL_HOST_USER: ci-placeholder
           EMAIL_HOST_PASSWORD: ci-placeholder
+          REDIS_URL: redis://localhost:6379/0
         run: |
           DJANGO_SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(50))')" \
           RENTEN_SECRETS_KEY="$(python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())')" \

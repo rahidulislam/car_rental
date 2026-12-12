@@ -160,6 +160,24 @@ RENTEN_TIME_ZONE = "Asia/Dhaka"
 # The public site's address, for links in emails (no request to build from).
 RENTEN_SITE_URL = env.str("RENTEN_SITE_URL", default="http://localhost:8000")
 
+# Cache: Redis when REDIS_URL is set (production: shared rate-limit counts
+# across web processes), else per-process memory for development and tests.
+_REDIS_URL = env.str("REDIS_URL", default="")
+CACHES = {
+    "default": (
+        {
+            "BACKEND": "django.core.cache.backends.redis.RedisCache",
+            "LOCATION": _REDIS_URL,
+            "KEY_PREFIX": "renten",
+        }
+        if _REDIS_URL
+        else {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}
+    )
+}
+# Trusted proxies in front of Django (Caddy in production): the client IP
+# for rate limits is this many entries from the right of X-Forwarded-For.
+RENTEN_PROXY_HOPS = env.int("RENTEN_PROXY_HOPS", default=0)
+
 # Email (booking confirmations), Django 6.1 MAILERS. Any SMTP provider;
 # without EMAIL_HOST the console backend prints emails instead of sending.
 _EMAIL_HOST = env.str("EMAIL_HOST", default="")

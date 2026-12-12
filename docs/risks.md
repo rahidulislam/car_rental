@@ -13,7 +13,7 @@ questions" section of [system-design.md](system-design.md).
 | Legacy `db.sqlite3` untracked (ADR-014) but still in git history | Privacy exposure if the repo is shared | Low | Scrub history only with the owner's yes (needs a force-push) | Owner decides |
 | Stale dependabot PRs 9 and 12 against `main` | Noise, confusion | Low | Close them | Owner |
 | `/cms/` (Wagtail admin) uses Django superuser and Wagtail's own permissions, not Renten roles | An editor role cannot be granted from `/manage/` yet; only a superuser can edit the site | Medium | Map Renten's owner and editor roles to Wagtail access in the accounts PR (ADR-014 step 2) | Claude |
-| Guest checkout has no per-IP rate limit yet; anyone can hold cars without paying | Fake holds could block cars for 15 minutes at a time | Medium | At most 2 unpaid holds per phone number (`MAX_ACTIVE_HOLDS`); add per-IP limits with Redis before the pilot | Claude |
+| Per-IP limits on public pages are loose because mobile carriers share IPs (CGNAT); a determined attacker with many IPs can still hold cars | Fake holds could block cars for 15 minutes at a time | Low | Per-IP limits in Redis (pages, checkout, My bookings) plus at most 2 unpaid holds per phone number (`MAX_ACTIVE_HOLDS`); tighten or add a captcha if the pilot sees abuse | Claude |
 | Booking email needs Amazon SES set up (domain verified, out of the SES sandbox, SMTP credentials) and `relay_outbox` in cron | Without them no confirmation email goes out; the booking page link is only on the payment result page | Medium | Owner sets up SES; deploy adds the cron job | Owner, then Claude |
 | `.idea/` and `.vscode/` tracked | Noise in diffs | Low | Untrack and ignore | Claude, with yes |
 
