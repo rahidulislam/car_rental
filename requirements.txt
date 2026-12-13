@@ -35,6 +35,7 @@ psycopg[binary]==3.3.9
 pycparser==3.12
 pydantic-core==2.50.5
 pydantic==2.14.4
+redis==8.2.0
 requests==2.34.2
 soupsieve==4.1.4
 sqlparse==0.6.1

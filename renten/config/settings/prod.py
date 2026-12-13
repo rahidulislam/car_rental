@@ -10,6 +10,15 @@ DATABASES = {"default": env.db_url("DATABASE_URL")}
 RENTEN_SECRETS_KEY = env.str("RENTEN_SECRETS_KEY")
 RENTEN_SITE_URL = env.str("RENTEN_SITE_URL")
 DEFAULT_FROM_EMAIL = env.str("DEFAULT_FROM_EMAIL")
+# Rate limits need one counter store shared by every web process.
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.redis.RedisCache",
+        "LOCATION": env.str("REDIS_URL"),
+        "KEY_PREFIX": "renten",
+    }
+}
+RENTEN_PROXY_HOPS = env.int("RENTEN_PROXY_HOPS", default=1)
 # Booking emails go through Amazon SES SMTP (owner decision 2026-12-12).
 MAILERS = {
     "default": {
