@@ -63,6 +63,7 @@ INSTALLED_APPS = [
     "renten.rental.manage.apps.ManageConfig",
     "renten.rental.storefront.apps.StorefrontConfig",
     "renten.rental.cms.apps.CmsConfig",
+    "renten.rental.demo.apps.DemoConfig",
 ]
 
 AUTH_USER_MODEL = "accounts.User"

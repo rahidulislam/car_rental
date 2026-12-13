@@ -1,0 +1,15 @@
+<section data-reveal class="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6">
+  <div class="max-w-2xl">
+    <h2 class="text-[clamp(24px,2.5vw,32px)] font-bold">{{ value.heading }}</h2>
+    {% if value.text %}<p class="mt-2 text-muted">{{ value.text }}</p>{% endif %}
+  </div>
+  <ul class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    {% for service in value.services %}
+    <li class="lift flex flex-col gap-3 rounded-2xl border border-line bg-panel p-6">
+      <span class="flex size-12 items-center justify-center rounded-xl bg-accent/15 text-accent-ink">{% include "cms/blocks/icon.html" with name=service.icon %}</span>
+      <h3 class="text-lg font-semibold">{{ service.title }}</h3>
+      <p class="leading-relaxed text-muted">{{ service.text }}</p>
+    </li>
+    {% endfor %}
+  </ul>
+</section>

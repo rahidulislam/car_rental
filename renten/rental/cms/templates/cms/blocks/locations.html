@@ -1,0 +1,22 @@
+{% load i18n %}{% if locations %}
+<section data-reveal class="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6">
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div class="max-w-2xl">
+      <h2 class="text-[clamp(24px,2.5vw,32px)] font-bold">{{ value.heading }}</h2>
+      {% if value.text %}<p class="mt-2 text-muted">{{ value.text }}</p>{% endif %}
+    </div>
+    <a href="{% url 'storefront:cars' %}" class="font-semibold">{% translate "Check free cars for your dates" %}</a>
+  </div>
+  <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    {% for location in locations %}
+    <li class="lift flex items-start gap-3 rounded-2xl border border-line bg-panel p-5">
+      <svg aria-hidden="true" class="mt-0.5 size-5 shrink-0 text-accent-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+      <div>
+        <h3 class="font-semibold">{{ location.name }}</h3>
+        {% if location.address %}<p class="mt-1 text-sm text-muted">{{ location.address }}</p>{% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}

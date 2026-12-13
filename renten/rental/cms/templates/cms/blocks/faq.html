@@ -1,0 +1,14 @@
+<section data-reveal class="mx-auto w-full max-w-3xl px-4 py-14 sm:px-6">
+  <h2 class="text-center text-[clamp(24px,2.5vw,32px)] font-bold">{{ value.heading }}</h2>
+  <div class="mt-8 flex flex-col gap-3">
+    {% for item in value.questions %}
+    <details class="group rounded-2xl border border-line bg-panel open:shadow-sm">
+      <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-semibold [&::-webkit-details-marker]:hidden">
+        {{ item.question }}
+        <svg aria-hidden="true" class="size-5 shrink-0 text-muted transition-transform group-open:rotate-45 motion-reduce:transition-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      </summary>
+      <p class="px-5 pb-5 leading-relaxed text-ink-soft">{{ item.answer|linebreaksbr }}</p>
+    </details>
+    {% endfor %}
+  </div>
+</section>
