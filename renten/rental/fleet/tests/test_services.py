@@ -22,6 +22,7 @@ from renten.rental.fleet.services import (
     FleetService,
     VehicleAlreadyBlocked,
     category_pk,
+    lock_unblocked_vehicle,
 )
 from renten.rental.fleet.tests.conftest import NOW, at
 from renten.shared.audit.models import AuditLog
@@ -480,3 +481,26 @@ def test_updating_needs_fleet_manage(fleet: FleetService, vehicle: Vehicle) -> N
         _update(fleet, actor_with(BOOKINGS_VIEW), vehicle, colour="Black")
     vehicle.refresh_from_db()
     assert vehicle.colour == "White"
+
+
+def test_the_booking_lock_refuses_a_car_whose_type_changed(
+    fleet: FleetService, manager: StaticActor, vehicle: Vehicle, noah: VehicleCategory
+) -> None:
+    """A booking that picked the car before a manager changed its type must
+    not book it at the old type's price (PR 44 review)."""
+    axio = fleet.create_category(
+        manager,
+        name="Axio",
+        slug="axio",
+        kind=VehicleKind.SEDAN,
+        seats=4,
+        transmission=Transmission.AUTOMATIC,
+        fuel=Fuel.OCTANE,
+    )
+    period = DateRange(at(3), at(4))
+    assert lock_unblocked_vehicle(vehicle.public_id, period, noah.pk) == vehicle.pk
+
+    _update(fleet, manager, vehicle, category_id=axio.public_id)
+
+    assert lock_unblocked_vehicle(vehicle.public_id, period, noah.pk) is None
+    assert lock_unblocked_vehicle(vehicle.public_id, period, axio.pk) == vehicle.pk

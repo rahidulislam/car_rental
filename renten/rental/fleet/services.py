@@ -468,13 +468,20 @@ class FleetService:
         )
 
 
-def lock_unblocked_vehicle(vehicle_id: UUID, period: DateRange) -> int | None:
-    """Lock the vehicle row (as ``block_vehicle`` does) and return its key if
-    it is still active and unblocked during ``period``; otherwise ``None``.
-    Call inside the transaction that books it."""
+def lock_unblocked_vehicle(
+    vehicle_id: UUID, period: DateRange, category_pk: int
+) -> int | None:
+    """Lock the vehicle row (as ``block_vehicle`` and ``update_vehicle`` do)
+    and return its key if it is still active, still of the booked category
+    and unblocked during ``period``; otherwise ``None``. Call inside the
+    transaction that books it."""
     vehicle = (
         Vehicle.objects.select_for_update()
-        .filter(public_id=vehicle_id, status=VehicleStatus.ACTIVE)
+        .filter(
+            public_id=vehicle_id,
+            status=VehicleStatus.ACTIVE,
+            category_id=category_pk,
+        )
         .first()
     )
     if vehicle is None:

@@ -349,7 +349,7 @@ class BookingService:
         for _ in range(_REF_ATTEMPTS):
             try:
                 with transaction.atomic():
-                    vehicle = lock_unblocked_vehicle(vehicle_id, window)
+                    vehicle = lock_unblocked_vehicle(vehicle_id, window, category)
                     if vehicle is None:
                         return None
                     return Booking.objects.create(
@@ -429,7 +429,9 @@ class BookingService:
         window = from_tstzrange(booking.buffered_period)
         try:
             with transaction.atomic():
-                vehicle = lock_unblocked_vehicle(booking.vehicle.public_id, window)
+                vehicle = lock_unblocked_vehicle(
+                    booking.vehicle.public_id, window, booking.category_id
+                )
                 if vehicle is None:
                     return False
                 self._confirm_paid(booking, by, late=True)
