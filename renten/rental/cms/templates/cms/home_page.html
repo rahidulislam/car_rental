@@ -2,5 +2,5 @@
 {% load wagtailcore_tags %}
 {% block title %}{{ page.seo_title|default:page.title }}{% endblock %}
 {% block content %}
-{% for block in page.body %}{% include_block block %}{% endfor %}
+{% for block in page.body %}{% include_block block with on_home=True %}{% endfor %}
 {% endblock %}
