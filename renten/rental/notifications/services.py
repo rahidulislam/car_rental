@@ -9,7 +9,7 @@ from uuid import UUID
 
 from django.conf import settings
 from django.core.mail import EmailMultiAlternatives
-from django.db import IntegrityError, transaction
+from django.db import IntegrityError, connection, transaction
 from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone, translation
@@ -100,6 +100,13 @@ class NotificationService:
         customer every ``LINK_EVERY``; returns whether one went out."""
         email, language = CustomerService(self.clock).contact_email(customer_id)
         now = self.clock.now()
+        # Outbox workers may run in parallel: hold a per-customer lock until
+        # this transaction ends, so two requests can't both pass the check.
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))",
+                [f"{BOOKINGS_LINK}:{customer_id}"],
+            )
         if (
             not email
             or SentEmail.objects.filter(
