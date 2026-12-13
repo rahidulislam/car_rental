@@ -215,6 +215,271 @@
   }
 }
 
+/* Home slideshow (cms hero_slides). Without JavaScript the first slide
+ * shows and the rest stay hidden; site.js adds autoplay, the controls,
+ * swipe and keys. Each slide has its own slow camera move (data-motion). */
+@layer components {
+  .hero {
+    position: relative;
+    height: clamp(560px, 86vh, 780px);
+    overflow: hidden;
+    background: #0e1116;
+    isolation: isolate;
+  }
+
+  .hero-slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 1s ease,
+      visibility 0s linear 1s;
+  }
+
+  .hero-slide[data-active] {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 1s ease;
+    z-index: 1;
+  }
+
+  .hero-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.08);
+  }
+
+  .hero-slide[data-active] .hero-img {
+    animation: hero-out 9s ease-out both;
+  }
+  .hero-slide[data-active][data-motion="in"] .hero-img {
+    animation-name: hero-in;
+  }
+  .hero-slide[data-active][data-motion="left"] .hero-img {
+    animation-name: hero-left;
+  }
+  .hero-slide[data-active][data-motion="right"] .hero-img {
+    animation-name: hero-right;
+  }
+
+  .hero-shade {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, rgb(14 17 22 / 0.85) 0%, rgb(14 17 22 / 0.55) 45%, rgb(14 17 22 / 0.1) 100%),
+      linear-gradient(0deg, rgb(14 17 22 / 0.7) 0%, transparent 40%);
+  }
+
+  .hero-slide[data-active] [data-stagger] > * {
+    animation: hero-rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .hero-slide[data-active] [data-stagger] > :nth-child(2) {
+    animation-delay: 0.12s;
+  }
+  .hero-slide[data-active] [data-stagger] > :nth-child(3) {
+    animation-delay: 0.24s;
+  }
+  .hero-slide[data-active] [data-stagger] > :nth-child(4) {
+    animation-delay: 0.36s;
+  }
+
+  .hero-controls {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 104px;
+    z-index: 2;
+    display: none;
+  }
+  .js .hero-controls {
+    display: block;
+  }
+
+  .hero-dot {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer;
+  }
+  .hero-dot > span {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 4px;
+    overflow: hidden;
+    border-radius: 9999px;
+    background: rgb(255 255 255 / 0.3);
+  }
+  .hero-dot > span::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: scaleX(0);
+    transform-origin: left;
+    background: var(--accent);
+  }
+  .hero-dot[aria-current="true"] > span::after {
+    animation: hero-progress var(--hero-interval, 6.5s) linear both;
+  }
+  [data-paused] .hero-dot[aria-current="true"] > span::after {
+    animation: none;
+    transform: scaleX(1);
+  }
+
+  .hero-btn {
+    display: inline-flex;
+    width: 44px;
+    height: 44px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    border: 1px solid rgb(255 255 255 / 0.35);
+    background: rgb(255 255 255 / 0.1);
+    color: #fff;
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+    transition: background 0.2s;
+  }
+  .hero-btn:hover {
+    background: rgb(255 255 255 / 0.22);
+  }
+  .hero-btn .icon-play,
+  [data-paused] .hero-btn .icon-pause {
+    display: none;
+  }
+  [data-paused] .hero-btn .icon-play {
+    display: block;
+  }
+
+  .search-card.is-calling {
+    animation: search-call 1.2s ease-out;
+  }
+
+  [data-filter-bar] {
+    display: none;
+  }
+  .js [data-filter-bar] {
+    display: flex;
+  }
+  .chip {
+    min-height: 40px;
+    padding: 0 16px;
+    border-radius: 9999px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+  }
+  .chip[aria-pressed="true"] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--on-ink);
+  }
+  [data-filter-list] > [hidden] {
+    display: none;
+  }
+  [data-filter-list] > li {
+    animation: hero-rise 0.45s ease-out both;
+  }
+
+  .car-photo img,
+  .service-photo {
+    transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .group:hover .car-photo img,
+  .group:hover .service-photo {
+    transform: scale(1.06);
+  }
+
+  .steps::before {
+    content: "";
+    position: absolute;
+    top: 32px;
+    left: 16%;
+    right: 16%;
+    height: 2px;
+    background: repeating-linear-gradient(90deg, var(--accent) 0 10px, transparent 10px 18px);
+    opacity: 0.5;
+    display: none;
+  }
+  @media (min-width: 48rem) {
+    .steps::before {
+      display: block;
+    }
+  }
+  .js [data-reveal] .step-num {
+    transform: scale(0.6);
+    opacity: 0;
+    transition: transform 0.5s cubic-bezier(0.3, 1.5, 0.5, 1), opacity 0.4s;
+  }
+  .js [data-reveal].is-visible .step-num {
+    transform: none;
+    opacity: 1;
+  }
+  .js [data-reveal].is-visible li:nth-child(2) .step-num {
+    transition-delay: 0.15s;
+  }
+  .js [data-reveal].is-visible li:nth-child(3) .step-num {
+    transition-delay: 0.3s;
+  }
+  .js [data-reveal].is-visible li:nth-child(4) .step-num {
+    transition-delay: 0.45s;
+  }
+
+  .js [data-reveal] [data-stagger-list] > * {
+    opacity: 0;
+    transform: translateY(28px);
+    transition:
+      opacity 0.6s ease-out,
+      transform 0.6s ease-out,
+      box-shadow 0.2s ease-out;
+    transition-delay: calc(var(--i, 0) * 90ms);
+  }
+  .js [data-reveal].is-visible [data-stagger-list] > * {
+    opacity: 1;
+    transform: none;
+  }
+  .js [data-reveal].is-visible [data-stagger-list] > .lift:hover {
+    transform: translateY(-4px);
+    transition-delay: 0s;
+  }
+}
+
+@keyframes hero-out {
+  from { transform: scale(1.14); }
+  to { transform: scale(1); }
+}
+@keyframes hero-in {
+  from { transform: scale(1); }
+  to { transform: scale(1.12); }
+}
+@keyframes hero-left {
+  from { transform: scale(1.12) translateX(3%); }
+  to { transform: scale(1.12) translateX(-2%); }
+}
+@keyframes hero-right {
+  from { transform: scale(1.12) translateX(-3%); }
+  to { transform: scale(1.12) translateX(2%); }
+}
+@keyframes hero-rise {
+  from { opacity: 0; transform: translateY(22px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes hero-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes search-call {
+  0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--accent) 60%, transparent); }
+  100% { box-shadow: 0 0 0 18px transparent; }
+}
+
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: 0.2s;
@@ -240,5 +505,30 @@
   ::view-transition-old(root),
   ::view-transition-new(root) {
     animation: none;
+  }
+
+  .hero-slide,
+  .hero-slide[data-active] {
+    transition: none;
+  }
+
+  .hero-slide[data-active] .hero-img,
+  .hero-slide[data-active] [data-stagger] > *,
+  [data-filter-list] > li,
+  .search-card.is-calling {
+    animation: none;
+  }
+
+  .js [data-reveal] .step-num,
+  .js [data-reveal] [data-stagger-list] > * {
+    transform: none;
+    opacity: 1;
+    transition: none;
+  }
+
+  .hero-img,
+  .group:hover .car-photo img,
+  .group:hover .service-photo {
+    transform: none;
   }
 }

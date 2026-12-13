@@ -1,0 +1,15 @@
+{% extends "storefront/base.html" %}
+{% load wagtailcore_tags %}
+{% block title %}{{ page.seo_title|default:page.title }}{% endblock %}
+{% block content %}
+<section class="border-b border-line bg-panel">
+  <div class="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6 lg:py-16">
+    <h1 class="font-display text-[clamp(30px,4vw,46px)] leading-tight font-bold">{{ page.title }}</h1>
+    {% if page.intro %}<p class="mt-4 text-lg leading-relaxed text-ink-soft">{{ page.intro }}</p>{% endif %}
+    {% if page.last_published_at and page.footer_group == "policies" %}<p class="mt-4 text-sm text-muted">{{ page.last_published_at|date:"j F Y" }}</p>{% endif %}
+  </div>
+</section>
+<div class="pt-4 pb-8">
+{% for block in page.body %}{% include_block block %}{% endfor %}
+</div>
+{% endblock %}

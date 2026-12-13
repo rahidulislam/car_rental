@@ -111,6 +111,92 @@ HOME_CONTENT: dict[str, dict[str, Any]] = {
 }
 
 
+HERO_SLIDES = {
+    "bn": {
+        "search_heading": "কোথা থেকে, কবে যাবেন?",
+        "slides": [
+            {
+                "scene": "city",
+                "eyebrow": "ঢাকার ভেতরে, যখন খুশি",
+                "heading": "তারিখ দিন, খালি গাড়ি দেখুন, এখনই বুক করুন",
+                "text": "চালকসহ বা নিজে চালিয়ে। দাম আগেই দেখা যায়, লুকানো খরচ নেই।",
+                "button": "গাড়ি খুঁজুন",
+                "link": "fleet",
+                "link_text": "সব গাড়ি দেখুন",
+            },
+            {
+                "scene": "hills",
+                "eyebrow": "ঢাকার বাইরে ভ্রমণ",
+                "heading": "পরিবার নিয়ে সিলেট, কক্সবাজার বা যেকোনো জেলায়",
+                "text": "৭ থেকে ১২ সিটের মাইক্রোবাস, অভিজ্ঞ চালকসহ। লম্বা যাত্রায় আরাম।",
+                "button": "ভ্রমণের গাড়ি খুঁজুন",
+                "link": "services",
+                "link_text": "আমাদের সেবা",
+            },
+            {
+                "scene": "airport",
+                "eyebrow": "এয়ারপোর্ট পিকআপ ও ড্রপ",
+                "heading": "ফ্লাইট নামার আগেই গাড়ি অপেক্ষায়",
+                "text": "শাহজালাল বিমানবন্দরে সময়মতো পিকআপ, লাগেজের জায়গাসহ এসইউভি।",
+                "button": "এয়ারপোর্টের গাড়ি খুঁজুন",
+                "link": "faq",
+                "link_text": "সাধারণ প্রশ্ন",
+            },
+            {
+                "scene": "wedding",
+                "eyebrow": "বিয়ে ও অনুষ্ঠান",
+                "heading": "বিশেষ দিনের জন্য সাজানো গাড়ি",
+                "text": "পরিষ্কার, সুন্দর করে সাজানো গাড়ি আর ভদ্র চালক। আগে থেকে বুক করে নিশ্চিন্ত থাকুন।",
+                "button": "তারিখ দিয়ে খুঁজুন",
+                "link": "services",
+                "link_text": "সব সেবা দেখুন",
+            },
+        ],
+    },
+    "en": {
+        "search_heading": "Where from, and when?",
+        "slides": [
+            {
+                "scene": "city",
+                "eyebrow": "Around Dhaka, any time",
+                "heading": "Pick your dates, see free cars, book now",
+                "text": "With a driver or self drive. See the full price first, with no hidden charges.",
+                "button": "Find a car",
+                "link": "fleet",
+                "link_text": "See all cars",
+            },
+            {
+                "scene": "hills",
+                "eyebrow": "Trips outside Dhaka",
+                "heading": "Take the family to Sylhet, Cox's Bazar or any district",
+                "text": "7 to 12 seat microbuses with experienced drivers. Comfort on long roads.",
+                "button": "Find a trip car",
+                "link": "services",
+                "link_text": "Our services",
+            },
+            {
+                "scene": "airport",
+                "eyebrow": "Airport pickup and drop",
+                "heading": "Your car is waiting before you land",
+                "text": "On-time pickup at Shahjalal Airport, in an SUV with room for your luggage.",
+                "button": "Find an airport car",
+                "link": "faq",
+                "link_text": "Common questions",
+            },
+            {
+                "scene": "wedding",
+                "eyebrow": "Weddings and events",
+                "heading": "Decorated cars for your special day",
+                "text": "Clean, beautifully decorated cars and polite drivers. Book early and relax.",
+                "button": "Search by date",
+                "link": "services",
+                "link_text": "All services",
+            },
+        ],
+    },
+}
+
+
 SERVICES = {
     "bn": {
         "heading": "যেভাবে চান, সেভাবে যান",
@@ -317,12 +403,12 @@ CTA = {
 
 
 def _arrange() -> None:
-    """Order of the starting sections: search, services, cars, steps, why us,
+    """Order of the starting sections: slideshow with search, services, cars, steps, why us,
     pickup points, questions, payments, call, closing call to action."""
     for code in ("bn", "en"):
         body = dict(HOME_CONTENT[code]["body"])
         HOME_CONTENT[code]["body"] = [
-            ("hero_search", body["hero_search"]),
+            ("hero_slides", HERO_SLIDES[code]),
             ("services", SERVICES[code]),
             ("fleet", body["fleet"]),
             ("steps", body["steps"]),

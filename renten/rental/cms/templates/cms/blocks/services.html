@@ -1,14 +1,20 @@
-<section data-reveal class="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6">
+{% load wagtailimages_tags storefront_tags %}
+<section id="services" data-reveal class="mx-auto w-full max-w-6xl scroll-mt-24 px-4 py-16 sm:px-6">
   <div class="max-w-2xl">
-    <h2 class="text-[clamp(24px,2.5vw,32px)] font-bold">{{ value.heading }}</h2>
+    <h2 class="text-[clamp(24px,2.5vw,34px)] font-bold">{{ value.heading }}</h2>
     {% if value.text %}<p class="mt-2 text-muted">{{ value.text }}</p>{% endif %}
   </div>
-  <ul class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+  <ul class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3" data-stagger-list>
     {% for service in value.services %}
-    <li class="lift flex flex-col gap-3 rounded-2xl border border-line bg-panel p-6">
-      <span class="flex size-12 items-center justify-center rounded-xl bg-accent/15 text-accent-ink">{% include "cms/blocks/icon.html" with name=service.icon %}</span>
-      <h3 class="text-lg font-semibold">{{ service.title }}</h3>
-      <p class="leading-relaxed text-muted">{{ service.text }}</p>
+    <li style="--i: {{ forloop.counter0 }}" class="group lift relative flex min-h-[300px] flex-col justify-end overflow-hidden rounded-2xl bg-[#0e1116] text-white">
+      {% if service.image %}{% image service.image fill-800x600 format-webp as photo %}{% with url=photo.url %}<img src="{{ url }}" alt="" loading="lazy" decoding="async" class="service-photo absolute inset-0 size-full object-cover">{% endwith %}
+      {% else %}{% with url=service.icon|service_photo %}{% if url %}<img src="{{ url }}" alt="" loading="lazy" decoding="async" class="service-photo absolute inset-0 size-full object-cover">{% endif %}{% endwith %}{% endif %}
+      <div class="absolute inset-0 bg-gradient-to-t from-[#0e1116] via-[#0e1116]/60 to-[#0e1116]/5" aria-hidden="true"></div>
+      <div class="relative flex flex-col gap-2 p-6">
+        <span class="flex size-11 items-center justify-center rounded-xl bg-accent text-[#0e1116]">{% include "cms/blocks/icon.html" with name=service.icon %}</span>
+        <h3 class="mt-1 text-xl font-semibold">{{ service.title }}</h3>
+        <p class="leading-relaxed text-[#d5dae0]">{{ service.text }}</p>
+      </div>
     </li>
     {% endfor %}
   </ul>

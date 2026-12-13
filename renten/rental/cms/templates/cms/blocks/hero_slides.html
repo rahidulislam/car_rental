@@ -1,0 +1,73 @@
+{% load i18n wagtailimages_tags storefront_tags %}
+<section class="relative" aria-label="{% translate 'Welcome' %}">
+  <div class="hero" data-slider data-interval="6500" aria-roledescription="{% translate 'carousel' %}" aria-label="{% translate 'Highlights' %}">
+    <div class="hero-track" aria-live="off">
+      {% for slide in value.slides %}
+      <div class="hero-slide" data-slide data-motion="{% cycle 'out' 'left' 'in' 'right' %}" role="group" aria-roledescription="{% translate 'slide' %}" aria-label="{% blocktranslate with n=forloop.counter total=value.slides|length %}{{ n }} of {{ total }}{% endblocktranslate %}"{% if forloop.first %} data-active{% else %} aria-hidden="true" inert{% endif %}>
+        {% if slide.image %}{% image slide.image fill-1920x1080 format-webp as photo %}{% with url=photo.url %}<img src="{{ url }}" alt="" class="hero-img" {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async">{% endwith %}
+        {% else %}<img src="{{ slide.scene|hero_scene }}" alt="" class="hero-img" width="1536" height="864" {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async">{% endif %}
+        <div class="hero-shade" aria-hidden="true"></div>
+        <div class="relative mx-auto flex h-full w-full max-w-6xl items-center px-4 pb-28 sm:px-6">
+          <div class="hero-copy max-w-2xl text-white" data-stagger>
+            {% if slide.eyebrow %}<p class="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-sm font-semibold backdrop-blur"><span class="size-2 rounded-full bg-accent"></span>{{ slide.eyebrow }}</p>{% else %}<span></span>{% endif %}
+            {% if forloop.first %}<h1 class="mt-4 font-display text-[clamp(34px,5vw,64px)] leading-[1.08] font-bold">{{ slide.heading }}</h1>
+            {% else %}<h2 class="mt-4 font-display text-[clamp(34px,5vw,64px)] leading-[1.08] font-bold">{{ slide.heading }}</h2>{% endif %}
+            {% if slide.text %}<p class="mt-4 max-w-xl text-lg leading-relaxed text-[#e3e7ec]">{{ slide.text }}</p>{% else %}<span></span>{% endif %}
+            <div class="mt-7 flex flex-wrap gap-3">
+              <a href="#search" data-open-search class="inline-flex min-h-13 items-center gap-2 rounded-xl bg-accent px-6 text-[17px] font-bold text-[#0e1116] no-underline shadow-lg shadow-black/20 hover:text-[#0e1116] hover:brightness-95">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>{{ slide.button }}
+              </a>
+              {% if slide.link and slide.link_text %}<a href="#{{ slide.link }}" class="inline-flex min-h-13 items-center rounded-xl border border-white/40 bg-white/10 px-6 text-[17px] font-semibold text-white no-underline backdrop-blur hover:bg-white/20 hover:text-white">{{ slide.link_text }}</a>{% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% if value.slides|length > 1 %}
+    <div class="hero-controls" data-slider-controls>
+      <div class="mx-auto flex w-full max-w-6xl items-center gap-3 px-4 sm:px-6">
+        <div class="flex items-center gap-2" role="group" aria-label="{% translate 'Choose a slide' %}">
+          {% for slide in value.slides %}<button type="button" class="hero-dot" data-goto="{{ forloop.counter0 }}" aria-label="{% blocktranslate with n=forloop.counter %}Show slide {{ n }}{% endblocktranslate %}"{% if forloop.first %} aria-current="true"{% endif %}><span></span></button>{% endfor %}
+        </div>
+        <div class="ml-auto flex items-center gap-2">
+          <button type="button" class="hero-btn" data-pause aria-pressed="false" aria-label="{% translate 'Pause the slideshow' %}" data-label-play="{% translate 'Play the slideshow' %}" data-label-pause="{% translate 'Pause the slideshow' %}">
+            <svg class="icon-pause" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+            <svg class="icon-play" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+          </button>
+          <button type="button" class="hero-btn" data-prev aria-label="{% translate 'Previous slide' %}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+          <button type="button" class="hero-btn" data-next aria-label="{% translate 'Next slide' %}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <div id="search" class="relative z-10 mx-auto -mt-20 w-full max-w-6xl scroll-mt-24 px-4 sm:px-6">
+    <div class="search-card grid gap-6 rounded-3xl border border-line bg-panel p-5 shadow-[0_30px_60px_-30px_rgb(14_17_22/0.45)] sm:p-7 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-center">
+      <div>
+        <h2 class="font-display text-[clamp(22px,2.4vw,30px)] font-bold">{{ value.search_heading }}</h2>
+        <p class="mt-2 text-muted">{% translate "Pick a pickup point and your dates. We show only the cars that are free, with the full price." %}</p>
+        <dl class="mt-5 grid grid-cols-2 gap-3">
+          <div class="rounded-xl bg-panel-soft p-3">
+            <dt class="text-[13px] text-muted">{% translate "Car types" %}</dt>
+            <dd class="font-display text-2xl font-bold tabular-nums" data-count-to="{{ car_types }}">{{ car_types }}</dd>
+          </div>
+          <div class="rounded-xl bg-panel-soft p-3">
+            <dt class="text-[13px] text-muted">{% translate "Pickup points" %}</dt>
+            <dd class="font-display text-2xl font-bold tabular-nums" data-count-to="{{ pickup_points }}">{{ pickup_points }}</dd>
+          </div>
+          <div class="rounded-xl bg-panel-soft p-3">
+            <dt class="text-[13px] text-muted">{% translate "Pay with" %}</dt>
+            <dd class="font-semibold">{% translate "bKash · Nagad · Card" %}</dd>
+          </div>
+          <div class="rounded-xl bg-panel-soft p-3">
+            <dt class="text-[13px] text-muted">{% translate "Deposit" %}</dt>
+            <dd class="font-semibold">{% translate "Refundable" %}</dd>
+          </div>
+        </dl>
+      </div>
+      {% include "storefront/partials/trip_form.html" %}
+    </div>
+  </div>
+</section>

@@ -1,26 +1,39 @@
 {% load i18n storefront_tags %}
-<section data-reveal class="mx-auto w-full max-w-6xl px-4 pt-14 pb-6 sm:px-6">
+<section id="fleet" data-reveal class="mx-auto w-full max-w-6xl scroll-mt-24 px-4 pt-16 pb-6 sm:px-6">
   <div class="flex flex-wrap items-end justify-between gap-3">
     <div>
-      <h2 class="text-[clamp(24px,2.5vw,32px)] font-bold">{{ value.heading }}</h2>
+      <p class="text-sm font-semibold uppercase tracking-wide text-accent-ink">{% translate "Fleet" %}</p>
+      <h2 class="mt-1 text-[clamp(24px,2.5vw,34px)] font-bold">{{ value.heading }}</h2>
       {% if value.text %}<p class="mt-2 text-muted">{{ value.text }}</p>{% endif %}
     </div>
-    <a href="{% url 'storefront:cars' %}" class="font-semibold">{% translate "Check free cars for your dates" %}</a>
+    <a href="{% url 'storefront:cars' %}" class="font-semibold">{% translate "Check free cars for your dates" %} <span aria-hidden="true">→</span></a>
   </div>
   {% if cars %}
-  <ul class="mt-6 grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-5">
+  {% if kinds|length > 1 %}
+  <div data-filter-bar class="mt-6 flex-wrap gap-2" role="group" aria-label="{% translate 'Show cars of one type' %}">
+    <button type="button" data-filter="" aria-pressed="true" class="chip">{% translate "All" %}</button>
+    {% for kind in kinds %}<button type="button" data-filter="{{ kind }}" aria-pressed="false" class="chip">{{ kind|label }}</button>{% endfor %}
+  </div>
+  {% endif %}
+  <ul class="mt-6 grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-5" data-filter-list>
     {% for car in cars %}
-    <li class="lift overflow-hidden rounded-xl border border-line bg-panel">
+    <li data-kind="{{ car.category.kind }}" class="group lift overflow-hidden rounded-2xl border border-line bg-panel">
       <a href="{% url 'storefront:car' car.category.slug %}" class="flex h-full flex-col text-ink no-underline">
-      <div class="flex h-36 items-center justify-center bg-panel-soft" aria-hidden="true">
-        <svg width="150" height="60" viewBox="0 0 150 60" fill="none" stroke="currentColor" stroke-width="2" class="text-muted"><path d="M10 42h130M18 42l6-14c2-5 6-8 12-8h52c6 0 10 2 14 6l12 10 16 2c4 1 6 3 6 6v4H10z"/><circle cx="40" cy="44" r="8"/><circle cx="112" cy="44" r="8"/></svg>
-      </div>
+      {% include "storefront/partials/car_photo.html" with slug=car.category.slug name=car.category.name box="aspect-[4/3]" badge=car.category.kind|label %}
       <div class="flex flex-1 flex-col gap-2 p-4">
         <h3 class="text-[17px] font-semibold">{{ car.category.name }}</h3>
-        <p class="text-sm text-muted">{{ car.category.kind|label }} · {{ car.category.transmission|label }} · {% blocktranslate count seats=car.category.seats %}{{ seats }} seat{% plural %}{{ seats }} seats{% endblocktranslate %}</p>
-        {% if car.daily %}
-          <p class="mt-auto pt-2 text-sm text-muted">{% blocktranslate with price=car.daily|taka %}from <b class="font-display text-xl text-ink tabular-nums">{{ price }}</b> a day{% endblocktranslate %}</p>
-        {% endif %}
+        <ul class="flex flex-wrap gap-1.5 text-[13px] text-muted">
+          <li class="rounded-md bg-panel-soft px-2 py-0.5">{% blocktranslate count seats=car.category.seats %}{{ seats }} seat{% plural %}{{ seats }} seats{% endblocktranslate %}</li>
+          <li class="rounded-md bg-panel-soft px-2 py-0.5">{% blocktranslate count bags=car.category.bags %}{{ bags }} bag{% plural %}{{ bags }} bags{% endblocktranslate %}</li>
+          <li class="rounded-md bg-panel-soft px-2 py-0.5">{{ car.category.transmission|label }}</li>
+          <li class="rounded-md bg-panel-soft px-2 py-0.5">{{ car.category.fuel|label }}</li>
+        </ul>
+        <div class="mt-auto flex items-end justify-between gap-2 pt-3">
+          {% if car.daily %}
+            <p class="text-sm text-muted">{% blocktranslate with price=car.daily|taka %}from <b class="font-display text-xl text-ink tabular-nums">{{ price }}</b> a day{% endblocktranslate %}</p>
+          {% else %}<span></span>{% endif %}
+          <span class="inline-flex size-9 items-center justify-center rounded-full bg-accent/15 text-accent-ink transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
+        </div>
       </div>
       </a>
     </li>

@@ -32,6 +32,7 @@
       <ul class="flex items-center gap-1 text-[15px]">
         {% include "storefront/partials/nav_link.html" with url=home_url label=_("Home") %}
         {% include "storefront/partials/nav_link.html" with url=cars_url label=_("Cars") %}
+        {% for url, label in menu_pages %}{% include "storefront/partials/nav_link.html" %}{% endfor %}
         {% include "storefront/partials/nav_link.html" with url=my_bookings_url label=_("My bookings") %}
       </ul>
     </nav>
@@ -50,6 +51,7 @@
           <ul class="flex flex-col text-[16px]">
             {% include "storefront/partials/nav_link.html" with url=home_url label=_("Home") block=True %}
             {% include "storefront/partials/nav_link.html" with url=cars_url label=_("Cars") block=True %}
+            {% for url, label in menu_pages %}{% include "storefront/partials/nav_link.html" with block=True %}{% endfor %}
             {% include "storefront/partials/nav_link.html" with url=my_bookings_url label=_("My bookings") block=True %}
           </ul>
           <div class="mt-2 flex flex-col gap-2 border-t border-line p-2 pt-3">
@@ -68,7 +70,7 @@
 </main>
 
 <footer class="mt-auto border-t border-line bg-panel">
-  <div class="mx-auto grid w-full max-w-6xl gap-8 px-4 py-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
+  <div class="mx-auto grid w-full max-w-6xl gap-8 px-4 py-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1.2fr]">
     <div class="flex flex-col gap-3">
       <a href="{{ home_url }}" class="flex items-center gap-2.5 text-ink no-underline">
         <span aria-hidden="true" class="flex size-9 items-center justify-center rounded-lg bg-accent font-display font-bold text-[#0e1116]">{{ company.name|first|upper }}</span>
@@ -76,14 +78,10 @@
       </a>
       <p class="text-sm text-muted">{% translate "Rent a car with or without a driver. See the full price before you book." %}</p>
     </div>
-    <nav aria-label="{% translate 'Explore' %}">
-      <h2 class="text-sm font-semibold">{% translate "Explore" %}</h2>
-      <ul class="mt-3 flex flex-col gap-1 text-sm">
-        <li><a href="{{ home_url }}" class="inline-flex min-h-9 items-center text-muted no-underline">{% translate "Home" %}</a></li>
-        <li><a href="{{ cars_url }}" class="inline-flex min-h-9 items-center text-muted no-underline">{% translate "Cars" %}</a></li>
-        <li><a href="{{ my_bookings_url }}" class="inline-flex min-h-9 items-center text-muted no-underline">{% translate "My bookings" %}</a></li>
-      </ul>
-    </nav>
+    {% translate "Explore" as explore_title %}
+    {% include "storefront/partials/footer_links.html" with title=explore_title links=None %}
+    {% if footer_company %}{% translate "Company" as company_title %}{% include "storefront/partials/footer_links.html" with title=company_title links=footer_company %}{% endif %}
+    {% if footer_policies %}{% translate "Policies" as policies_title %}{% include "storefront/partials/footer_links.html" with title=policies_title links=footer_policies %}{% endif %}
     <div>
       <h2 class="text-sm font-semibold">{% translate "Contact" %}</h2>
       <ul class="mt-3 flex flex-col gap-1 text-sm text-muted">
@@ -92,16 +90,15 @@
         <li class="py-2">{% translate "Pay with bKash, Nagad or card" %}</li>
       </ul>
     </div>
-    <div>
-      <h2 class="text-sm font-semibold">{% translate "Settings" %}</h2>
-      <div class="mt-3 flex flex-wrap gap-2">
+  </div>
+  <div class="border-t border-line">
+    <div class="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
+      <p class="text-sm text-muted">© {% now "Y" %} {{ company.name }}</p>
+      <div class="flex flex-wrap gap-2">
         {% include "storefront/partials/language_switch.html" %}
         {% include "storefront/partials/theme_toggle.html" with labelled=True %}
       </div>
     </div>
-  </div>
-  <div class="border-t border-line">
-    <p class="mx-auto w-full max-w-6xl px-4 py-5 text-sm text-muted sm:px-6">© {% now "Y" %} {{ company.name }}</p>
   </div>
 </footer>
 </body>

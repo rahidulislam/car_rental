@@ -9,9 +9,7 @@
 
   <div class="mt-4 grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
     <div class="flex min-w-0 flex-col gap-8">
-      <div class="flex aspect-[16/9] items-center justify-center rounded-2xl border border-line bg-panel-soft" aria-hidden="true">
-        <svg width="300" height="120" viewBox="0 0 150 60" fill="none" stroke="currentColor" stroke-width="1.5" class="w-1/2 max-w-[300px] text-muted"><path d="M10 42h130M18 42l6-14c2-5 6-8 12-8h52c6 0 10 2 14 6l12 10 16 2c4 1 6 3 6 6v4H10z"/><circle cx="40" cy="44" r="8"/><circle cx="112" cy="44" r="8"/></svg>
-      </div>
+      {% include "storefront/partials/car_photo.html" with slug=category.slug name=category.name box="aspect-[16/10] rounded-2xl border border-line" eager=True %}
 
       <section aria-labelledby="car-title">
         <p class="text-sm font-semibold uppercase tracking-wide text-accent-ink">{{ category.kind|label }}</p>

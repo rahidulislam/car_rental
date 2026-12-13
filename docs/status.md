@@ -36,15 +36,17 @@ Last updated: 2026-12-12
 | 37 | My bookings by emailed link | FR-12 |
 | 38 | Per-IP rate limits on public pages (Redis) | SR |
 | 39 | Customer site frame: header, footer, dark mode, SPA-like page loads | C1 |
+| 40 | Fuller home page and `load_demo` sample data | FR-13 |
 
 ## In progress
 
 - Customer site, design option A: search, Wagtail home, car page, guest
-  checkout, booking email, My bookings, rate limits and the site frame done
-  (PRs 31 to 39). This PR: fuller home page (services, why us, pickup
-  points, FAQ, closing call to action) and `manage.py load_demo` sample
-  data. Next PR: information pages (About, Contact, FAQ, policies) with the
-  home slideshow and AI placeholder photos.
+  checkout, booking email, My bookings, rate limits, site frame and fuller
+  home page done (PRs 31 to 40). This PR: information pages (About,
+  Contact, FAQ, Terms, Refund, Privacy) in the menus, the home slideshow,
+  and AI placeholder photos for the whole site
+  ([assets-manifest.md](assets-manifest.md)). Next: owner review of the
+  customer site; then `/manage/` cars (with photo upload), customers, KYC.
 - EPS follow-up: IPN once EPS confirms its format.
 - `/manage/` dashboard (plan task 5): next are
   customers and KYC review, cars, pricing; "Collected" on the dashboard now

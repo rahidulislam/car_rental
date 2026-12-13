@@ -8,6 +8,7 @@ from typing import Any
 
 from django.utils.translation import gettext_lazy as _
 from wagtail import blocks
+from wagtail.images.blocks import ImageChooserBlock
 
 from renten.rental.fleet.services import FleetService
 from renten.rental.pricing.services import PricingService
@@ -36,6 +37,67 @@ class HeroSearchBlock(blocks.StructBlock):
         return context
 
 
+SCENES = [
+    ("city", _("Sedan on a city avenue")),
+    ("hills", _("Minivan in the tea hills")),
+    ("airport", _("SUV at the airport")),
+    ("wedding", _("Decorated wedding car")),
+]
+
+LINKS = [
+    ("fleet", _("Our cars")),
+    ("services", _("Services")),
+    ("faq", _("Questions")),
+]
+
+
+class SlideBlock(blocks.StructBlock):
+    image = ImageChooserBlock(
+        label=_("Photo"),
+        required=False,
+        help_text=_("Wide photo, at least 1600 × 900. Leave empty to use the scene."),
+    )
+    scene = blocks.ChoiceBlock(
+        choices=SCENES, label=_("Starting photo (used when no photo is chosen)")
+    )
+    eyebrow = blocks.CharBlock(
+        label=_("Line above the heading"), required=False, max_length=80
+    )
+    heading = blocks.CharBlock(label=_("Heading"), max_length=120)
+    text = blocks.TextBlock(label=_("Text"), required=False, max_length=240)
+    button = blocks.CharBlock(
+        label=_("Button text (opens the trip search)"), max_length=40
+    )
+    link = blocks.ChoiceBlock(
+        choices=LINKS, label=_("Second link goes to"), required=False
+    )
+    link_text = blocks.CharBlock(
+        label=_("Second link text"), required=False, max_length=40
+    )
+
+
+class HeroSlidesBlock(blocks.StructBlock):
+    slides = blocks.ListBlock(SlideBlock(), min_num=1, max_num=6, label=_("Slides"))
+    search_heading = blocks.CharBlock(
+        label=_("Heading over the trip search"), max_length=80
+    )
+
+    class Meta:
+        label = _("Slideshow with trip search")
+        icon = "image"
+        template = "cms/blocks/hero_slides.html"
+
+    def get_context(
+        self, value: Any, parent_context: dict[str, Any] | None = None
+    ) -> dict[str, Any]:
+        context = super().get_context(value, parent_context)
+        fleet = FleetService(SystemClock())
+        context["trip"] = TripSearchForm()
+        context["car_types"] = len(fleet.categories())
+        context["pickup_points"] = len(fleet.locations())
+        return context
+
+
 class FleetBlock(blocks.StructBlock):
     heading = blocks.CharBlock(label=_("Heading"), max_length=120)
     text = blocks.TextBlock(label=_("Text"), required=False, max_length=300)
@@ -51,10 +113,12 @@ class FleetBlock(blocks.StructBlock):
         context = super().get_context(value, parent_context)
         clock = SystemClock()
         rates = PricingService(clock).daily_rates(clock.now())
+        categories = FleetService(clock).categories()
         context["cars"] = [
             {"category": category, "daily": rates.get(category.public_id)}
-            for category in FleetService(clock).categories()
+            for category in categories
         ]
+        context["kinds"] = list(dict.fromkeys(c.kind for c in categories))
         return context
 
 
@@ -124,10 +188,20 @@ class CardBlock(blocks.StructBlock):
     text = blocks.TextBlock(label=_("Text"), max_length=240)
 
 
+class ServiceCardBlock(CardBlock):
+    image = ImageChooserBlock(
+        label=_("Photo"),
+        required=False,
+        help_text=_("Leave empty to use the starting photo for the icon."),
+    )
+
+
 class ServicesBlock(blocks.StructBlock):
     heading = blocks.CharBlock(label=_("Heading"), max_length=120)
     text = blocks.TextBlock(label=_("Text"), required=False, max_length=300)
-    services = blocks.ListBlock(CardBlock(), min_num=2, max_num=8, label=_("Services"))
+    services = blocks.ListBlock(
+        ServiceCardBlock(), min_num=2, max_num=8, label=_("Services")
+    )
 
     class Meta:
         label = _("Services")
@@ -192,6 +266,7 @@ class CtaBlock(blocks.StructBlock):
 
 
 HOME_BLOCKS = [
+    ("hero_slides", HeroSlidesBlock()),
     ("hero_search", HeroSearchBlock()),
     ("fleet", FleetBlock()),
     ("steps", StepsBlock()),
@@ -201,5 +276,51 @@ HOME_BLOCKS = [
     ("features", FeaturesBlock()),
     ("locations", LocationsBlock()),
     ("faq", FaqBlock()),
+    ("cta", CtaBlock()),
+]
+
+
+class HeadingBlock(blocks.CharBlock):
+    class Meta:
+        label = _("Section heading")
+        icon = "title"
+        template = "cms/blocks/heading.html"
+
+
+class TextBlock(blocks.RichTextBlock):
+    def __init__(self, **kwargs: Any) -> None:
+        super().__init__(
+            features=["h3", "bold", "italic", "link", "ol", "ul"], **kwargs
+        )
+
+    class Meta:
+        label = _("Text")
+        icon = "doc-full"
+        template = "cms/blocks/text.html"
+
+
+class ContactBlock(blocks.StructBlock):
+    heading = blocks.CharBlock(label=_("Heading"), max_length=120)
+    text = blocks.TextBlock(label=_("Text"), required=False, max_length=300)
+
+    class Meta:
+        label = _("Contact details (company phone, address, pickup points)")
+        icon = "mail"
+        template = "cms/blocks/contact.html"
+
+    def get_context(
+        self, value: Any, parent_context: dict[str, Any] | None = None
+    ) -> dict[str, Any]:
+        context = super().get_context(value, parent_context)
+        context["company"] = company()
+        context["locations"] = FleetService(SystemClock()).locations()
+        return context
+
+
+CONTENT_BLOCKS = [
+    ("heading", HeadingBlock()),
+    ("text", TextBlock()),
+    ("faq", FaqBlock()),
+    ("contact", ContactBlock()),
     ("cta", CtaBlock()),
 ]
