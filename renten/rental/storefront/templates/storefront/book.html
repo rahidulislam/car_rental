@@ -16,7 +16,8 @@
         <p class="mt-4 rounded-lg border border-danger/30 bg-danger-soft p-3 font-medium text-danger" role="alert">{{ problem }}{% if company.phone %} <a href="{{ company.phone_link }}" class="font-semibold underline">{{ company.phone }}</a>{% endif %}</p>
       {% endif %}
       {% if online_ready and offer.bookable %}
-        <form method="post" class="mt-4 flex flex-col gap-4" novalidate>
+        {# Not boosted: the answer is a redirect to the payment gateway. #}
+        <form method="post" class="mt-4 flex flex-col gap-4" hx-boost="false" novalidate>
           {% csrf_token %}
           {% for field in guest %}
             <div class="flex flex-col gap-1.5">

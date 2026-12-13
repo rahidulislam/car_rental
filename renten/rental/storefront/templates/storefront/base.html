@@ -6,35 +6,59 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>{% block title %}{% endblock %} · {{ company.name }}</title>
+  {# Before paint: the visitor's saved theme, and .js so reveals start hidden. #}
+  <script>(function(r){r.classList.add("js");try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light")r.setAttribute("data-theme",t)}catch(e){}})(document.documentElement)</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
   <link rel="stylesheet" href="{% static 'css/renten.css' %}">
+  <script src="{% static 'vendor/htmx-2.0.11.min.js' %}" defer></script>
+  <script src="{% static 'js/site.js' %}" defer></script>
 </head>
-<body class="flex min-h-screen flex-col">
-<a class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-10 focus:bg-panel focus:px-4 focus:py-3" href="#main">{% translate "Skip to content" %}</a>
-<header class="border-b border-line bg-panel">
-  <div class="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3 sm:px-6">
-    <a href="{% url 'wagtail_serve' '' %}" class="flex items-center gap-2.5 text-ink no-underline">
+{# hx-boost: links and forms swap the page body without a full reload. #}
+<body class="flex min-h-screen flex-col" hx-boost="true">
+<a class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-30 focus:bg-panel focus:px-4 focus:py-3" href="#main">{% translate "Skip to content" %}</a>
+{% url 'wagtail_serve' '' as home_url %}
+{% url 'storefront:cars' as cars_url %}
+{% url 'storefront:my_bookings_start' as my_bookings_url %}
+<header class="sticky top-0 z-20 border-b border-line bg-panel/90 backdrop-blur supports-[backdrop-filter]:bg-panel/80">
+  <div class="mx-auto grid w-full max-w-6xl grid-cols-[1fr_auto] items-center gap-3 px-4 py-3 sm:px-6 lg:grid-cols-[1fr_auto_1fr]">
+    <a href="{{ home_url }}" class="flex items-center gap-2.5 justify-self-start text-ink no-underline">
       <span aria-hidden="true" class="flex size-9 items-center justify-center rounded-lg bg-accent font-display font-bold text-[#0e1116]">{{ company.name|first|upper }}</span>
       <span class="font-display text-lg font-bold">{{ company.name }}</span>
     </a>
-    <nav aria-label="{% translate 'Main' %}" class="hidden sm:block sm:flex-1">
-      <ul class="flex gap-5 text-[15px]">
-        <li><a href="{% url 'wagtail_serve' '' %}" class="inline-flex min-h-11 items-center text-ink-soft no-underline">{% translate "Home" %}</a></li>
-        <li><a href="{% url 'storefront:cars' %}" class="inline-flex min-h-11 items-center text-ink-soft no-underline">{% translate "Cars" %}</a></li>
-        <li><a href="{% url 'storefront:my_bookings_start' %}" class="inline-flex min-h-11 items-center text-ink-soft no-underline">{% translate "My bookings" %}</a></li>
+
+    <nav aria-label="{% translate 'Main' %}" class="hidden lg:block">
+      <ul class="flex items-center gap-1 text-[15px]">
+        {% include "storefront/partials/nav_link.html" with url=home_url label=_("Home") %}
+        {% include "storefront/partials/nav_link.html" with url=cars_url label=_("Cars") %}
+        {% include "storefront/partials/nav_link.html" with url=my_bookings_url label=_("My bookings") %}
       </ul>
     </nav>
-    <div class="ml-auto flex items-center gap-2">
-      {% if LANGUAGE_CODE == "bn" %}
-        <a href="{% in_language 'en' %}" lang="en" hreflang="en" class="btn">English</a>
-      {% else %}
-        <a href="{% in_language 'bn' %}" lang="bn" hreflang="bn" class="btn">বাংলা</a>
-      {% endif %}
-      {% if company.phone %}
-        <a href="{{ company.phone_link }}" class="btn btn-primary">{% translate "Call" %}<span class="hidden sm:inline"> {{ company.phone }}</span></a>
-      {% endif %}
+
+    <div class="flex items-center justify-self-end gap-2">
+      {% include "storefront/partials/language_switch.html" with extra="hidden sm:inline-flex" %}
+      {% include "storefront/partials/theme_toggle.html" %}
+      <a href="{{ cars_url }}" class="btn btn-primary hidden sm:inline-flex">{% translate "Find a car" %}</a>
+      {# Mobile and tablet menu: works without JavaScript. #}
+      <details class="group relative lg:hidden">
+        <summary class="btn list-none [&::-webkit-details-marker]:hidden" aria-label="{% translate 'Menu' %}">
+          <svg aria-hidden="true" class="size-5 group-open:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          <svg aria-hidden="true" class="hidden size-5 group-open:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </summary>
+        <nav aria-label="{% translate 'Main' %}" class="absolute right-0 mt-2 w-64 rounded-2xl border border-line bg-panel p-2 shadow-xl">
+          <ul class="flex flex-col text-[16px]">
+            {% include "storefront/partials/nav_link.html" with url=home_url label=_("Home") block=True %}
+            {% include "storefront/partials/nav_link.html" with url=cars_url label=_("Cars") block=True %}
+            {% include "storefront/partials/nav_link.html" with url=my_bookings_url label=_("My bookings") block=True %}
+          </ul>
+          <div class="mt-2 flex flex-col gap-2 border-t border-line p-2 pt-3">
+            <a href="{{ cars_url }}" class="btn btn-primary w-full">{% translate "Find a car" %}</a>
+            {% include "storefront/partials/language_switch.html" with extra="w-full sm:hidden" %}
+            {% if company.phone %}<a href="{{ company.phone_link }}" class="btn w-full">{% translate "Call" %} {{ company.phone }}</a>{% endif %}
+          </div>
+        </nav>
+      </details>
     </div>
   </div>
 </header>
@@ -43,10 +67,41 @@
   {% block content %}{% endblock %}
 </main>
 
-<footer class="border-t border-line bg-panel">
-  <div class="mx-auto flex w-full max-w-6xl flex-wrap justify-between gap-4 px-4 py-8 text-sm text-muted sm:px-6">
-    <p>© {% now "Y" %} {{ company.name }}{% if company.address %} · {{ company.address }}{% endif %}</p>
-    <p><a href="{% url 'storefront:my_bookings_start' %}" class="text-muted">{% translate "My bookings" %}</a> · {% translate "Pay with bKash, Nagad or card" %}</p>
+<footer class="mt-auto border-t border-line bg-panel">
+  <div class="mx-auto grid w-full max-w-6xl gap-8 px-4 py-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
+    <div class="flex flex-col gap-3">
+      <a href="{{ home_url }}" class="flex items-center gap-2.5 text-ink no-underline">
+        <span aria-hidden="true" class="flex size-9 items-center justify-center rounded-lg bg-accent font-display font-bold text-[#0e1116]">{{ company.name|first|upper }}</span>
+        <span class="font-display text-lg font-bold">{{ company.name }}</span>
+      </a>
+      <p class="text-sm text-muted">{% translate "Rent a car with or without a driver. See the full price before you book." %}</p>
+    </div>
+    <nav aria-label="{% translate 'Explore' %}">
+      <h2 class="text-sm font-semibold">{% translate "Explore" %}</h2>
+      <ul class="mt-3 flex flex-col gap-1 text-sm">
+        <li><a href="{{ home_url }}" class="inline-flex min-h-9 items-center text-muted no-underline">{% translate "Home" %}</a></li>
+        <li><a href="{{ cars_url }}" class="inline-flex min-h-9 items-center text-muted no-underline">{% translate "Cars" %}</a></li>
+        <li><a href="{{ my_bookings_url }}" class="inline-flex min-h-9 items-center text-muted no-underline">{% translate "My bookings" %}</a></li>
+      </ul>
+    </nav>
+    <div>
+      <h2 class="text-sm font-semibold">{% translate "Contact" %}</h2>
+      <ul class="mt-3 flex flex-col gap-1 text-sm text-muted">
+        {% if company.phone %}<li><a href="{{ company.phone_link }}" class="inline-flex min-h-9 items-center text-muted no-underline">{{ company.phone }}</a></li>{% endif %}
+        {% if company.address %}<li class="py-2">{{ company.address }}</li>{% endif %}
+        <li class="py-2">{% translate "Pay with bKash, Nagad or card" %}</li>
+      </ul>
+    </div>
+    <div>
+      <h2 class="text-sm font-semibold">{% translate "Settings" %}</h2>
+      <div class="mt-3 flex flex-wrap gap-2">
+        {% include "storefront/partials/language_switch.html" %}
+        {% include "storefront/partials/theme_toggle.html" with labelled=True %}
+      </div>
+    </div>
+  </div>
+  <div class="border-t border-line">
+    <p class="mx-auto w-full max-w-6xl px-4 py-5 text-sm text-muted sm:px-6">© {% now "Y" %} {{ company.name }}</p>
   </div>
 </footer>
 </body>

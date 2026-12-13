@@ -16,6 +16,19 @@
 
 @source "../../renten";
 
+/* dark: utilities follow the same rule as the tokens below: the header
+ * toggle's choice, else the system setting. */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *) {
+      @slot;
+    }
+  }
+}
+
 :root {
   --page: #f6f7f9;
   --panel: #ffffff;
@@ -37,8 +50,11 @@
   --info-soft: #eaf0fd;
 }
 
+/* Dark mode follows the system unless the visitor picked a theme with the
+ * header toggle, which sets data-theme on <html> (kept in localStorage).
+ * The two dark lists must stay the same. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --page: #0b0e12;
     --panel: #141920;
     --panel-soft: #1c232c;
@@ -57,6 +73,31 @@
     --info: #93b4ff;
     --info-soft: #141f38;
   }
+}
+
+:root[data-theme="dark"] {
+  --page: #0b0e12;
+  --panel: #141920;
+  --panel-soft: #1c232c;
+  --ink: #eef1f4;
+  --ink-soft: #c7cdd4;
+  --muted: #9aa3ad;
+  --border: #27303a;
+  --accent-ink: #ff8a63;
+  --on-ink: #0e1116;
+  --ok: #4ade80;
+  --ok-soft: #10261a;
+  --warn: #facc15;
+  --warn-soft: #2a230c;
+  --danger: #f87171;
+  --danger-soft: #2c1414;
+  --info: #93b4ff;
+  --info-soft: #141f38;
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
 }
 
 @theme inline {
@@ -87,6 +128,7 @@
 @layer base {
   html {
     color-scheme: light dark;
+    scroll-behavior: smooth;
   }
 
   body {
@@ -140,5 +182,63 @@
 
   .field-input {
     @apply min-h-11 rounded-lg border border-line bg-panel px-3 text-ink;
+  }
+}
+
+/* Motion (customer site). Content is visible without JavaScript; site.js
+ * adds .js to <html> and reveals [data-reveal] blocks as they scroll in.
+ * Page changes cross-fade through the View Transitions API (htmx boost).
+ * Everything stops for visitors who ask for reduced motion. */
+@layer components {
+  .js [data-reveal] {
+    opacity: 0;
+    transform: translateY(16px);
+    transition:
+      opacity 0.5s ease-out,
+      transform 0.5s ease-out;
+  }
+
+  .js [data-reveal].is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  .lift {
+    transition:
+      transform 0.2s ease-out,
+      box-shadow 0.2s ease-out;
+  }
+
+  .lift:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px -12px rgb(14 17 22 / 0.25);
+  }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.2s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .js [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .lift,
+  .lift:hover {
+    transform: none;
+    transition: none;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
   }
 }

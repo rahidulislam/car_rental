@@ -27,6 +27,23 @@ def clock() -> Clock:
     return SystemClock()
 
 
+def over_limit(request: HttpRequest, limit: Limit) -> HttpResponse | None:
+    """Count this request against ``limit``. Over it: a 429 page that says
+    when to try again; otherwise ``None``. Wagtail pages use it through a
+    ``before_serve_page`` hook (``cms/wagtail_hooks.py``)."""
+    verdict = check(limit, client_ip(request), clock())
+    if verdict.allowed:
+        return None
+    response = render(
+        request,
+        "storefront/too_many.html",
+        {"minutes": max(1, -(-verdict.retry_after // 60)), "company": company()},
+        status=429,
+    )
+    response["Retry-After"] = str(verdict.retry_after)
+    return response
+
+
 def limited[**P](limit: Limit, *, method: str) -> Callable[
     [Callable[Concatenate[HttpRequest, P], HttpResponse]],
     Callable[Concatenate[HttpRequest, P], HttpResponse],
@@ -42,19 +59,9 @@ def limited[**P](limit: Limit, *, method: str) -> Callable[
             request: HttpRequest, /, *args: P.args, **kwargs: P.kwargs
         ) -> HttpResponse:
             if request.method == method:
-                verdict = check(limit, client_ip(request), clock())
-                if not verdict.allowed:
-                    response = render(
-                        request,
-                        "storefront/too_many.html",
-                        {
-                            "minutes": max(1, -(-verdict.retry_after // 60)),
-                            "company": company(),
-                        },
-                        status=429,
-                    )
-                    response["Retry-After"] = str(verdict.retry_after)
-                    return response
+                refused = over_limit(request, limit)
+                if refused is not None:
+                    return refused
             return view(request, *args, **kwargs)
 
         return wrapper

@@ -102,7 +102,12 @@ def cars(request: HttpRequest) -> HttpResponse:
     return render(
         request,
         "storefront/cars.html",
-        {"trip": trip, "results": results, "company": company()},
+        {
+            "trip": trip,
+            "results": results,
+            "online_booking": results is not None and payments().gateway_ready(),
+            "company": company(),
+        },
     )
 
 

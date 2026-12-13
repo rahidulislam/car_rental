@@ -22,8 +22,12 @@
       {% else %}
         <p class="text-[13px] text-muted">{% translate "No price for these times" %}</p>
       {% endif %}
-      {% if result.bookable and company.phone %}
+      {% if result.bookable and online_booking %}
+        <a href="{% url 'storefront:book' result.category.slug %}?{{ request.GET.urlencode }}" class="relative z-[1] inline-flex min-h-11 items-center justify-center rounded-lg bg-accent px-4 text-sm font-bold text-[#0e1116] no-underline hover:text-[#0e1116] hover:brightness-95">{% translate "Book now" %}</a>
+      {% elif result.bookable and company.phone %}
         <a href="{{ company.phone_link }}" class="btn relative z-[1]">{% translate "Call to book" %}</a>
+      {% else %}
+        <a href="{% url 'storefront:car' result.category.slug %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="btn relative z-[1]">{% translate "See details" %}</a>
       {% endif %}
     </div>
   </div>
