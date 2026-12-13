@@ -1,0 +1,28 @@
+{% extends "manage/base.html" %}
+{% load i18n %}
+{% block title %}{% if car %}{% blocktranslate with reg=car.registration_no %}Edit {{ reg }}{% endblocktranslate %}{% else %}{% translate "Add a car" %}{% endif %}{% endblock %}
+{% block content %}
+<header class="flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <p class="text-sm text-muted">{% translate "Cars" %}</p>
+    <h1 class="text-[28px] font-semibold">{% if car %}{% blocktranslate with reg=car.registration_no %}Edit {{ reg }}{% endblocktranslate %}{% else %}{% translate "Add a car" %}{% endif %}</h1>
+  </div>
+  <a class="btn" href="{% if car %}{% url 'manage:car' car.public_id %}{% else %}{% url 'manage:cars' %}{% endif %}">{% translate "Cancel" %}</a>
+</header>
+
+<form method="post" class="panel flex max-w-3xl flex-col gap-4 p-4 sm:p-6" novalidate>
+  {% csrf_token %}
+  {% for error in form.non_field_errors %}<p class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger" role="alert">{{ error }}</p>{% endfor %}
+  {% include "manage/partials/field.html" with field=form.registration_no %}
+  <div class="grid gap-4 sm:grid-cols-2">
+    {% include "manage/partials/field.html" with field=form.car_type %}
+    {% include "manage/partials/field.html" with field=form.location %}
+    {% include "manage/partials/field.html" with field=form.model_year %}
+    {% include "manage/partials/field.html" with field=form.colour %}
+    {% if form.odometer_km %}{% include "manage/partials/field.html" with field=form.odometer_km %}{% endif %}
+  </div>
+  <div class="flex gap-3">
+    <button type="submit" class="btn btn-primary">{% if car %}{% translate "Save changes" %}{% else %}{% translate "Add car" %}{% endif %}</button>
+  </div>
+</form>
+{% endblock %}

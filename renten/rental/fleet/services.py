@@ -270,6 +270,65 @@ class FleetService:
         return vehicle
 
     @transaction.atomic
+    def update_vehicle(
+        self,
+        actor: Actor,
+        vehicle_id: UUID,
+        *,
+        category_id: UUID,
+        home_location_id: UUID,
+        registration_no: str,
+        model_year: int,
+        colour: str = "",
+    ) -> Vehicle:
+        """Correct a car's details. The odometer and status have their own
+        use cases. A car with upcoming bookings keeps its car type, since
+        those bookings were sold and priced as that type."""
+        authorize(actor, FLEET_MANAGE)
+        vehicle = _get(
+            Vehicle.objects.select_for_update().select_related(
+                "category", "home_location"
+            ),
+            vehicle_id,
+        )
+        before = _vehicle_snapshot(vehicle)
+        key = registration_key(registration_no)
+        check_model_year(model_year, self.clock.now().year)
+        category = _get(VehicleCategory.objects.all(), category_id)
+        if category.pk != vehicle.category_id and _bookings().has_upcoming(
+            vehicle.pk, self.clock.now()
+        ):
+            raise VehicleHasBookings(
+                "move or cancel the car's bookings before changing its type"
+            )
+        vehicle.category = category
+        vehicle.home_location = _get(Location.objects.all(), home_location_id)
+        vehicle.registration_no = registration_no.strip()
+        vehicle.registration_key = key
+        vehicle.model_year = model_year
+        vehicle.colour = colour.strip()
+        _validate(vehicle)
+        after = _vehicle_snapshot(vehicle)
+        if after == before:
+            return vehicle
+        try:
+            with transaction.atomic():
+                vehicle.save()
+        except IntegrityError:
+            raise DuplicateRegistration(
+                f"{registration_no!r} is already in the fleet"
+            ) from None
+        changed = [field for field in after if after[field] != before[field]]
+        self._audit(
+            actor,
+            "fleet.vehicle_updated",
+            vehicle,
+            before={field: before[field] for field in changed},
+            after={field: after[field] for field in changed},
+        )
+        return vehicle
+
+    @transaction.atomic
     def change_vehicle_status(
         self, actor: Actor, vehicle_id: UUID, new_status: VehicleStatus
     ) -> Vehicle:
@@ -409,13 +468,20 @@ class FleetService:
         )
 
 
-def lock_unblocked_vehicle(vehicle_id: UUID, period: DateRange) -> int | None:
-    """Lock the vehicle row (as ``block_vehicle`` does) and return its key if
-    it is still active and unblocked during ``period``; otherwise ``None``.
-    Call inside the transaction that books it."""
+def lock_unblocked_vehicle(
+    vehicle_id: UUID, period: DateRange, category_pk: int
+) -> int | None:
+    """Lock the vehicle row (as ``block_vehicle`` and ``update_vehicle`` do)
+    and return its key if it is still active, still of the booked category
+    and unblocked during ``period``; otherwise ``None``. Call inside the
+    transaction that books it."""
     vehicle = (
         Vehicle.objects.select_for_update()
-        .filter(public_id=vehicle_id, status=VehicleStatus.ACTIVE)
+        .filter(
+            public_id=vehicle_id,
+            status=VehicleStatus.ACTIVE,
+            category_id=category_pk,
+        )
         .first()
     )
     if vehicle is None:
@@ -438,6 +504,16 @@ def _category_row(c: VehicleCategory) -> CategoryRow:
         bags=c.bags,
         description=c.description,
     )
+
+
+def _vehicle_snapshot(vehicle: Vehicle) -> dict[str, Any]:
+    return {
+        "category": str(vehicle.category.public_id),
+        "home_location": str(vehicle.home_location.public_id),
+        "registration_no": vehicle.registration_no,
+        "model_year": vehicle.model_year,
+        "colour": vehicle.colour,
+    }
 
 
 def _block_snapshot(block: VehicleBlock, period: DateRange) -> dict[str, Any]:

@@ -63,6 +63,12 @@ _ALLOWED_STATUS_CHANGES: dict[VehicleStatus, frozenset[VehicleStatus]] = {
 }
 
 
+def allowed_status_changes(current: VehicleStatus) -> list[VehicleStatus]:
+    """The statuses a vehicle may move to next, in declaration order."""
+    allowed = _ALLOWED_STATUS_CHANGES[current]
+    return [status for status in VehicleStatus if status in allowed]
+
+
 def check_status_change(current: VehicleStatus, new: VehicleStatus) -> None:
     if new not in _ALLOWED_STATUS_CHANGES[current]:
         raise InvalidStatusChange(f"{current} -> {new} is not allowed")

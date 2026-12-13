@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-12
+Last updated: 2026-12-13
 
 **Phase:** 1, Core rental (single tenant). About half done on `dev`.
 **Health:** CI green on `dev` (7093c07, 2026-12-01).
@@ -37,20 +37,19 @@ Last updated: 2026-12-12
 | 38 | Per-IP rate limits on public pages (Redis) | SR |
 | 39 | Customer site frame: header, footer, dark mode, SPA-like page loads | C1 |
 | 40 | Fuller home page and `load_demo` sample data | FR-13 |
+| 41–43 | Information pages, home slideshow, AI placeholder photos and fixes | FR-13 |
 
 ## In progress
 
-- Customer site, design option A: search, Wagtail home, car page, guest
-  checkout, booking email, My bookings, rate limits, site frame and fuller
-  home page done (PRs 31 to 40). This PR: information pages (About,
-  Contact, FAQ, Terms, Refund, Privacy) in the menus, the home slideshow,
-  and AI placeholder photos for the whole site
-  ([assets-manifest.md](assets-manifest.md)). Next: owner review of the
-  customer site; then `/manage/` cars (with photo upload), customers, KYC.
+- `/manage/` cars (this PR, FR-01, FR-10): car list with search by plate and
+  a fleet summary, add a car, correct its details, out of service and
+  retire, odometer readings, and blocks (servicing or any time away) that
+  stop bookings. Next in plan task 5: car types with photo upload (to
+  replace the AI placeholder photos from the dashboard), then customers and
+  KYC review, then pricing; "Collected" on the dashboard.
+- Customer site (design option A): all pages done (PRs 31 to 43); waiting
+  on the owner's review.
 - EPS follow-up: IPN once EPS confirms its format.
-- `/manage/` dashboard (plan task 5): next are
-  customers and KYC review, cars, pricing; "Collected" on the dashboard now
-  that payments exist.
 
 ## Not started (Phase 1)
 

@@ -247,7 +247,7 @@ def new_booking_car(
 # --- booking list (T7) --------------------------------------------------------
 
 
-def _page_number(raw: str | None) -> int:
+def page_number(raw: str | None) -> int:
     try:
         return max(1, int(raw or 1))
     except ValueError:
@@ -267,7 +267,7 @@ def bookings(request: HttpRequest, actor: StaffActor) -> HttpResponse:
         None
         if criteria is None
         else BookingQueries(clock()).search(
-            actor, criteria, _page_number(request.GET.get("page"))
+            actor, criteria, page_number(request.GET.get("page"))
         )
     )
     filters = request.GET.copy()

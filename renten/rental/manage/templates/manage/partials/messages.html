@@ -1,0 +1,4 @@
+{# Page messages after a form posts (Django messages framework). #}
+{% for message in messages %}
+  <div class="rounded-xl px-4 py-3 text-sm {% if message.level_tag == 'error' %}bg-danger-soft text-danger{% else %}bg-ok-soft text-ok{% endif %}" role="{% if message.level_tag == 'error' %}alert{% else %}status{% endif %}">{{ message }}</div>
+{% endfor %}
