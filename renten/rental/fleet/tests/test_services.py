@@ -390,3 +390,93 @@ def test_category_pk_resolves_a_public_id_for_other_contexts(
     assert category_pk(noah.public_id) == noah.pk
     with pytest.raises(NotFound):
         category_pk(uuid4())
+
+
+# --- correcting a vehicle's details (FR-01) --------------------------------------
+
+
+def _update(
+    fleet: FleetService, actor: StaticActor, vehicle: Vehicle, **changes: Any
+) -> Vehicle:
+    fields: dict[str, Any] = {
+        "category_id": vehicle.category.public_id,
+        "home_location_id": vehicle.home_location.public_id,
+        "registration_no": vehicle.registration_no,
+        "model_year": vehicle.model_year,
+        "colour": vehicle.colour,
+    }
+    return fleet.update_vehicle(actor, vehicle.public_id, **(fields | changes))
+
+
+def test_updating_a_vehicle_audits_only_what_changed(
+    fleet: FleetService, manager: StaticActor, vehicle: Vehicle, location: Location
+) -> None:
+    banani = fleet.create_location(manager, name="Banani", slug="banani", address="x")
+
+    _update(
+        fleet,
+        manager,
+        vehicle,
+        registration_no=" Dhaka Metro-Cha ৫১-১২৩৫ ",
+        home_location_id=banani.public_id,
+    )
+
+    vehicle.refresh_from_db()
+    assert vehicle.registration_no == "Dhaka Metro-Cha ৫১-১২৩৫"
+    assert vehicle.registration_key == "DHAKA METRO CHA 51 1235"
+    assert vehicle.home_location == banani
+    entry = last_audit()
+    assert entry.action == "fleet.vehicle_updated"
+    assert entry.before == {
+        "registration_no": "Dhaka Metro-Cha 51-1234",
+        "home_location": str(location.public_id),
+    }
+    assert entry.after == {
+        "registration_no": "Dhaka Metro-Cha ৫১-১২৩৫",
+        "home_location": str(banani.public_id),
+    }
+
+
+def test_saving_unchanged_details_leaves_no_audit_entry(
+    fleet: FleetService, manager: StaticActor, vehicle: Vehicle
+) -> None:
+    count = AuditLog.objects.count()
+
+    _update(fleet, manager, vehicle)
+
+    assert AuditLog.objects.count() == count
+
+
+def test_updating_to_another_cars_plate_is_a_duplicate(
+    fleet: FleetService, manager: StaticActor, vehicle: Vehicle
+) -> None:
+    other = fleet.add_vehicle(
+        manager,
+        category_id=vehicle.category.public_id,
+        home_location_id=vehicle.home_location.public_id,
+        registration_no="Dhaka Metro-Ga 11-2222",
+        model_year=2021,
+    )
+
+    # Its own plate, written differently, is not a clash.
+    _update(fleet, manager, other, registration_no="DHAKA METRO GA 11 2222 ")
+    with pytest.raises(DuplicateRegistration):
+        _update(fleet, manager, other, registration_no="dhaka metro cha 51 1234")
+    other.refresh_from_db()
+    assert other.registration_no == "DHAKA METRO GA 11 2222"
+
+
+def test_updating_checks_the_model_year(
+    fleet: FleetService, manager: StaticActor, vehicle: Vehicle
+) -> None:
+    with pytest.raises(InvalidVehicleData):
+        _update(fleet, manager, vehicle, model_year=2028)
+    vehicle.refresh_from_db()
+    assert vehicle.model_year == 2019
+
+
+def test_updating_needs_fleet_manage(fleet: FleetService, vehicle: Vehicle) -> None:
+    with pytest.raises(PermissionDenied):
+        _update(fleet, actor_with(BOOKINGS_VIEW), vehicle, colour="Black")
+    vehicle.refresh_from_db()
+    assert vehicle.colour == "White"

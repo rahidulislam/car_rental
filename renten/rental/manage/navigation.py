@@ -35,7 +35,7 @@ SECTIONS = (
     Section("new_booking", _("New booking"), BOOKINGS_CREATE, "manage:new_booking"),
     Section("calendar", _("Calendar"), BOOKINGS_VIEW),
     Section("customers", _("Customers"), BOOKINGS_VIEW),
-    Section("cars", _("Cars"), FLEET_MANAGE),
+    Section("cars", _("Cars"), FLEET_MANAGE, "manage:cars"),
     Section("pricing", _("Pricing"), PRICING_MANAGE),
     Section("reports", _("Reports"), REPORTS_VIEW),
     Section("settings", _("Settings"), STAFF_MANAGE),

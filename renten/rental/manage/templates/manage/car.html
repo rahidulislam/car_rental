@@ -1,0 +1,109 @@
+{% extends "manage/base.html" %}
+{% load i18n tz manage_tags %}
+{% block title %}{{ c.vehicle.registration_no }}{% endblock %}
+{% block content %}
+{% timezone business_tz %}
+<header class="flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <p class="text-sm text-muted">{% translate "Car" %}</p>
+    <h1 class="text-[28px] font-semibold">{{ c.vehicle.registration_no }} <span class="badge align-middle {{ c.vehicle.status|vehicle_status_badge }}">{{ c.vehicle.status|vehicle_status_label }}</span></h1>
+  </div>
+  <div class="flex flex-wrap gap-3">
+    {% if bookings_url %}<a class="btn" href="{{ bookings_url }}">{% translate "Bookings for this car" %}</a>{% endif %}
+    {% if c.vehicle.status != "RETIRED" %}<a class="btn" href="{% url 'manage:edit_car' c.vehicle.public_id %}">{% translate "Edit details" %}</a>{% endif %}
+    <a class="btn" href="{% url 'manage:cars' %}">{% translate "All cars" %}</a>
+  </div>
+</header>
+
+{% include "manage/partials/messages.html" %}
+
+<div class="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
+  <div class="flex flex-col gap-4">
+    <section class="panel" aria-labelledby="details-title">
+      <div class="panel-head"><h2 id="details-title" class="panel-title">{% translate "Details" %}</h2></div>
+      <dl class="grid gap-x-6 gap-y-4 p-6 sm:grid-cols-2">
+        <div><dt class="text-[13px] font-semibold text-muted">{% translate "Car type" %}</dt><dd>{{ c.vehicle.category_name }}</dd></div>
+        <div><dt class="text-[13px] font-semibold text-muted">{% translate "Home location" %}</dt><dd>{{ c.vehicle.location_name }}</dd></div>
+        <div><dt class="text-[13px] font-semibold text-muted">{% translate "Model year" %}</dt><dd class="tabular-nums">{{ c.vehicle.model_year }}</dd></div>
+        <div><dt class="text-[13px] font-semibold text-muted">{% translate "Colour" %}</dt><dd>{{ c.vehicle.colour|default:"—" }}</dd></div>
+        <div><dt class="text-[13px] font-semibold text-muted">{% translate "Odometer" %}</dt><dd class="tabular-nums">{{ c.vehicle.odometer_km|km }}</dd></div>
+      </dl>
+    </section>
+
+    <section class="panel" aria-labelledby="blocks-title">
+      <div class="panel-head"><h2 id="blocks-title" class="panel-title">{% translate "Blocks" %}</h2></div>
+      <p class="px-6 pt-4 text-sm text-muted">{% translate "A blocked car cannot be booked: use it for servicing, repairs or any time the car is away." %}</p>
+      {% if c.blocks %}
+      <ul class="divide-y divide-line">
+        {% for block in c.blocks %}
+        <li class="flex flex-wrap items-center justify-between gap-3 px-6 py-3">
+          <div class="min-w-0">
+            <div class="font-semibold">{{ block.reason|block_reason }}{% if block.running %} <span class="badge bg-warn-soft text-warn">{% translate "Now" %}</span>{% endif %}</div>
+            <div class="text-[13px] tabular-nums text-ink-soft"><time datetime="{{ block.period.start|date:'c' }}">{{ block.period.start|date:"j M Y, H:i" }}</time> – <time datetime="{{ block.period.end|date:'c' }}">{{ block.period.end|date:"j M Y, H:i" }}</time></div>
+            {% if block.note %}<div class="text-[13px] text-muted">{{ block.note }}</div>{% endif %}
+          </div>
+          <form method="post" action="{% url 'manage:cancel_car_block' c.vehicle.public_id block.public_id %}">
+            {% csrf_token %}
+            <button type="submit" class="btn">{% if block.running %}{% translate "End block" %}{% else %}{% translate "Remove" %}{% endif %}</button>
+          </form>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="px-6 py-4 text-sm">{% translate "No blocks now or coming up." %}</p>
+      {% endif %}
+      {% if c.vehicle.status == "ACTIVE" %}
+      <form method="post" action="{% url 'manage:car_block' c.vehicle.public_id %}" class="grid gap-4 border-t border-line p-6 sm:grid-cols-2" novalidate>
+        {% csrf_token %}
+        <h3 class="text-base font-semibold sm:col-span-2">{% translate "Block the car" %}</h3>
+        {% for error in block_form.non_field_errors %}<p class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger sm:col-span-2" role="alert">{{ error }}</p>{% endfor %}
+        {% include "manage/partials/field.html" with field=block_form.start %}
+        {% include "manage/partials/field.html" with field=block_form.end %}
+        {% include "manage/partials/field.html" with field=block_form.reason %}
+        {% include "manage/partials/field.html" with field=block_form.note %}
+        <div class="sm:col-span-2"><button type="submit" class="btn btn-primary">{% translate "Block" %}</button></div>
+      </form>
+      {% endif %}
+      {% if c.past_blocks %}
+      <details class="border-t border-line px-6 py-4">
+        <summary class="cursor-pointer text-sm font-semibold">{% translate "Past blocks" %}</summary>
+        <ul class="mt-3 flex flex-col gap-2 text-[13px] text-ink-soft">
+          {% for block in c.past_blocks %}
+          <li><span class="font-semibold text-ink">{{ block.reason|block_reason }}</span> · <span class="tabular-nums">{{ block.period.start|date:"j M Y" }} – {{ block.period.end|date:"j M Y" }}</span>{% if block.note %} · {{ block.note }}{% endif %}</li>
+          {% endfor %}
+        </ul>
+      </details>
+      {% endif %}
+    </section>
+  </div>
+
+  <aside class="flex flex-col gap-4">
+    {% if status_form %}
+    <section class="panel" aria-labelledby="status-title">
+      <div class="panel-head"><h2 id="status-title" class="panel-title">{% translate "Status" %}</h2></div>
+      <form method="post" action="{% url 'manage:car_status' c.vehicle.public_id %}" class="flex flex-col gap-4 p-6" novalidate>
+        {% csrf_token %}
+        <p class="text-sm text-muted">{% translate "Out of service: off the site until you bring it back. Retired: sold or scrapped, for good." %}</p>
+        {% include "manage/partials/field.html" with field=status_form.status %}
+        <div class="flex flex-col gap-1">
+          <label class="flex items-start gap-3 text-sm" for="{{ status_form.confirm.id_for_label }}">{{ status_form.confirm }} <span>{{ status_form.confirm.label }}</span></label>
+          {% for error in status_form.confirm.errors %}<p class="text-[13px] font-semibold text-danger" role="alert">{{ error }}</p>{% endfor %}
+        </div>
+        <div><button type="submit" class="btn btn-primary">{% translate "Change status" %}</button></div>
+      </form>
+    </section>
+    {% endif %}
+    {% if c.vehicle.status != "RETIRED" %}
+    <section class="panel" aria-labelledby="odometer-title">
+      <div class="panel-head"><h2 id="odometer-title" class="panel-title">{% translate "Odometer" %}</h2></div>
+      <form method="post" action="{% url 'manage:car_odometer' c.vehicle.public_id %}" class="flex flex-col gap-4 p-6" novalidate>
+        {% csrf_token %}
+        {% include "manage/partials/field.html" with field=odometer_form.km %}
+        <div><button type="submit" class="btn">{% translate "Save reading" %}</button></div>
+      </form>
+    </section>
+    {% endif %}
+  </aside>
+</div>
+{% endtimezone %}
+{% endblock %}

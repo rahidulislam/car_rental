@@ -5,6 +5,7 @@ from django.utils.functional import Promise
 from django.utils.translation import gettext_lazy as _
 
 from renten.rental.bookings.domain import BookingStatus
+from renten.rental.fleet.domain import BlockReason, VehicleStatus
 from renten.rental.payments.domain import PaymentStatus
 from renten.shared.formatting import format_taka
 from renten.shared.money import Money
@@ -105,3 +106,40 @@ def payment_badge(status: PaymentStatus) -> str:
 @register.filter
 def refund_reason(reason: str) -> str:
     return str(REFUND_REASONS.get(reason, reason))
+
+
+VEHICLE_STATUS_LABELS: dict[VehicleStatus, Promise] = {
+    VehicleStatus.ACTIVE: _("In fleet"),
+    VehicleStatus.IN_SERVICE: _("Out of service"),
+    VehicleStatus.RETIRED: _("Retired"),
+}
+VEHICLE_STATUS_BADGES = {
+    VehicleStatus.ACTIVE: "bg-ok-soft text-ok",
+    VehicleStatus.IN_SERVICE: "bg-warn-soft text-warn",
+    VehicleStatus.RETIRED: "bg-panel-soft text-muted",
+}
+BLOCK_REASON_LABELS: dict[BlockReason, Promise] = {
+    BlockReason.MAINTENANCE: _("Maintenance"),
+    BlockReason.MANUAL: _("Other"),
+}
+
+
+@register.filter
+def vehicle_status_label(status: VehicleStatus) -> str:
+    return str(VEHICLE_STATUS_LABELS[status])
+
+
+@register.filter
+def vehicle_status_badge(status: VehicleStatus) -> str:
+    return VEHICLE_STATUS_BADGES[status]
+
+
+@register.filter
+def block_reason(reason: BlockReason) -> str:
+    return str(BLOCK_REASON_LABELS[reason])
+
+
+@register.filter
+def km(value: int) -> str:
+    """ "42,000 km"."""
+    return f"{value:,} km"

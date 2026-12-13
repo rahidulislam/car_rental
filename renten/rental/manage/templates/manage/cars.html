@@ -1,0 +1,84 @@
+{% extends "manage/base.html" %}
+{% load i18n tz manage_tags %}
+{% block title %}{% translate "Cars" %}{% endblock %}
+{% block content %}
+{% timezone business_tz %}
+<header class="flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <h1 class="text-[28px] font-semibold">{% translate "Cars" %}</h1>
+    <p class="mt-1 text-muted">{% translate "Every car in the fleet, its status and any block on it." %}</p>
+  </div>
+  {% if can_add %}<a class="btn btn-primary" href="{% url 'manage:new_car' %}">{% translate "Add a car" %}</a>{% endif %}
+</header>
+
+{% if summary.total %}
+<dl class="panel grid grid-cols-2 divide-line sm:grid-cols-4 sm:divide-x" aria-label="{% translate 'Fleet at a glance' %}">
+  <div class="px-6 py-4"><dt class="text-[13px] text-muted">{% translate "In fleet" %}</dt><dd class="font-display text-[28px] font-semibold tabular-nums">{{ summary.in_fleet }}</dd></div>
+  <div class="px-6 py-4"><dt class="text-[13px] text-muted">{% translate "Blocked now" %}</dt><dd class="font-display text-[28px] font-semibold tabular-nums">{{ summary.blocked_now }}</dd></div>
+  <div class="px-6 py-4"><dt class="text-[13px] text-muted">{% translate "Out of service" %}</dt><dd class="font-display text-[28px] font-semibold tabular-nums">{{ summary.out_of_service }}</dd></div>
+  <div class="px-6 py-4"><dt class="text-[13px] text-muted">{% translate "Retired" %}</dt><dd class="font-display text-[28px] font-semibold tabular-nums">{{ summary.retired }}</dd></div>
+</dl>
+{% endif %}
+
+<form method="get" class="panel grid grid-cols-2 gap-3 p-4 sm:gap-4 sm:p-6 {% if form.show_location %}lg:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))]{% else %}lg:grid-cols-[minmax(0,2fr)_repeat(2,minmax(0,1fr))]{% endif %}" role="search" aria-label="{% translate 'Filter cars' %}" novalidate>
+  <div class="col-span-2 lg:col-span-1">{% include "manage/partials/field.html" with field=form.q %}</div>
+  {% include "manage/partials/field.html" with field=form.status %}
+  {% include "manage/partials/field.html" with field=form.car_type %}
+  {% if form.show_location %}<div class="col-span-2 sm:col-span-1">{% include "manage/partials/field.html" with field=form.location %}</div>{% endif %}
+  <div class="col-span-2 flex items-end gap-3 lg:col-span-full">
+    <button type="submit" class="btn btn-primary">{% translate "Search" %}</button>
+    {% if filtered or form.errors %}<a class="btn" href="{% url 'manage:cars' %}">{% translate "Clear filters" %}</a>{% endif %}
+  </div>
+</form>
+
+<section class="panel" aria-labelledby="results-title">
+  <div class="panel-head">
+    <h2 id="results-title" class="panel-title">{% if filtered %}{% translate "Matching cars" %}{% else %}{% translate "All cars" %}{% endif %}</h2>
+    {% if found %}<span class="text-[13px] text-muted" aria-live="polite">{% blocktranslate count n=found.total %}{{ n }} car{% plural %}{{ n }} cars{% endblocktranslate %}</span>{% endif %}
+  </div>
+  {% if found is None %}
+    <p class="p-6 text-center text-muted">{% translate "Fix the filters above to see cars." %}</p>
+  {% elif found.rows %}
+  <table class="w-full text-left">
+    <caption class="sr-only">{% translate "Cars in the fleet first, then by registration" %}</caption>
+    <thead class="sr-only md:not-sr-only">
+      <tr class="border-b border-line text-[13px] text-muted">
+        <th scope="col" class="px-6 py-3 font-semibold">{% translate "Registration" %}</th>
+        <th scope="col" class="px-3 py-3 font-semibold">{% translate "Car type" %}</th>
+        <th scope="col" class="px-3 py-3 font-semibold">{% translate "Home location" %}</th>
+        <th scope="col" class="px-3 py-3 text-right font-semibold">{% translate "Odometer" %}</th>
+        <th scope="col" class="px-6 py-3 font-semibold">{% translate "Status" %}</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-line">
+      {% for row in found.rows %}
+      <tr class="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 px-4 py-4 md:table-row md:p-0">
+        <td class="order-1 md:px-6 md:py-3"><a class="font-display font-semibold text-accent-ink underline" href="{% url 'manage:car' row.public_id %}">{{ row.registration_no }}</a><span class="block text-[13px] text-muted">{{ row.model_year }}{% if row.colour %} · {{ row.colour }}{% endif %}</span></td>
+        <td class="order-3 col-span-2 text-[13px] md:px-3 md:py-3 md:text-base">{{ row.category_name }}</td>
+        <td class="order-4 text-[13px] text-muted md:px-3 md:py-3 md:text-base md:text-ink">{{ row.location_name }}</td>
+        <td class="order-5 text-right text-[13px] tabular-nums md:px-3 md:py-3 md:text-sm">{{ row.odometer_km|km }}</td>
+        <td class="order-2 flex flex-col items-end gap-1 md:table-cell md:px-6 md:py-3">
+          <span class="badge {{ row.status|vehicle_status_badge }}">{{ row.status|vehicle_status_label }}</span>
+          {% if row.blocked_now and row.status == "ACTIVE" %}<span class="block text-[13px] text-warn">{% blocktranslate with until=row.blocked_until|date:"j M, H:i" %}Blocked until {{ until }}{% endblocktranslate %}</span>{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if found.pages > 1 %}
+  <nav class="flex items-center justify-between gap-3 border-t border-line px-6 py-4" aria-label="{% translate 'Pages' %}">
+    {% if found.has_previous %}<a class="btn" href="?{% if filters %}{{ filters }}&amp;{% endif %}page={{ found.number|add:'-1' }}" rel="prev">{% translate "Previous" %}</a>{% else %}<span></span>{% endif %}
+    <span class="text-[13px] text-muted">{% blocktranslate with number=found.number pages=found.pages %}Page {{ number }} of {{ pages }}{% endblocktranslate %}</span>
+    {% if found.has_next %}<a class="btn" href="?{% if filters %}{{ filters }}&amp;{% endif %}page={{ found.number|add:'1' }}" rel="next">{% translate "Next" %}</a>{% else %}<span></span>{% endif %}
+  </nav>
+  {% endif %}
+  {% elif filtered %}
+    <p class="p-6 text-center text-muted">{% translate "No cars match these filters." %} <a class="text-ink-soft underline" href="{% url 'manage:cars' %}">{% translate "Clear filters" %}</a></p>
+  {% elif can_add %}
+    <p class="p-6 text-center text-muted">{% translate "No cars yet." %} <a class="text-ink-soft underline" href="{% url 'manage:new_car' %}">{% translate "Add the first one." %}</a></p>
+  {% else %}
+    <p class="p-6 text-center text-muted">{% translate "No cars yet. A car needs a car type and a pickup location, and none are set up yet." %}</p>
+  {% endif %}
+</section>
+{% endtimezone %}
+{% endblock %}
