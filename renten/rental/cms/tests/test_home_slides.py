@@ -73,3 +73,10 @@ def test_every_slide_link_has_a_target_on_the_page(
 
     for target in set(re.findall(r'href="#([a-z-]+)"', html)):
         assert f'id="{target}"' in html, target
+
+
+def test_the_faq_anchor_is_only_on_the_home_page(
+    client: Client, site: HomePage
+) -> None:
+    assert client.get("/en/").content.decode().count('id="faq"') == 1
+    assert 'id="faq"' not in client.get("/en/faq/").content.decode()
