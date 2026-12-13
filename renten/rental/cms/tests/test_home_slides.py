@@ -62,3 +62,14 @@ def test_photo_helpers_fall_back_to_nothing_for_unknown_names() -> None:
     assert service_photo("plane") == "/static/img/services/airport.webp"
     assert service_photo("tag") == ""
     assert hero_scene("unknown") == "/static/img/home/hero-city.webp"
+
+
+def test_every_slide_link_has_a_target_on_the_page(
+    client: Client, site: HomePage
+) -> None:
+    import re
+
+    html = client.get("/en/").content.decode()
+
+    for target in set(re.findall(r'href="#([a-z-]+)"', html)):
+        assert f'id="{target}"' in html, target

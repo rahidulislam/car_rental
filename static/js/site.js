@@ -73,7 +73,8 @@
     slider.style.setProperty("--hero-interval", interval + "ms");
     var current = 0;
     var timer = null;
-    var held = false; /* hover or focus inside */
+    var hovered = false;
+    var focused = false;
     var stopped = reduceMotion.matches; /* pause button or reduced motion */
 
     function show(index) {
@@ -95,6 +96,7 @@
 
     function schedule() {
       clearTimeout(timer);
+      var held = hovered || focused;
       slider.toggleAttribute("data-paused", stopped || held);
       if (stopped || held) return;
       timer = setTimeout(function () {
@@ -125,11 +127,11 @@
       if (event.key === "ArrowLeft") show(current - 1);
       else if (event.key === "ArrowRight") show(current + 1);
     });
-    slider.addEventListener("mouseenter", function () { held = true; schedule(); });
-    slider.addEventListener("mouseleave", function () { held = false; schedule(); });
-    slider.addEventListener("focusin", function () { held = true; schedule(); });
+    slider.addEventListener("mouseenter", function () { hovered = true; schedule(); });
+    slider.addEventListener("mouseleave", function () { hovered = false; schedule(); });
+    slider.addEventListener("focusin", function () { focused = true; schedule(); });
     slider.addEventListener("focusout", function (event) {
-      if (!slider.contains(event.relatedTarget)) { held = false; schedule(); }
+      if (!slider.contains(event.relatedTarget)) { focused = false; schedule(); }
     });
 
     var startX = null;
