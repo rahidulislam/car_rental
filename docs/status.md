@@ -33,13 +33,18 @@ Last updated: 2026-12-12
 | 34 | Car page with trip price and rules | C2 |
 | 35 | Guest checkout with online payment | C3, FR-05 |
 | 36 | Booking confirmation email (Amazon SES) and the customer's booking page | FR-12 |
+| 37 | My bookings by emailed link | FR-12 |
+| 38 | Per-IP rate limits on public pages (Redis) | SR |
+| 39 | Customer site frame: header, footer, dark mode, SPA-like page loads | C1 |
 
 ## In progress
 
-- Customer site, design option A: trip search (PR 31) and the Wagtail home
-  page (PR 33), car page (PR 34), guest checkout (PR 35) and booking email
-  (PR 36) done. This PR: "My bookings" by emailed link. Next: per-IP rate
-  limit on public forms.
+- Customer site, design option A: search, Wagtail home, car page, guest
+  checkout, booking email, My bookings, rate limits and the site frame done
+  (PRs 31 to 39). This PR: fuller home page (services, why us, pickup
+  points, FAQ, closing call to action) and `manage.py load_demo` sample
+  data. Next PR: information pages (About, Contact, FAQ, policies) with the
+  home slideshow and AI placeholder photos.
 - EPS follow-up: IPN once EPS confirms its format.
 - `/manage/` dashboard (plan task 5): next are
   customers and KYC review, cars, pricing; "Collected" on the dashboard now
