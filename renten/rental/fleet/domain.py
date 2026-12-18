@@ -109,6 +109,21 @@ def check_odometer(current_km: int, new_km: int) -> None:
         )
 
 
+MAX_SEATS = 60  # a full-size coach
+MAX_BAGS = 30
+
+
+def check_car_type(name: str, seats: int, bags: int) -> None:
+    """A car type needs a name, 1 to ``MAX_SEATS`` seats and a sane number
+    of bags."""
+    if not name.strip():
+        raise InvalidVehicleData("a car type needs a name")
+    if not 1 <= seats <= MAX_SEATS:
+        raise InvalidVehicleData(f"seats must be 1 to {MAX_SEATS}")
+    if not 0 <= bags <= MAX_BAGS:
+        raise InvalidVehicleData(f"bags must be 0 to {MAX_BAGS}")
+
+
 def check_timezone(name: str) -> None:
     try:
         ZoneInfo(name)

@@ -87,7 +87,8 @@ def test_a_bad_filter_shows_an_error_not_a_crash(frozen: World) -> None:
 
 def test_an_empty_fleet_explains_what_is_missing(db: None) -> None:
     page = signed_in("manager").get(LIST).content.decode()
-    assert "none are set up yet" in page
+    assert "A car needs a car type and a pickup location." in page
+    assert 'href="/manage/cars/types/">Set up car types' in page
     assert NEW not in page
 
 

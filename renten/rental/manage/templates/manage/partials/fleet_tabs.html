@@ -1,0 +1,5 @@
+{% load i18n %}{# Switch between the cars and the car types they belong to. #}
+<nav class="flex gap-1 border-b border-line" aria-label="{% translate 'Fleet' %}">
+  <a href="{% url 'manage:cars' %}" class="-mb-px inline-flex min-h-11 items-center border-b-2 px-4 text-sm font-semibold {% if tab == 'cars' %}border-accent text-ink{% else %}border-transparent text-muted hover:text-ink{% endif %}"{% if tab == 'cars' %} aria-current="page"{% endif %}>{% translate "Cars" %}</a>
+  <a href="{% url 'manage:car_types' %}" class="-mb-px inline-flex min-h-11 items-center border-b-2 px-4 text-sm font-semibold {% if tab == 'types' %}border-accent text-ink{% else %}border-transparent text-muted hover:text-ink{% endif %}"{% if tab == 'types' %} aria-current="page"{% endif %}>{% translate "Car types" %}</a>
+</nav>

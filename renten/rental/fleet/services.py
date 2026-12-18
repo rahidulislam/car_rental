@@ -9,16 +9,19 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
-from typing import Any, Protocol
-from uuid import UUID
+from typing import Any, BinaryIO, Protocol
+from uuid import UUID, uuid4
 
 from django.core.exceptions import (
     ImproperlyConfigured,
     ObjectDoesNotExist,
     ValidationError,
 )
+from django.core.files.base import ContentFile
+from django.core.files.storage import Storage
 from django.db import IntegrityError, models, transaction
 from django.db.models import Exists, OuterRef
+from django.utils.text import slugify
 
 from renten.rental.fleet.domain import (
     BlockReason,
@@ -27,6 +30,7 @@ from renten.rental.fleet.domain import (
     Transmission,
     VehicleKind,
     VehicleStatus,
+    check_car_type,
     check_model_year,
     check_odometer,
     check_status_change,
@@ -40,6 +44,7 @@ from renten.shared.errors import DomainError, NotFound
 from renten.shared.periods import DateRange
 from renten.shared.permissions import BOOKINGS_VIEW, FLEET_MANAGE, Actor, authorize
 from renten.shared.ranges import from_tstzrange, to_tstzrange
+from renten.shared.uploads import sanitise_photo
 
 
 @dataclass(frozen=True, slots=True)
@@ -53,6 +58,7 @@ class CategoryRow:
     fuel: Fuel
     bags: int
     description: str
+    photo_url: str = ""  # the uploaded photo; "" when there is none
 
 
 @dataclass(frozen=True, slots=True)
@@ -203,17 +209,21 @@ class FleetService:
         actor: Actor,
         *,
         name: str,
-        slug: str,
         kind: VehicleKind,
         seats: int,
         transmission: Transmission,
         fuel: Fuel,
         bags: int = 0,
         description: str = "",
+        slug: str = "",
     ) -> VehicleCategory:
+        """Add a car type. ``slug`` is its web address on the customer site
+        (``/en/cars/<slug>/``); left empty, it is made from the name. It
+        never changes afterwards, so shared links keep working."""
         authorize(actor, FLEET_MANAGE)
-        if seats < 1:
-            raise InvalidVehicleData("a category needs at least one seat")
+        name = name.strip()
+        check_car_type(name, seats, bags)
+        slug = slug or _free_slug(name)
         category = VehicleCategory(
             name=name,
             slug=slug,
@@ -222,12 +232,101 @@ class FleetService:
             transmission=transmission,
             fuel=fuel,
             bags=bags,
-            description=description,
+            description=description.strip(),
         )
         _validate(category)
         _insert(category, DuplicateSlug(f"category slug {slug!r} is taken"))
         self._audit(actor, "fleet.category_created", category, after={"name": name})
         return category
+
+    @transaction.atomic
+    def update_category(
+        self,
+        actor: Actor,
+        category_id: UUID,
+        *,
+        name: str,
+        kind: VehicleKind,
+        seats: int,
+        transmission: Transmission,
+        fuel: Fuel,
+        bags: int,
+        description: str = "",
+    ) -> VehicleCategory:
+        """Correct a car type's details. Its slug and its cars stay."""
+        authorize(actor, FLEET_MANAGE)
+        category = _get(VehicleCategory.objects.select_for_update(), category_id)
+        name = name.strip()
+        check_car_type(name, seats, bags)
+        before = _category_snapshot(category)
+        category.name = name
+        category.kind = kind
+        category.seats = seats
+        category.transmission = transmission
+        category.fuel = fuel
+        category.bags = bags
+        category.description = description.strip()
+        _validate(category)
+        after = _category_snapshot(category)
+        if after == before:
+            return category
+        category.save()
+        changed = [field for field in after if after[field] != before[field]]
+        self._audit(
+            actor,
+            "fleet.category_updated",
+            category,
+            before={field: before[field] for field in changed},
+            after={field: after[field] for field in changed},
+        )
+        return category
+
+    @transaction.atomic
+    def set_category_photo(
+        self, actor: Actor, category_id: UUID, upload: BinaryIO
+    ) -> VehicleCategory:
+        """Replace a car type's photo with ``upload`` (JPEG, PNG or WebP).
+
+        The file is re-encoded as a metadata-free WebP under a new name, so
+        browsers and CDNs never show the old photo from cache. Raises
+        ``RejectedUpload`` for anything that is not a readable photo."""
+        authorize(actor, FLEET_MANAGE)
+        category = _get(VehicleCategory.objects.select_for_update(), category_id)
+        clean = sanitise_photo(upload)
+        old = category.photo.name or ""
+        name = f"{category.public_id}-{uuid4().hex[:8]}.{clean.extension}"
+        category.photo.save(name, ContentFile(clean.content), save=False)
+        category.save(update_fields=["photo"])
+        _delete_after_commit(category.photo.storage, old)
+        self._audit(
+            actor,
+            "fleet.category_photo_changed",
+            category,
+            before={"photo": old},
+            after={"photo": category.photo.name or ""},
+        )
+        return category
+
+    @transaction.atomic
+    def remove_category_photo(self, actor: Actor, category_id: UUID) -> None:
+        """Take the uploaded photo off; the customer site falls back to its
+        built-in placeholder."""
+        authorize(actor, FLEET_MANAGE)
+        category = _get(VehicleCategory.objects.select_for_update(), category_id)
+        old = category.photo.name
+        if not old:
+            return
+        storage = category.photo.storage
+        category.photo = None
+        category.save(update_fields=["photo"])
+        _delete_after_commit(storage, old)
+        self._audit(
+            actor,
+            "fleet.category_photo_removed",
+            category,
+            before={"photo": old},
+            after={"photo": ""},
+        )
 
     # --- vehicles (FR-01) ---------------------------------------------------
 
@@ -423,13 +522,13 @@ class FleetService:
         """Every vehicle category, smallest first. Public: the booking site
         shows them too."""
         return [
-            _category_row(c) for c in VehicleCategory.objects.order_by("seats", "name")
+            category_row(c) for c in VehicleCategory.objects.order_by("seats", "name")
         ]
 
     def category(self, slug: str) -> CategoryRow:
         """One category by its slug, for the booking site's car page. Public."""
         try:
-            return _category_row(VehicleCategory.objects.get(slug=slug))
+            return category_row(VehicleCategory.objects.get(slug=slug))
         except VehicleCategory.DoesNotExist:
             raise NotFound(f"no category {slug!r}") from None
 
@@ -492,7 +591,41 @@ def lock_unblocked_vehicle(
     return None if blocked else vehicle.pk
 
 
-def _category_row(c: VehicleCategory) -> CategoryRow:
+def _free_slug(name: str) -> str:
+    """A slug from ``name`` not used by another car type. A name with no
+    Latin letters (all Bengali) gets "car-type"."""
+    base = slugify(name)[:90] or "car-type"
+    taken = set(
+        VehicleCategory.objects.filter(slug__startswith=base).values_list(
+            "slug", flat=True
+        )
+    )
+    slug, n = base, 2
+    while slug in taken:
+        slug, n = f"{base}-{n}", n + 1
+    return slug
+
+
+def _delete_after_commit(storage: Storage, name: str) -> None:
+    """Delete a replaced file once the new one is committed; a rollback
+    keeps the old file, which the row still points to."""
+    if name:
+        transaction.on_commit(lambda: storage.delete(name))
+
+
+def _category_snapshot(category: VehicleCategory) -> dict[str, Any]:
+    return {
+        "name": category.name,
+        "kind": category.kind,
+        "seats": category.seats,
+        "transmission": category.transmission,
+        "fuel": category.fuel,
+        "bags": category.bags,
+        "description": category.description,
+    }
+
+
+def category_row(c: VehicleCategory) -> CategoryRow:
     return CategoryRow(
         public_id=c.public_id,
         name=c.name,
@@ -503,6 +636,7 @@ def _category_row(c: VehicleCategory) -> CategoryRow:
         fuel=Fuel(c.fuel),
         bags=c.bags,
         description=c.description,
+        photo_url=c.photo.url if c.photo else "",
     )
 
 

@@ -28,5 +28,6 @@ questions" section of [system-design.md](system-design.md).
 - [ ] Which 2 to 3 pilot companies?
 - [ ] Is the merchant account and trade licence ready for payments?
 - [ ] Does the data-protection law require KYC images to stay in Bangladesh?
+- [ ] Where do uploaded photos (car types, CMS images) live in production? Recommended: Cloudflare R2 through `django-storages` (no download fees, 10 GB free, then about $0.015 per GB a month). Alternative: the server's own disk, served by Caddy, which needs backups and breaks with more than one server. Car photos are public, so the KYC data-location question does not apply.
 - [ ] Final product name and domain (`Renten` / `renten.app` assumed).
 - [ ] Before going live: replace the sample Terms, Refund and Privacy pages (and every [PLACEHOLDER]) with the company's own, ideally checked by a lawyer.

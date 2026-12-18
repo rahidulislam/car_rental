@@ -1,0 +1,57 @@
+{% extends "manage/base.html" %}
+{% load i18n %}
+{% block title %}{% if row %}{{ row.category.name }}{% else %}{% translate "Add a car type" %}{% endif %}{% endblock %}
+{% block content %}
+<header class="flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <p class="text-sm text-muted">{% translate "Car types" %}</p>
+    <h1 class="text-[28px] font-semibold">{% if row %}{{ row.category.name }}{% else %}{% translate "Add a car type" %}{% endif %}</h1>
+  </div>
+  <div class="flex flex-wrap gap-3">
+    {% if row %}<a class="btn" href="{% url 'manage:cars' %}?car_type={{ row.category.public_id }}">{% blocktranslate count n=row.in_fleet %}{{ n }} car in fleet{% plural %}{{ n }} cars in fleet{% endblocktranslate %}</a>{% endif %}
+    <a class="btn" href="{% url 'manage:car_types' %}">{% if row %}{% translate "All car types" %}{% else %}{% translate "Cancel" %}{% endif %}</a>
+  </div>
+</header>
+
+{% include "manage/partials/messages.html" %}
+
+<div class="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
+  <form method="post" class="panel flex flex-col gap-4 p-4 sm:p-6" {% if row %}action="{% url 'manage:car_type' row.category.public_id %}"{% endif %} novalidate aria-labelledby="details-title">
+    {% csrf_token %}
+    <h2 id="details-title" class="panel-title">{% translate "Details" %}</h2>
+    {% for error in form.non_field_errors %}<p class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger" role="alert">{{ error }}</p>{% endfor %}
+    {% include "manage/partials/field.html" with field=form.name %}
+    <div class="grid grid-cols-2 gap-4">
+      <div class="col-span-2 sm:col-span-1">{% include "manage/partials/field.html" with field=form.kind %}</div>
+      <div class="col-span-2 sm:col-span-1">{% include "manage/partials/field.html" with field=form.transmission %}</div>
+      {% include "manage/partials/field.html" with field=form.seats %}
+      {% include "manage/partials/field.html" with field=form.bags %}
+      <div class="col-span-2 sm:col-span-1">{% include "manage/partials/field.html" with field=form.fuel %}</div>
+    </div>
+    {% include "manage/partials/field.html" with field=form.description %}
+    {% if row %}<p class="text-[13px] text-muted">{% blocktranslate with slug=row.category.slug %}Web address on the customer site: /cars/{{ slug }}/ (it does not change).{% endblocktranslate %}</p>{% endif %}
+    <div class="flex gap-3">
+      <button type="submit" class="btn btn-primary">{% if row %}{% translate "Save changes" %}{% else %}{% translate "Add car type" %}{% endif %}</button>
+    </div>
+  </form>
+
+  {% if row %}
+  <section class="panel overflow-hidden" aria-labelledby="photo-title">
+    <div class="panel-head"><h2 id="photo-title" class="panel-title">{% translate "Photo" %}</h2></div>
+    {% include "manage/partials/car_type_photo.html" with car=row.category alt=row.category.name box="aspect-[4/3]" eager=True %}
+    <form method="post" enctype="multipart/form-data" action="{% url 'manage:car_type_photo' row.category.public_id %}" class="flex flex-col gap-4 border-t border-line p-4 sm:p-6" novalidate>
+      {% csrf_token %}
+      <p class="text-sm text-muted">{% translate "Customers see this photo on the car list and the car page." %}</p>
+      {% include "manage/partials/field.html" with field=photo_form.photo %}
+      <button type="submit" class="btn btn-primary">{% if row.category.photo_url %}{% translate "Replace photo" %}{% else %}{% translate "Upload photo" %}{% endif %}</button>
+    </form>
+    {% if row.category.photo_url %}
+    <form method="post" action="{% url 'manage:remove_car_type_photo' row.category.public_id %}" class="border-t border-line px-4 py-3 sm:px-6">
+      {% csrf_token %}
+      <button type="submit" class="btn w-full">{% translate "Remove photo" %}</button>
+    </form>
+    {% endif %}
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

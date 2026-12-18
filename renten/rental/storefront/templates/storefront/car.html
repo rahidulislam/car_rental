@@ -9,7 +9,7 @@
 
   <div class="mt-4 grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
     <div class="flex min-w-0 flex-col gap-8">
-      {% include "storefront/partials/car_photo.html" with slug=category.slug name=category.name box="aspect-[16/10] rounded-2xl border border-line" eager=True %}
+      {% include "storefront/partials/car_photo.html" with car=category box="aspect-[16/10] rounded-2xl border border-line" eager=True %}
 
       <section aria-labelledby="car-title">
         <p class="text-sm font-semibold uppercase tracking-wide text-accent-ink">{{ category.kind|label }}</p>

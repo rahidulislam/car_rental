@@ -17,8 +17,10 @@ RENTEN_SECRETS_KEY = "dGVzdC1vbmx5LWtleS1uZXZlci11c2Utb3V0c2lkZXM="
 PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 
 # Tests never write identity documents into the developer's private folder.
+# ... and never write photos into the developer's media folder.
 STORAGES = {
     **STORAGES,  # noqa: F405
+    "default": {"BACKEND": "django.core.files.storage.InMemoryStorage"},
     "kyc": {
         "BACKEND": "renten.shared.storage.PrivateFileSystemStorage",
         "OPTIONS": {"location": tempfile.mkdtemp(prefix="renten-kyc-test-")},

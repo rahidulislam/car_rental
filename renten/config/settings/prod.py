@@ -33,8 +33,23 @@ MAILERS = {
         },
     }
 }
+# Public media: car type photos and CMS images. Where they live in
+# production is an owner decision (docs/risks.md); the setting stays
+# pluggable so the choice needs no code change. The default is the server's
+# disk at MEDIA_ROOT, which the web server must serve at /media/. An object
+# store is any Django storage backend, e.g. with django-storages:
+#   MEDIA_STORAGE_BACKEND=storages.backends.s3.S3Storage
+#   MEDIA_STORAGE_OPTIONS={"bucket_name": "...", "endpoint_url": "...", ...}
+MEDIA_ROOT = env.str("MEDIA_ROOT", default=str(MEDIA_ROOT))  # noqa: F405
 STORAGES = {
     **STORAGES,  # noqa: F405
+    "default": {
+        "BACKEND": env.str(
+            "MEDIA_STORAGE_BACKEND",
+            default="django.core.files.storage.FileSystemStorage",
+        ),
+        "OPTIONS": env.json("MEDIA_STORAGE_OPTIONS", default={}),
+    },
     "kyc": {
         "BACKEND": "renten.shared.storage.PrivateFileSystemStorage",
         "OPTIONS": {"location": env.str("KYC_STORAGE_ROOT")},

@@ -9,12 +9,24 @@ from uuid import UUID
 from django import forms
 from django.utils.translation import gettext_lazy as _
 
-from renten.rental.fleet.domain import EARLIEST_MODEL_YEAR, BlockReason, VehicleStatus
+from renten.rental.fleet.domain import (
+    EARLIEST_MODEL_YEAR,
+    MAX_BAGS,
+    MAX_SEATS,
+    BlockReason,
+    Fuel,
+    Transmission,
+    VehicleKind,
+    VehicleStatus,
+)
 from renten.rental.fleet.selectors import VehicleFilter, VehicleRow
 from renten.rental.fleet.services import CategoryRow, LocationRow
 from renten.rental.manage.forms import LOCAL_INPUT, LocalDateTimeInput, StyledForm
 from renten.rental.manage.templatetags.manage_tags import (
     BLOCK_REASON_LABELS,
+    FUEL_LABELS,
+    KIND_LABELS,
+    TRANSMISSION_LABELS,
     VEHICLE_STATUS_LABELS,
 )
 from renten.shared.periods import DateRange
@@ -204,3 +216,88 @@ class BlockForm(StyledForm):
     @property
     def block_reason(self) -> BlockReason:
         return BlockReason(self.cleaned_data["reason"])
+
+
+class CarTypeForm(StyledForm):
+    """Add a car type, or correct its details (FR-01)."""
+
+    name = forms.CharField(
+        label=_("Name"),
+        max_length=100,
+        help_text=_("What customers book, e.g. Toyota Noah or similar."),
+    )
+    kind = forms.ChoiceField(
+        label=_("Kind"), choices=[(k.value, v) for k, v in KIND_LABELS.items()]
+    )
+    seats = forms.IntegerField(label=_("Seats"), min_value=1, max_value=MAX_SEATS)
+    bags = forms.IntegerField(
+        label=_("Bags"), min_value=0, max_value=MAX_BAGS, initial=0
+    )
+    transmission = forms.ChoiceField(
+        label=_("Gearbox"),
+        choices=[(t.value, v) for t, v in TRANSMISSION_LABELS.items()],
+    )
+    fuel = forms.ChoiceField(
+        label=_("Fuel"), choices=[(f.value, v) for f, v in FUEL_LABELS.items()]
+    )
+    description = forms.CharField(
+        label=_("Description"),
+        required=False,
+        max_length=2000,
+        widget=forms.Textarea(attrs={"rows": 4}),
+        help_text=_("Shown on the car page. Leave empty if you have nothing to add."),
+    )
+
+    def __init__(
+        self, *args: Any, editing: CategoryRow | None = None, **kwargs: Any
+    ) -> None:
+        if editing is not None:
+            kwargs.setdefault(
+                "initial",
+                {
+                    "name": editing.name,
+                    "kind": editing.kind.value,
+                    "seats": editing.seats,
+                    "bags": editing.bags,
+                    "transmission": editing.transmission.value,
+                    "fuel": editing.fuel.value,
+                    "description": editing.description,
+                },
+            )
+        super().__init__(*args, **kwargs)
+
+    @property
+    def details(self) -> dict[str, Any]:
+        """Keyword arguments for ``create_category`` and ``update_category``."""
+        data = self.cleaned_data
+        return {
+            "name": data["name"],
+            "kind": VehicleKind(data["kind"]),
+            "seats": data["seats"],
+            "bags": data["bags"] or 0,
+            "transmission": Transmission(data["transmission"]),
+            "fuel": Fuel(data["fuel"]),
+            "description": data["description"],
+        }
+
+
+# What the photo picker offers; the service checks the bytes themselves.
+PHOTO_TYPES = "image/jpeg,image/png,image/webp"
+
+
+class PhotoForm(StyledForm):
+    photo = forms.FileField(
+        label=_("New photo"),
+        help_text=_(
+            "JPEG, PNG or WebP, up to 10 MB. A landscape photo (4:3) of the "
+            "whole car on a plain background looks best."
+        ),
+        widget=forms.FileInput(
+            attrs={
+                "accept": PHOTO_TYPES,
+                "class": "field-input w-full py-2 file:mr-3 file:min-h-9 "
+                "file:rounded-lg file:border-0 file:bg-panel-soft file:px-3 "
+                "file:font-semibold file:text-ink",
+            }
+        ),
+    )

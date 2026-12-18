@@ -15,6 +15,7 @@ from django.utils.translation import ngettext
 
 from renten.rental.bookings.domain import BookingStatus
 from renten.rental.fleet.domain import Fuel, Transmission, VehicleKind
+from renten.rental.fleet.services import CategoryRow
 from renten.rental.pricing.domain.quote import LineKind, QuoteLine
 from renten.rental.pricing.domain.terms import CancellationRule
 from renten.shared.formatting import format_taka
@@ -127,13 +128,16 @@ def _static_photo(path: str) -> str:
 
 
 @register.filter
-def car_photo(slug: str) -> str:
-    """URL of the photo for a car category, or "" when there is none.
+def car_photo(car: CategoryRow | str) -> str:
+    """URL of the photo for a car type (or its slug), or "" when there is none.
 
-    Photos are files at ``static/img/cars/<slug>.webp`` (AI placeholders for
-    now, see docs/assets-manifest.md); replacing the file replaces the photo.
+    The photo staff upload in ``/manage/`` wins. Without one, the file at
+    ``static/img/cars/<slug>.webp`` is used (AI placeholders, see
+    docs/assets-manifest.md).
     """
-    return _static_photo(f"img/cars/{slug}.webp")
+    if isinstance(car, str):
+        return _static_photo(f"img/cars/{car}.webp")
+    return car.photo_url or _static_photo(f"img/cars/{car.slug}.webp")
 
 
 SERVICE_PHOTOS = {

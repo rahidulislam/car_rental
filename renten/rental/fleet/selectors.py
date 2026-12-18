@@ -30,7 +30,8 @@ from renten.rental.fleet.domain import (
     VehicleStatus,
     registration_key,
 )
-from renten.rental.fleet.models import Vehicle, VehicleBlock
+from renten.rental.fleet.models import Vehicle, VehicleBlock, VehicleCategory
+from renten.rental.fleet.services import CategoryRow, category_row
 from renten.shared.clock import Clock
 from renten.shared.errors import NotFound
 from renten.shared.periods import DateRange
@@ -120,6 +121,15 @@ class VehicleDetail:
     past_blocks: tuple[BlockRow, ...]  # finished, newest first
 
 
+@dataclass(frozen=True, slots=True)
+class CarTypeRow:
+    """A car type with how many of its cars are in the fleet."""
+
+    category: CategoryRow
+    in_fleet: int  # ACTIVE cars
+    out_of_service: int  # IN_SERVICE cars; retired cars are not counted
+
+
 # Active cars first, then out of service, then retired.
 _STATUS_RANK = Case(
     *(
@@ -183,6 +193,18 @@ class FleetQueries:
             past_blocks=tuple(_block_row(b, now) for b in past[:PAST_BLOCKS_SHOWN]),
         )
 
+    def car_types(self, actor: Actor) -> list[CarTypeRow]:
+        """Every car type, smallest first, as the customer site lists them."""
+        authorize(actor, FLEET_MANAGE)
+        return [_car_type_row(c) for c in _counted(VehicleCategory.objects.all())]
+
+    def car_type(self, actor: Actor, category_id: UUID) -> CarTypeRow:
+        authorize(actor, FLEET_MANAGE)
+        found = _counted(VehicleCategory.objects.filter(public_id=category_id)).first()
+        if found is None:
+            raise NotFound("no such car type")
+        return _car_type_row(found)
+
     def _annotated(self, vehicles: QuerySet[Vehicle]) -> QuerySet[Vehicle]:
         running = _block_at(self.clock.now())
         return vehicles.select_related("category", "home_location").annotate(
@@ -190,6 +212,23 @@ class FleetQueries:
                 running.annotate(until=Upper("period")).values("until")[:1]
             ),
         )
+
+
+def _counted(categories: QuerySet[VehicleCategory]) -> QuerySet[VehicleCategory]:
+    return categories.annotate(
+        in_fleet=Count("vehicles", filter=Q(vehicles__status=VehicleStatus.ACTIVE)),
+        out_of_service=Count(
+            "vehicles", filter=Q(vehicles__status=VehicleStatus.IN_SERVICE)
+        ),
+    ).order_by("seats", "name")
+
+
+def _car_type_row(category: VehicleCategory) -> CarTypeRow:
+    return CarTypeRow(
+        category=category_row(category),
+        in_fleet=category.in_fleet,  # type: ignore[attr-defined]
+        out_of_service=category.out_of_service,  # type: ignore[attr-defined]
+    )
 
 
 def _block_at(moment: datetime) -> QuerySet[VehicleBlock]:

@@ -31,5 +31,7 @@ category, not a specific make's branding.
 | IMG-017 | static/img/services/corporate.webp | Service card "Corporate" | 800×600, 4:3 | ai | Sedans in front of an office tower | none | decorative | placeholder |
 | IMG-018 | static/img/services/road-trip.webp | Service card "Trips outside Dhaka" | 800×600, 4:3 | ai | White SUV on a coastal road by the sea | none | decorative | placeholder |
 
-A car category without a file at `static/img/cars/<slug>.webp` shows a line
-drawing instead. Per-car photo upload comes with the `/manage/` cars screen.
+Car photos can be replaced from `/manage/cars/types/` (upload a photo on
+the car type's page); an uploaded photo wins over the file here, so set
+that row's Status to `replaced`. A car type with neither shows a line
+drawing.

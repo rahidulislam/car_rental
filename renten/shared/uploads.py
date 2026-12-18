@@ -4,7 +4,8 @@ The type is decided from the content, never from the name or the declared
 type. Images are decoded with an allowlisted decoder, turned upright and
 re-encoded as JPEG from bare pixels, which drops EXIF (GPS, camera
 serials), XMP, comments and anything hidden after the image data. PDFs
-are checked and stored as uploaded.
+are checked and stored as uploaded. Public photos (car types) are
+re-encoded as WebP and scaled down for the web.
 """
 
 from __future__ import annotations
@@ -21,6 +22,8 @@ from renten.shared.errors import DomainError
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024
 MAX_IMAGE_PIXELS = 40_000_000  # 40 megapixels; phone cameras stay below
 JPEG_QUALITY = 90
+WEBP_QUALITY = 82
+PHOTO_MAX_SIDE = 1600  # px; the car page shows photos at most 960 px wide
 
 
 class RejectedUpload(DomainError):
@@ -68,7 +71,23 @@ def sanitise_document(stream: BinaryIO) -> CleanFile:
     return CleanFile(_reencode_image(data, kind), "image/jpeg", "jpg")
 
 
-def _reencode_image(data: bytes, kind: str) -> bytes:
+def sanitise_photo(stream: BinaryIO, max_side: int = PHOTO_MAX_SIDE) -> CleanFile:
+    """A photo for the public site: JPEG, PNG or WebP in, a WebP no wider or
+    taller than ``max_side`` out, with no metadata."""
+    data = read_limited(stream)
+    kind = _sniff(data)
+    if kind is None or kind == "PDF":
+        raise RejectedUpload("only JPEG, PNG or WebP photos are accepted")
+    return CleanFile(
+        _reencode_image(data, kind, output="WEBP", max_side=max_side),
+        "image/webp",
+        "webp",
+    )
+
+
+def _reencode_image(
+    data: bytes, kind: str, *, output: str = "JPEG", max_side: int | None = None
+) -> bytes:
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("error", Image.DecompressionBombWarning)
@@ -81,11 +100,16 @@ def _reencode_image(data: bytes, kind: str) -> bytes:
                 image.load()
                 upright = ImageOps.exif_transpose(image)
                 flat = _flatten(upright)
+                if max_side is not None:
+                    flat.thumbnail((max_side, max_side), Image.Resampling.LANCZOS)
         # A new image from the bare pixels: no info dict, so no comment,
-        # XMP, ICC profile or other metadata can be carried into the JPEG.
+        # XMP, ICC profile or other metadata can be carried into the output.
         bare = Image.frombytes(flat.mode, flat.size, flat.tobytes())
         out = BytesIO()
-        bare.save(out, "JPEG", quality=JPEG_QUALITY)
+        if output == "WEBP":
+            bare.save(out, "WEBP", quality=WEBP_QUALITY, method=6)
+        else:
+            bare.save(out, "JPEG", quality=JPEG_QUALITY)
     except RejectedUpload:
         raise
     except (

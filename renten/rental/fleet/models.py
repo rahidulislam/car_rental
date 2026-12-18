@@ -50,6 +50,9 @@ class VehicleCategory(models.Model):
     fuel = models.CharField(max_length=20, choices=choices(Fuel))
     bags = models.PositiveSmallIntegerField(default=0)
     description = models.TextField(blank=True)
+    # Shown on the customer site. Stored in the "default" storage (public
+    # media); written only by FleetService, as a cleaned WebP.
+    photo = models.ImageField(upload_to="car-types/", blank=True)
 
     class Meta:
         verbose_name_plural = "vehicle categories"
