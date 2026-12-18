@@ -5,7 +5,13 @@ from django.utils.functional import Promise
 from django.utils.translation import gettext_lazy as _
 
 from renten.rental.bookings.domain import BookingStatus
-from renten.rental.fleet.domain import BlockReason, VehicleStatus
+from renten.rental.fleet.domain import (
+    BlockReason,
+    Fuel,
+    Transmission,
+    VehicleKind,
+    VehicleStatus,
+)
 from renten.rental.payments.domain import PaymentStatus
 from renten.shared.formatting import format_taka
 from renten.shared.money import Money
@@ -122,6 +128,37 @@ BLOCK_REASON_LABELS: dict[BlockReason, Promise] = {
     BlockReason.MAINTENANCE: _("Maintenance"),
     BlockReason.MANUAL: _("Other"),
 }
+
+
+KIND_LABELS: dict[VehicleKind, Promise] = {
+    VehicleKind.SEDAN: _("Sedan"),
+    VehicleKind.SUV: _("SUV"),
+    VehicleKind.MICROBUS: _("Microbus"),
+    VehicleKind.PREMIUM: _("Premium"),
+}
+TRANSMISSION_LABELS: dict[Transmission, Promise] = {
+    Transmission.MANUAL: _("Manual"),
+    Transmission.AUTOMATIC: _("Automatic"),
+}
+FUEL_LABELS: dict[Fuel, Promise] = {
+    Fuel.PETROL: _("Petrol"),
+    Fuel.OCTANE: _("Octane"),
+    Fuel.DIESEL: _("Diesel"),
+    Fuel.CNG: _("CNG"),
+    Fuel.HYBRID: _("Hybrid"),
+    Fuel.ELECTRIC: _("Electric"),
+}
+_FLEET_LABELS: dict[str, Promise] = {
+    str(value): label
+    for labels in (KIND_LABELS, TRANSMISSION_LABELS, FUEL_LABELS)
+    for value, label in labels.items()
+}
+
+
+@register.filter
+def fleet_label(value: str) -> str:
+    """A car type's kind, gearbox or fuel in the staff member's language."""
+    return str(_FLEET_LABELS.get(value, value))
 
 
 @register.filter

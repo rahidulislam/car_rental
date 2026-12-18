@@ -1,4 +1,4 @@
-{% load storefront_tags %}{% with photo=slug|car_photo %}
+{% load storefront_tags %}{% with photo=car|car_photo name=car.name %}
 <div class="car-photo relative overflow-hidden bg-gradient-to-b from-panel-soft to-panel {{ box }}">
   {% if photo %}
     <img src="{{ photo }}" alt="{{ name }}" width="960" height="720" {% if eager %}fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async" class="size-full object-cover transition-transform duration-500 ease-out">

@@ -1,0 +1,45 @@
+{% extends "manage/base.html" %}
+{% load i18n manage_tags %}
+{% block title %}{% translate "Car types" %}{% endblock %}
+{% block content %}
+<header class="flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <h1 class="text-[28px] font-semibold">{% translate "Car types" %}</h1>
+    <p class="mt-1 text-muted">{% translate "What customers book. Each car in the fleet belongs to one car type." %}</p>
+  </div>
+  <a class="btn btn-primary" href="{% url 'manage:new_car_type' %}">{% translate "Add a car type" %}</a>
+</header>
+
+{% include "manage/partials/fleet_tabs.html" with tab="types" %}
+{% include "manage/partials/messages.html" %}
+
+{% if missing_photos %}
+<p class="rounded-xl bg-info-soft px-4 py-3 text-sm text-info">{% blocktranslate count n=missing_photos %}{{ n }} car type has no photo of its own, so the customer site shows a sample picture or a drawing for it.{% plural %}{{ n }} car types have no photo of their own, so the customer site shows sample pictures or drawings for them.{% endblocktranslate %}</p>
+{% endif %}
+
+{% if rows %}
+<ul class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-label="{% translate 'Car types' %}">
+  {% for row in rows %}{% with t=row.category %}
+  <li class="panel flex flex-col overflow-hidden">
+    {% include "manage/partials/car_type_photo.html" with car=t alt="" box="aspect-[4/3]" %}
+    <div class="flex flex-1 flex-col gap-2 p-4">
+      <div class="flex items-start justify-between gap-3">
+        <h2 class="font-display text-lg font-semibold"><a class="text-accent-ink underline" href="{% url 'manage:car_type' t.public_id %}">{{ t.name }}</a></h2>
+        <span class="badge bg-panel-soft text-ink-soft">{{ t.kind|fleet_label }}</span>
+      </div>
+      <p class="text-[13px] text-muted">{% blocktranslate count n=t.seats %}{{ n }} seat{% plural %}{{ n }} seats{% endblocktranslate %} · {{ t.transmission|fleet_label }} · {{ t.fuel|fleet_label }}</p>
+      <p class="mt-auto flex flex-wrap gap-x-3 text-sm">
+        <span class="tabular-nums">{% blocktranslate count n=row.in_fleet %}{{ n }} car in fleet{% plural %}{{ n }} cars in fleet{% endblocktranslate %}</span>
+        {% if row.out_of_service %}<span class="tabular-nums text-warn">{% blocktranslate count n=row.out_of_service %}{{ n }} out of service{% plural %}{{ n }} out of service{% endblocktranslate %}</span>{% endif %}
+        {% if not t.photo_url %}<span class="font-semibold text-muted">{% translate "Needs its own photo" %}</span>{% endif %}
+      </p>
+    </div>
+  </li>
+  {% endwith %}{% endfor %}
+</ul>
+{% else %}
+<section class="panel p-6 text-center text-muted">
+  <p>{% translate "No car types yet. Add one, for example Toyota Noah or similar, before adding its cars." %}</p>
+</section>
+{% endif %}
+{% endblock %}

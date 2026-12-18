@@ -19,7 +19,7 @@
     {% for car in cars %}
     <li data-kind="{{ car.category.kind }}" class="group lift overflow-hidden rounded-2xl border border-line bg-panel">
       <a href="{% url 'storefront:car' car.category.slug %}" class="flex h-full flex-col text-ink no-underline">
-      {% include "storefront/partials/car_photo.html" with slug=car.category.slug name=car.category.name box="aspect-[4/3]" badge=car.category.kind|label %}
+      {% include "storefront/partials/car_photo.html" with car=car.category box="aspect-[4/3]" badge=car.category.kind|label %}
       <div class="flex flex-1 flex-col gap-2 p-4">
         <h3 class="text-[17px] font-semibold">{{ car.category.name }}</h3>
         <ul class="flex flex-wrap gap-1.5 text-[13px] text-muted">

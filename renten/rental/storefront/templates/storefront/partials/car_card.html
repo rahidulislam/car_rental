@@ -1,6 +1,6 @@
 {% load i18n storefront_tags %}
 <article class="group lift relative flex flex-col overflow-hidden rounded-xl border border-line bg-panel">
-  {% include "storefront/partials/car_photo.html" with slug=result.category.slug name=result.category.name box="aspect-[4/3]" badge=result.category.kind|label %}
+  {% include "storefront/partials/car_photo.html" with car=result.category box="aspect-[4/3]" badge=result.category.kind|label %}
   <div class="flex flex-1 flex-col gap-2.5 p-4">
     <div class="flex items-start justify-between gap-2">
       <h3 class="text-[17px] font-semibold"><a href="{% url 'storefront:car' result.category.slug %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="text-ink no-underline after:absolute after:inset-0 hover:underline">{{ result.category.name }}</a></h3>
