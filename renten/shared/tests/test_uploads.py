@@ -7,6 +7,7 @@ from renten.shared.uploads import (
     MAX_UPLOAD_BYTES,
     RejectedUpload,
     sanitise_document,
+    sanitise_photo,
 )
 
 GPS_TAG = 0x8825
@@ -137,3 +138,37 @@ def test_xmp_and_comments_do_not_survive(fmt: str) -> None:
     assert b"SECRET-XMP-NAME" not in clean
     assert b"SECRET-COMMENT" not in clean
     assert b"GPSLatitude" not in clean
+
+
+# --- public photos (car types) ---------------------------------------------
+
+
+def test_photo_becomes_a_small_webp_without_exif() -> None:
+    clean = sanitise_photo(BytesIO(jpeg_with_exif(size=(4000, 3000))))
+
+    assert (clean.content_type, clean.extension) == ("image/webp", "webp")
+    stored = Image.open(BytesIO(clean.content))
+    assert stored.format == "WEBP"
+    assert stored.size == (1600, 1200)  # scaled down, shape kept
+    assert dict(stored.getexif()) == {}
+    assert b"PhoneMaker" not in clean.content
+
+
+def test_small_photo_is_not_enlarged() -> None:
+    stored = Image.open(
+        BytesIO(sanitise_photo(BytesIO(png("RGB", (300, 200)))).content)
+    )
+    assert stored.size == (300, 200)
+
+
+def test_photo_turned_upright() -> None:
+    sideways = jpeg_with_exif(size=(40, 20), orientation=6)
+    assert Image.open(BytesIO(sanitise_photo(BytesIO(sideways)).content)).size == (
+        20,
+        40,
+    )
+
+
+def test_a_pdf_is_not_a_photo() -> None:
+    with pytest.raises(RejectedUpload, match="photos"):
+        sanitise_photo(BytesIO(b"%PDF-1.7\n...\n%%EOF"))
