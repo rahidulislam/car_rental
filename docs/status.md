@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-13
+Last updated: 2026-12-18
 
 **Phase:** 1, Core rental (single tenant). About half done on `dev`.
 **Health:** CI green on `dev` (7093c07, 2026-12-01).
@@ -38,14 +38,15 @@ Last updated: 2026-12-13
 | 39 | Customer site frame: header, footer, dark mode, SPA-like page loads | C1 |
 | 40 | Fuller home page and `load_demo` sample data | FR-13 |
 | 41–43 | Information pages, home slideshow, AI placeholder photos and fixes | FR-13 |
+| 44 | `/manage/` cars: list, add and edit, status, odometer, blocks | FR-01, FR-10 |
 
 ## In progress
 
-- `/manage/` cars (this PR, FR-01, FR-10): car list with search by plate and
-  a fleet summary, add a car, correct its details, out of service and
-  retire, odometer readings, and blocks (servicing or any time away) that
-  stop bookings. Next in plan task 5: car types with photo upload (to
-  replace the AI placeholder photos from the dashboard), then customers and
+- `/manage/` car types (this PR, FR-01): list with cars per type, add and
+  correct a car type, and upload, replace or remove its photo. An uploaded
+  photo replaces the AI placeholder on the customer site; without one the
+  placeholder still shows. Production media storage is an owner decision
+  (risks.md); the setting is pluggable. Next in plan task 5: customers and
   KYC review, then pricing; "Collected" on the dashboard.
 - Customer site (design option A): all pages done (PRs 31 to 43); waiting
   on the owner's review.
