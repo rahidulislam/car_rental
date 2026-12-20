@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-18
+Last updated: 2026-12-20
 
 **Phase:** 1, Core rental (single tenant). About half done on `dev`.
 **Health:** CI green on `dev` (7093c07, 2026-12-01).
@@ -39,14 +39,13 @@ Last updated: 2026-12-18
 | 40 | Fuller home page and `load_demo` sample data | FR-13 |
 | 41–43 | Information pages, home slideshow, AI placeholder photos and fixes | FR-13 |
 | 44 | `/manage/` cars: list, add and edit, status, odometer, blocks | FR-01, FR-10 |
+| 45 | `/manage/` car types with photo upload | FR-01 |
 
 ## In progress
 
-- `/manage/` car types (this PR, FR-01): list with cars per type, add and
-  correct a car type, and upload, replace or remove its photo. An uploaded
-  photo replaces the AI placeholder on the customer site; without one the
-  placeholder still shows. Production media storage is an owner decision
-  (risks.md); the setting is pluggable. Next in plan task 5: customers and
+- Production photo storage on Cloudflare R2 (this PR; owner decision
+  2026-12-20). The owner creates the bucket and token
+  ([deploy-media.md](deploy-media.md)). Next in plan task 5: customers and
   KYC review, then pricing; "Collected" on the dashboard.
 - Customer site (design option A): all pages done (PRs 31 to 43); waiting
   on the owner's review.
