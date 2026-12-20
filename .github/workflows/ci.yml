@@ -81,6 +81,11 @@ jobs:
           EMAIL_HOST_USER: ci-placeholder
           EMAIL_HOST_PASSWORD: ci-placeholder
           REDIS_URL: redis://localhost:6379/0
+          R2_ACCOUNT_ID: ci-placeholder
+          R2_BUCKET: ci-placeholder
+          R2_ACCESS_KEY_ID: ci-placeholder
+          R2_SECRET_ACCESS_KEY: ci-placeholder
+          R2_PUBLIC_DOMAIN: photos.renten.example
         run: |
           DJANGO_SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(50))')" \
           RENTEN_SECRETS_KEY="$(python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())')" \
