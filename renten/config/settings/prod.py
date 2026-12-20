@@ -1,5 +1,9 @@
 """Production settings. Every secret and host must come from the environment."""
 
+from django.core.exceptions import ImproperlyConfigured
+
+from renten.shared.storage import r2_storage
+
 from .base import *  # noqa: F403
 from .base import env
 
@@ -33,23 +37,27 @@ MAILERS = {
         },
     }
 }
-# Public media: car type photos and CMS images. Where they live in
-# production is an owner decision (docs/risks.md); the setting stays
-# pluggable so the choice needs no code change. The default is the server's
-# disk at MEDIA_ROOT, which the web server must serve at /media/. An object
-# store is any Django storage backend, e.g. with django-storages:
-#   MEDIA_STORAGE_BACKEND=storages.backends.s3.S3Storage
-#   MEDIA_STORAGE_OPTIONS={"bucket_name": "...", "endpoint_url": "...", ...}
-MEDIA_ROOT = env.str("MEDIA_ROOT", default=str(MEDIA_ROOT))  # noqa: F405
+# Public media (car type photos, CMS images) live in Cloudflare R2 (owner
+# decision 2026-12-20; set-up steps in docs/deploy-media.md).
+# MEDIA_STORAGE=disk keeps them on the server's disk at MEDIA_ROOT instead,
+# which the web server must then serve at /media/.
+MEDIA_STORAGE = env.str("MEDIA_STORAGE", default="r2")
+if MEDIA_STORAGE == "r2":
+    _media = r2_storage(
+        account_id=env.str("R2_ACCOUNT_ID"),
+        bucket=env.str("R2_BUCKET"),
+        access_key_id=env.str("R2_ACCESS_KEY_ID"),
+        secret_access_key=env.str("R2_SECRET_ACCESS_KEY"),
+        public_domain=env.str("R2_PUBLIC_DOMAIN"),
+    )
+elif MEDIA_STORAGE == "disk":
+    MEDIA_ROOT = env.str("MEDIA_ROOT", default=str(MEDIA_ROOT))  # noqa: F405
+    _media = {"BACKEND": "django.core.files.storage.FileSystemStorage"}
+else:
+    raise ImproperlyConfigured("MEDIA_STORAGE must be r2 or disk")
 STORAGES = {
     **STORAGES,  # noqa: F405
-    "default": {
-        "BACKEND": env.str(
-            "MEDIA_STORAGE_BACKEND",
-            default="django.core.files.storage.FileSystemStorage",
-        ),
-        "OPTIONS": env.json("MEDIA_STORAGE_OPTIONS", default={}),
-    },
+    "default": _media,
     "kyc": {
         "BACKEND": "renten.shared.storage.PrivateFileSystemStorage",
         "OPTIONS": {"location": env.str("KYC_STORAGE_ROOT")},
