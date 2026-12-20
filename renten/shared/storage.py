@@ -1,4 +1,5 @@
-"""Storage for private files (KYC documents)."""
+"""Storage settings: private files (KYC documents) and public media on
+Cloudflare R2."""
 
 from typing import Any
 
@@ -21,3 +22,40 @@ class PrivateFileSystemStorage(FileSystemStorage):
 
     def url(self, name: str | None) -> str:
         raise NotImplementedError("private files have no public URL")
+
+
+def r2_storage(
+    *,
+    account_id: str,
+    bucket: str,
+    access_key_id: str,
+    secret_access_key: str,
+    public_domain: str,
+) -> dict[str, Any]:
+    """A ``STORAGES`` entry for public media in a Cloudflare R2 bucket
+    (owner decision 2026-12-20), through django-storages' S3 backend.
+
+    Files are written with the R2 API keys and read by customers from
+    ``public_domain`` (the bucket's custom domain or its r2.dev address), so
+    URLs carry no signature and can be cached. Uploads always get new names,
+    so a year-long cache is safe and an existing file is never overwritten.
+    """
+    return {
+        "BACKEND": "storages.backends.s3.S3Storage",
+        "OPTIONS": {
+            "bucket_name": bucket,
+            "endpoint_url": f"https://{account_id}.r2.cloudflarestorage.com",
+            "access_key": access_key_id,
+            "secret_key": secret_access_key,
+            "region_name": "auto",  # R2 has no regions
+            "signature_version": "s3v4",
+            "custom_domain": public_domain,
+            "url_protocol": "https:",
+            "querystring_auth": False,
+            "default_acl": None,  # R2 has no object ACLs
+            "file_overwrite": False,
+            "object_parameters": {
+                "CacheControl": "public, max-age=31536000, immutable"
+            },
+        },
+    }

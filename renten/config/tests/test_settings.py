@@ -24,7 +24,14 @@ PROD_ENV = {
     "EMAIL_HOST_USER": "smtp-user",
     "EMAIL_HOST_PASSWORD": "smtp-password",
     "REDIS_URL": "redis://cache.example:6379/0",
+    # Public media on Cloudflare R2 (the production default).
+    "R2_ACCOUNT_ID": "acc123",
+    "R2_BUCKET": "renten-media",
+    "R2_ACCESS_KEY_ID": "r2-key",
+    "R2_SECRET_ACCESS_KEY": "r2-secret",
+    "R2_PUBLIC_DOMAIN": "photos.renten.example",
 }
+R2_ENV = {key for key in PROD_ENV if key.startswith("R2_")}
 
 
 def import_prod_settings(env: dict[str, str]) -> subprocess.CompletedProcess[str]:
@@ -60,6 +67,21 @@ def test_prod_settings_load_with_all_variables_and_debug_off() -> None:
 
     assert result.returncode == 0, result.stderr
     assert result.stdout.strip() == "False"
+
+
+def test_media_on_the_server_disk_needs_no_r2_settings() -> None:
+    env = {k: v for k, v in PROD_ENV.items() if k not in R2_ENV}
+
+    result = import_prod_settings(env | {"MEDIA_STORAGE": "disk"})
+
+    assert result.returncode == 0, result.stderr
+
+
+def test_an_unknown_media_storage_is_refused() -> None:
+    result = import_prod_settings(PROD_ENV | {"MEDIA_STORAGE": "s4"})
+
+    assert result.returncode != 0
+    assert "MEDIA_STORAGE must be r2 or disk" in result.stderr
 
 
 def test_settings_do_not_contain_the_leaked_legacy_secret_key() -> None:
