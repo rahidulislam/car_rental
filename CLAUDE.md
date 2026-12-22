@@ -48,7 +48,7 @@ Current phase: **Phase 1, Core rental** (single tenant). See
 - Run the CI checks before pushing: `ruff check .`, `black --check .`,
   `mypy`, `lint-imports`, Django `check` and `makemigrations --check`, and
   `pytest` (full commands and setup in the `renten-workflow` skill).
-- Local services: `docker compose up -d db` (PostgreSQL 17 on port 5440);
+- Local services: `docker compose up -d db` (PostgreSQL 18 on port 5440);
   settings come from `.env` (copy `.env.example`).
 - Money in integer paisa, timezone-aware half-open periods, UUID public IDs.
 - No business logic in views; authorization and plan limits in services.
