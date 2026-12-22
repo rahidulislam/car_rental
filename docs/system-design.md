@@ -616,7 +616,7 @@ v1 চলবে একটি ছোট, বোরিং স্ট্যাকে
 | Edge / TLS | Caddy (on-demand TLS) বা Cloudflare for SaaS | কাস্টম ডোমেইনে অটো সার্টিফিকেট; `ask` এন্ডপয়েন্ট যাচাই করে ডোমেইন আসলে কোনো টেন্যান্টের কিনা |
 | Web | gunicorn + uvicorn workers (Django ASGI), ২+ container | stateless, সেশন Redis-এ |
 | Worker | Celery worker + beat (আলাদা queue: `critical` পেমেন্ট/hold, `default`, `bulk` SMS/রিপোর্ট) | ক্রিটিকাল কাজ বাল্ক কাজের পেছনে আটকায় না |
-| Database | Managed PostgreSQL 17+ (primary + read replica রিপোর্টের জন্য), PgBouncer | PITR চালু |
+| Database | Managed PostgreSQL 18+ (primary + read replica রিপোর্টের জন্য), PgBouncer | PITR চালু |
 | Cache / broker | Redis | ক্যাশ key-তে schema প্রিফিক্স (`django-tenants` cache key func) |
 | Storage | S3-compatible (পাবলিক মিডিয়া bucket + private KYC bucket) | path: `<schema>/...`; KYC শুধু signed URL |
 | CDN | Cloudflare / BunnyCDN | static + ছবি; Wagtail rendition |
