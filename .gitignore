@@ -15,3 +15,8 @@ staticfiles/
 # Tailwind: pinned CLI download and compiled CSS (scripts/build_css.sh)
 .cache/
 static/css/renten.css
+
+# Personal Claude files (team files such as CLAUDE.md and .claude/agents stay tracked)
+.claude/settings.local.json
+.claude/worktrees/
+CLAUDE.local.md
